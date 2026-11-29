@@ -169,3 +169,7 @@ AUTH_SECRET=<long random hex>              # signs the session JWT
 - MCP can be slow/rate-limited (live GOOGLEFINANCE); that's why heavy analytics read the offline snapshot instead.
 - Upstox needs the **ISIN-based** instrument key; always resolve via `keyFor()` (master) rather than assuming the symbol works.
 - Not TypeScript — plain JS with JSX. Match existing file style (comment density, `font-mono` numbers, token colors).
+
+## SMC setups (added Nov 2026)
+
+`GET /api/smc` is PIN-gated and returns a precomputed F&O long-setup snapshot. The scanner runs in `.github/workflows/refresh-smc-setups.yml` and writes to the private `mistercap15/nse-data-mcp` repo, branch `smc-data`, path `data/smc/smc_setups.json`. See `scripts/smc/README.md` for the `SMC_DATA_GITHUB_TOKEN` setup. Trade levels must not be committed to this public repo.

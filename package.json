@@ -10,7 +10,7 @@
     "test:retired": "node scripts/test-retired-trading.mjs",
     "test:levels": "node scripts/test-levels.mjs",
     "test:conviction": "node scripts/test-conviction.mjs",
-    "test": "npm run test:levels && npm run test:conviction && npm run test:qualify && npm run test:fib && npm run test:upstox && npm run test:inside-bar && npm run test:seasonality && npm run test:market-regime && npm run test:dns",
+    "test": "npm run test:levels && npm run test:conviction && npm run test:qualify && npm run test:fib && npm run test:upstox && npm run test:inside-bar && npm run test:seasonality && npm run test:market-regime && npm run test:dns && npm run test:smc-state && npm run test:smc-scan && npm run test:smc-api",
     "test:qualify": "node scripts/test-qualify.mjs",
     "test:fib": "node scripts/test-fib.mjs",
     "test:dns": "node scripts/test-dns-fallback.mjs",
@@ -23,7 +23,10 @@
     "test:market-regime": "node scripts/test-market-regime.mjs",
     "build-promoter": "node scripts/build-promoter.mjs",
     "test:gap-paper": "python3 -m unittest discover -s research/gap_paper -t . -v",
-    "test:gap-paper-ui": "node research/gap_paper/test_dashboard.mjs"
+    "test:gap-paper-ui": "node research/gap_paper/test_dashboard.mjs",
+    "test:smc-state": "python3 scripts/smc/test_smc_state.py",
+    "test:smc-scan": "python3 scripts/smc/test_smc_scan.py",
+    "test:smc-api": "node scripts/test-smc-api.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",
