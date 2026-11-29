@@ -1,19 +1,20 @@
 {
-  "generatedAt": "2026-11-19T16:26:01.079Z",
+  "generatedAt": "2026-11-29T21:24:16.481Z",
   "source": "nse-fo-mktlots",
-  "column": "NOV-26",
+  "column": "DEC-26",
   "url": "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv",
   "counts": {
     "nse": 224,
     "upstox": 0,
-    "cache": 0,
-    "universe": 4
+    "cache": 6,
+    "universe": 0
   },
-  "symbols": 228,
+  "symbols": 230,
   "lots": {
     "360ONE": 500,
     "ABB": 125,
     "ABCAPITAL": 1550,
+    "ACUTAAS": 150,
     "ADANIENSOL": 675,
     "ADANIENT": 309,
     "ADANIGREEN": 600,
@@ -24,6 +25,7 @@
     "AMBUJACEM": 1200,
     "ANANDRATHI": 250,
     "ANGELONE": 2500,
+    "APARINDS": 50,
     "APLAPOLLO": 350,
     "APOLLOHOSP": 125,
     "ASHOKLEY": 5000,
@@ -218,7 +220,7 @@
     "TATAPOWER": 1450,
     "TATASTEEL": 2750,
     "TCS": 225,
-    "TECHM": 600,
+    "TECHM": 1200,
     "TIINDIA": 200,
     "TITAN": 175,
     "TMPV": 1600,
