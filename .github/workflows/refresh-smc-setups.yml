@@ -1,0 +1,68 @@
+name: Refresh SMC setups
+
+# Weekday hourly during market hours, plus an EOD pass around 4:45 PM IST.
+# GitHub cron is UTC and can run a few minutes late.
+#
+# 04:00-10:00 UTC = 9:30 AM-3:30 PM IST
+# 11:15 UTC      = 4:45 PM IST
+#
+# Writes trade levels to the PRIVATE data repo (default mistercap15/nse-data-mcp,
+# branch smc-data). Nothing is committed to this public repository.
+#
+# UPSTOX_ANALYTICS_TOKEN is the existing 1-year read-only market-data secret.
+# SMC_DATA_GITHUB_TOKEN is a fine-scoped PAT; see scripts/smc/README.md.
+
+on:
+  schedule:
+    - cron: "0 4-10 * * 1-5"
+    - cron: "15 11 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-smc-setups
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install --quiet pandas numpy requests yfinance
+
+      - name: Fail early if secrets are missing
+        env:
+          UPSTOX: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
+          DATA_TOKEN: ${{ secrets.SMC_DATA_GITHUB_TOKEN }}
+        run: |
+          missing=0
+          if [ -z "$UPSTOX" ]; then
+            echo "::error::UPSTOX_ANALYTICS_TOKEN is not set under Settings → Secrets and variables → Actions."
+            missing=1
+          fi
+          if [ -z "$DATA_TOKEN" ]; then
+            echo "::error::SMC_DATA_GITHUB_TOKEN is not set. See scripts/smc/README.md."
+            missing=1
+          fi
+          exit $missing
+
+      - name: Scan, merge state, publish
+        env:
+          UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
+          SMC_DATA_GITHUB_TOKEN: ${{ secrets.SMC_DATA_GITHUB_TOKEN }}
+          SMC_DATA_REPO: mistercap15/nse-data-mcp
+          SMC_DATA_BRANCH: smc-data
+          SMC_DATA_PATH: data/smc/smc_setups.json
+          SMC_DATA_DIR: ${{ runner.temp }}/smc-cache
+        run: python scripts/smc/run_smc.py --publish

@@ -1,0 +1,9 @@
+.cache/
+__pycache__/
+*.pkl
+*.pyc
+latest.json
+latest.txt
+scan_*.json
+scan_*.txt
+smc_setups.json
