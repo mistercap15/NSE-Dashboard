@@ -34,11 +34,41 @@ function emptyPayload(reason, extra = {}) {
   };
 }
 
+// NSE hours in IST. The refresh runs every 30 minutes inside this window and
+// twice after the close, so "stale" means different things inside and outside it.
+const IST_OFFSET_MS = 330 * 60 * 1000;
+const SESSION_OPEN_MIN = 9 * 60 + 15;
+const SESSION_END_MIN = 15 * 60 + 45; // a little past 15:30 for the post-close run
+const CLOSE_MIN = 15 * 60 + 30;
+
+function istParts(ms) {
+  const d = new Date(ms + IST_OFFSET_MS);
+  return { day: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes(), d };
+}
+
+// Epoch ms of the most recent weekday 15:30 IST at or before `now`.
+export function lastCloseBefore(now) {
+  const { d } = istParts(now);
+  for (let back = 0; back < 8; back++) {
+    const day = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back));
+    const dow = day.getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    const close = day.getTime() + CLOSE_MIN * 60 * 1000 - IST_OFFSET_MS;
+    if (close <= now) return close;
+  }
+  return now;
+}
+
 export function isStale(generated, staleAfterMin = DEFAULT_STALE_MIN, now = Date.now()) {
   if (!generated) return true;
   const t = Date.parse(generated);
   if (!Number.isFinite(t)) return true;
-  return now - t > staleAfterMin * 60 * 1000;
+  const { day, min } = istParts(now);
+  const inSession = day >= 1 && day <= 5 && min >= SESSION_OPEN_MIN && min < SESSION_END_MIN;
+  if (inSession) return now - t > staleAfterMin * 60 * 1000;
+  // Evenings, nights and weekends nothing new is expected. The snapshot is only
+  // stale if it predates the last close, i.e. the post-close run never landed.
+  return t < lastCloseBefore(now);
 }
 
 export function scrub(text, token) {

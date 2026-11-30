@@ -195,6 +195,25 @@ class UpstoxRO:
             raise RuntimeError(f"HTTP {r.status_code}: {scrub(r.text[:200])}")
         raise RuntimeError("Upstox retries exhausted")
 
+    def intraday(self, key: str, unit: str, interval: int) -> pd.DataFrame:
+        """Today's candles. /historical-candle never includes the current session."""
+        from urllib.parse import quote
+        path = f"/v3/historical-candle/intraday/{quote(key, safe='')}/{unit}/{interval}"
+        for attempt in range(4):
+            w = self.mi - (time.time() - self.last)
+            if w > 0:
+                time.sleep(w)
+            r = self.s.get("https://api.upstox.com" + path, timeout=30,
+                           headers={"Authorization": "Bearer " + os.environ["UPSTOX_ANALYTICS_TOKEN"]})
+            self.last = time.time()
+            if r.status_code == 200:
+                c = ((r.json().get("data") or {}).get("candles")) or []
+                return to_df(c)
+            if r.status_code in (429, 500, 502, 503, 504):
+                time.sleep(1.5 * 2 ** attempt); continue
+            raise RuntimeError(f"HTTP {r.status_code}: {scrub(r.text[:200])}")
+        raise RuntimeError("Upstox retries exhausted")
+
 
 def to_df(c):
     if not c:
@@ -202,6 +221,35 @@ def to_df(c):
     df = pd.DataFrame([x[:6] for x in c], columns=["ts", "open", "high", "low", "close", "volume"])
     df["ts"] = pd.to_datetime(df["ts"], utc=True).dt.tz_convert("Asia/Kolkata").dt.tz_localize(None)
     return df.set_index("ts").sort_index().astype(float)
+
+
+SESSION_END = dt.time(15, 30)
+
+
+def closed_1h(df: pd.DataFrame, now: dt.datetime | None = None) -> pd.DataFrame:
+    """Drop the 1h bar that is still forming. Index is naive IST bar-open time.
+
+    NSE 1h bars open at 9:15, 10:15 ... 15:15; the last one ends at the 15:30 close.
+    """
+    if df is None or df.empty:
+        return df
+    now = (now or now_ist()).replace(tzinfo=None)
+    keep = []
+    for ts in df.index:
+        end = ts + pd.Timedelta(hours=1)
+        close_at = pd.Timestamp.combine(ts.date(), SESSION_END)
+        keep.append(min(end, close_at) <= now)
+    return df.loc[keep]
+
+
+def merge_bars(hist: pd.DataFrame, live: pd.DataFrame | None) -> pd.DataFrame:
+    """Append today's bars to history; a timestamp in both keeps the live bar."""
+    if live is None or live.empty:
+        return hist
+    if hist is None or hist.empty:
+        return live
+    out = pd.concat([hist, live])
+    return out[~out.index.duplicated(keep="last")].sort_index()
 
 
 def yf_bars(sym: str, tf: str) -> pd.DataFrame:
@@ -228,7 +276,10 @@ def get_bars(sym, key, up: UpstoxRO | None, to_d: dt.date, offline: bool):
     for tf in ("1d", "1h"):
         f = DATA / f"{sym}_{tf}.pkl"
         df = None
-        if f.exists() and (offline or dt.date.fromtimestamp(f.stat().st_mtime) == dt.date.today()):
+        # Today's 1h bars change every hour, so a same-day cache would freeze them.
+        live_1h = tf == "1h" and not offline and to_d == now_ist().date()
+        same_day = f.exists() and dt.date.fromtimestamp(f.stat().st_mtime) == now_ist().date()
+        if f.exists() and (offline or (same_day and not live_1h)):
             df = pd.read_pickle(f); src[tf] = "cache"
         if df is None and not offline:
             if up and up.ok and key:
@@ -237,6 +288,11 @@ def get_bars(sym, key, up: UpstoxRO | None, to_d: dt.date, offline: bool):
                         df = up.candles(key, "days", 1, to_d.isoformat(), (to_d - dt.timedelta(days=740)).isoformat())
                     else:
                         df = up.candles(key, "hours", 1, to_d.isoformat(), (to_d - dt.timedelta(days=88)).isoformat())
+                        if live_1h:
+                            try:
+                                df = merge_bars(df, closed_1h(up.intraday(key, "hours", 1)))
+                            except Exception as e:
+                                log(sym, tf, "upstox intraday err", scrub(str(e))[:120])
                     src[tf] = "upstox"
                 except Exception as e:
                     log(sym, tf, "upstox err", scrub(str(e))[:120]); df = None
@@ -656,11 +712,16 @@ def collect_prices(bars: dict) -> dict:
         if d1 is None or d1 is not None and getattr(d1, "empty", True):
             continue
         sh, sl = session_range(d1, h1)
+        close, day = float(d1["close"].iloc[-1]), d1.index[-1].date()
+        # Intraday runs: the daily series stops at the last full session, so the
+        # live price is the latest closed 1h bar after it.
+        if h1 is not None and len(h1) and h1.index[-1].date() > day:
+            close, day = float(h1["close"].iloc[-1]), h1.index[-1].date()
         out[s] = {
-            "close": r2(float(d1["close"].iloc[-1])),
+            "close": r2(close),
             "high": r2(sh),
             "low": r2(sl),
-            "date": str(d1.index[-1].date()),
+            "date": str(day),
         }
     return out
 
@@ -675,7 +736,7 @@ def run_scan(symbols: str = "", offline: bool = False, asof: str = "", outdir: s
         uni = {s: uni.get(s) for s in want}
     keys = load_instruments()
     up = UpstoxRO() if not offline else None
-    to_d = dt.date.fromisoformat(asof) if asof else dt.date.today()
+    to_d = dt.date.fromisoformat(asof) if asof else now_ist().date()
     bars, srcs = {}, {}
     for n, s in enumerate(uni, 1):
         b, src = get_bars(s, keys.get(s), up, to_d, offline)
