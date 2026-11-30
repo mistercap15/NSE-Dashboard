@@ -8,7 +8,7 @@ const tmp = join(here, ".smc-api.tmp.mjs");
 cpSync(join(here, "..", "app", "lib", "smcSetups.js"), tmp);
 process.on("exit", () => { try { rmSync(tmp); } catch {} });
 
-const { isStale, scrub, normalizePayload } = await import(tmp);
+const { isStale, lastCloseBefore, scrub, normalizePayload } = await import(tmp);
 
 let pass = 0, fail = 0;
 const ok = (name, cond, detail = "") => {
@@ -16,8 +16,15 @@ const ok = (name, cond, detail = "") => {
   else { fail++; console.log(`  FAIL ${name} ${detail}`); }
 };
 
-ok("fresh snapshot is not stale", isStale("2026-11-29T16:00:00+05:30", 90, Date.parse("2026-11-29T16:30:00+05:30")) === false);
-ok("91 minutes is stale", isStale("2026-11-29T16:00:00+05:30", 90, Date.parse("2026-11-29T17:31:00+05:30")) === true);
+// Mon 30 Nov 2026 is a weekday; Sat 28 / Sun 29 Nov are the weekend.
+ok("fresh in session is not stale", isStale("2026-11-30T11:00:00+05:30", 90, Date.parse("2026-11-30T11:30:00+05:30")) === false);
+ok("91 minutes in session is stale", isStale("2026-11-30T10:52:19+05:30", 90, Date.parse("2026-11-30T12:24:00+05:30")) === true);
+ok("10:52 snapshot at 4:46 PM is stale (post-close run missing)", isStale("2026-11-30T10:52:19+05:30", 90, Date.parse("2026-11-30T16:46:00+05:30")) === true);
+ok("post-close snapshot is fresh all evening", isStale("2026-11-30T16:53:00+05:30", 90, Date.parse("2026-11-30T23:30:00+05:30")) === false);
+ok("post-close snapshot is fresh before next open", isStale("2026-11-30T16:53:00+05:30", 90, Date.parse("2026-12-01T09:10:00+05:30")) === false);
+ok("Friday EOD snapshot is fresh on Sunday", isStale("2026-11-27T16:53:00+05:30", 90, Date.parse("2026-11-29T17:31:00+05:30")) === false);
+ok("Thursday snapshot is stale on Sunday", isStale("2026-11-26T16:53:00+05:30", 90, Date.parse("2026-11-29T17:31:00+05:30")) === true);
+ok("last close before Sunday is Friday 15:30 IST", lastCloseBefore(Date.parse("2026-11-29T17:31:00+05:30")) === Date.parse("2026-11-27T15:30:00+05:30"));
 ok("missing generated is stale", isStale(null) === true);
 
 ok("scrub removes an exact token", scrub("boom ghp_abcdefghijklmnopqrstuvwxyz123456 error", "ghp_abcdefghijklmnopqrstuvwxyz123456").includes("[REDACTED]"));

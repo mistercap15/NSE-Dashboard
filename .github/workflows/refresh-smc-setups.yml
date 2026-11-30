@@ -1,10 +1,17 @@
 name: Refresh SMC setups
 
-# Weekday hourly during market hours, plus an EOD pass around 4:45 PM IST.
-# GitHub cron is UTC and can run a few minutes late.
+# Every 30 minutes on weekdays during market hours, plus two EOD passes.
+# GitHub cron is UTC, best-effort, and often skipped or delayed by hours on
+# the top of the hour (minute 0), so every slot here is off the hour, and
+# slots are 30 minutes apart so one dropped run still leaves fresh data.
 #
-# 04:00-10:00 UTC = 9:30 AM-3:30 PM IST
-# 11:15 UTC      = 4:45 PM IST
+# 03:37 UTC            = 9:07 AM IST (pre-open, picks up yesterday's EOD)
+# 04:07-09:37 UTC :07/:37 = 9:37 AM-3:07 PM IST
+# 10:07, 10:37 UTC     = 3:37 PM, 4:07 PM IST (just after the close)
+# 11:23, 12:53 UTC     = 4:53 PM, 6:23 PM IST (EOD, today's daily candle final)
+#
+# repository_dispatch (type "refresh-smc") lets an outside scheduler trigger
+# this if GitHub's own scheduler keeps dropping runs. See scripts/smc/README.md.
 #
 # Writes trade levels to the PRIVATE data repo (default mistercap15/nse-data-mcp,
 # branch smc-data). Nothing is committed to this public repository.
@@ -14,14 +21,20 @@ name: Refresh SMC setups
 
 on:
   schedule:
-    - cron: "0 4-10 * * 1-5"
-    - cron: "15 11 * * 1-5"
+    - cron: "37 3 * * 1-5"
+    - cron: "7,37 4-10 * * 1-5"
+    - cron: "23 11 * * 1-5"
+    - cron: "53 12 * * 1-5"
   workflow_dispatch:
+  repository_dispatch:
+    types: [refresh-smc]
 
 permissions:
   contents: read
 
 concurrency:
+  # One scan at a time. A slot that fires while a scan is running waits
+  # instead of racing it on the smc-data branch.
   group: refresh-smc-setups
   cancel-in-progress: false
 

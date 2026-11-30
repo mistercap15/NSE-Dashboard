@@ -10,7 +10,7 @@ The scanner is a parameterized port of the Dalal Street Desk SMC v3 (Clean prese
 - `smc_state.py` — Watch / Ready / Triggered / Stopped / Target hit / Invalidated, keeping closed rows for 10 trading days.
 - `run_smc.py` — the Actions entry point: scan, merge state, write `smc_setups.json`, optionally publish.
 - `publish_smc.py` — read/write that file on the private repo via the GitHub Contents API.
-- `.github/workflows/refresh-smc-setups.yml` — weekdays hourly 04:00–10:00 UTC (9:30 AM–3:30 PM IST) and 11:15 UTC (4:45 PM IST), plus `workflow_dispatch`.
+- `.github/workflows/refresh-smc-setups.yml` — weekdays every 30 minutes, off the hour, 9:07 AM–4:07 PM IST, plus EOD passes at 4:53 PM and 6:23 PM IST. Also `workflow_dispatch` and `repository_dispatch` (type `refresh-smc`). Intraday runs merge today's closed 1h bars from Upstox's intraday endpoint, because `/historical-candle` never returns the current session.
 
 ## Secrets you must add
 
@@ -59,3 +59,19 @@ python scripts/smc/test_smc_scan.py
 2. Run **Refresh SMC setups** once from the Actions tab (`workflow_dispatch`) so the `smc-data` branch and the first snapshot exist.
 3. Open `/api/smc` while signed in (PIN). You should see `setups` and a `generated` timestamp in IST.
 4. Ship the mobile PR with `eas update` (no new APK).
+
+## If GitHub's scheduler keeps skipping runs
+
+GitHub `schedule` triggers are best-effort. On this repo they have been dropped or
+delayed by hours (the daily lot-size job ran once in its first 11 days). The workflow
+also listens for `repository_dispatch`, so any outside scheduler can start it:
+
+```bash
+curl -X POST https://api.github.com/repos/mistercap15/NSE-Dashboard/dispatches \
+  -H "Authorization: Bearer $DISPATCH_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  -d '{"event_type":"refresh-smc"}'
+```
+
+`DISPATCH_TOKEN` is a fine-grained PAT on **only** NSE-Dashboard with **Contents: Read and write**
+(required by the dispatches endpoint). Keep it in the scheduler's secret store, never in this repo.

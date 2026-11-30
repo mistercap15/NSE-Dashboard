@@ -57,5 +57,58 @@ class SessionRange(unittest.TestCase):
         self.assertEqual(low, 8.5)
 
 
+def _h1(stamps, closes):
+    import pandas as pd
+    return pd.DataFrame(
+        {"open": closes, "high": [c + 1 for c in closes], "low": [c - 1 for c in closes],
+         "close": closes, "volume": [1] * len(closes)},
+        index=pd.to_datetime(stamps),
+    )
+
+
+class Intraday(unittest.TestCase):
+    def test_closed_1h_drops_forming_bar(self):
+        h1 = _h1(["2026-11-30 09:15", "2026-11-30 10:15", "2026-11-30 11:15"], [10, 11, 12])
+        now = dt.datetime(2026, 11, 30, 11, 20)
+        out = smc_scan.closed_1h(h1, now)
+        self.assertEqual([str(t) for t in out.index], ["2026-11-30 09:15:00", "2026-11-30 10:15:00"])
+
+    def test_closed_1h_last_bar_closes_at_1530(self):
+        h1 = _h1(["2026-11-30 14:15", "2026-11-30 15:15"], [10, 11])
+        self.assertEqual(len(smc_scan.closed_1h(h1, dt.datetime(2026, 11, 30, 15, 29))), 1)
+        self.assertEqual(len(smc_scan.closed_1h(h1, dt.datetime(2026, 11, 30, 15, 31))), 2)
+
+    def test_merge_bars_appends_today_and_dedupes(self):
+        hist = _h1(["2026-11-27 14:15", "2026-11-27 15:15"], [10, 11])
+        live = _h1(["2026-11-27 15:15", "2026-11-30 09:15"], [99, 12])
+        out = smc_scan.merge_bars(hist, live)
+        self.assertEqual(len(out), 3)
+        self.assertEqual(float(out.loc["2026-11-27 15:15", "close"]), 99)
+        self.assertEqual(float(out["close"].iloc[-1]), 12)
+
+    def test_collect_prices_uses_latest_hourly_close(self):
+        import pandas as pd
+        d1 = pd.DataFrame(
+            {"open": [10], "high": [12], "low": [9], "close": [11], "volume": [1]},
+            index=pd.to_datetime(["2026-11-27"]),
+        )
+        h1 = _h1(["2026-11-27 15:15", "2026-11-30 09:15", "2026-11-30 10:15"], [11, 13, 14])
+        px = smc_scan.collect_prices({"X": {"1d": d1, "1h": h1}})["X"]
+        self.assertEqual(px["close"], 14)
+        self.assertEqual(px["date"], "2026-11-30")
+        self.assertEqual(px["high"], 15)
+
+    def test_collect_prices_without_today_keeps_daily_close(self):
+        import pandas as pd
+        d1 = pd.DataFrame(
+            {"open": [10], "high": [12], "low": [9], "close": [11], "volume": [1]},
+            index=pd.to_datetime(["2026-11-27"]),
+        )
+        h1 = _h1(["2026-11-27 15:15"], [11.5])
+        px = smc_scan.collect_prices({"X": {"1d": d1, "1h": h1}})["X"]
+        self.assertEqual(px["close"], 11)
+        self.assertEqual(px["date"], "2026-11-27")
+
+
 if __name__ == "__main__":
     unittest.main()
