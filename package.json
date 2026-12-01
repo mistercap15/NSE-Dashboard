@@ -10,7 +10,7 @@
     "test:retired": "node scripts/test-retired-trading.mjs",
     "test:levels": "node scripts/test-levels.mjs",
     "test:conviction": "node scripts/test-conviction.mjs",
-    "test": "npm run test:levels && npm run test:conviction && npm run test:qualify && npm run test:fib && npm run test:upstox && npm run test:inside-bar && npm run test:seasonality && npm run test:market-regime && npm run test:dns && npm run test:smc-state && npm run test:smc-scan && npm run test:smc-api",
+    "test": "npm run test:levels && npm run test:conviction && npm run test:qualify && npm run test:fib && npm run test:upstox && npm run test:inside-bar && npm run test:seasonality && npm run test:market-regime && npm run test:dns && npm run test:smc-state && npm run test:smc-scan && npm run test:smc-api && npm run test:patterns && npm run test:patterns-api",
     "test:qualify": "node scripts/test-qualify.mjs",
     "test:fib": "node scripts/test-fib.mjs",
     "test:dns": "node scripts/test-dns-fallback.mjs",
@@ -26,7 +26,9 @@
     "test:gap-paper-ui": "node research/gap_paper/test_dashboard.mjs",
     "test:smc-state": "python3 scripts/smc/test_smc_state.py",
     "test:smc-scan": "python3 scripts/smc/test_smc_scan.py",
-    "test:smc-api": "node scripts/test-smc-api.mjs"
+    "test:smc-api": "node scripts/test-smc-api.mjs",
+    "test:patterns": "python3 scripts/patterns/test_scan_patterns.py",
+    "test:patterns-api": "node scripts/test-patterns-api.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",

@@ -1,0 +1,8 @@
+.cache/
+__pycache__/
+*.pkl
+*.pyc
+latest.json
+latest.csv
+patterns_*.json
+patterns_*.csv

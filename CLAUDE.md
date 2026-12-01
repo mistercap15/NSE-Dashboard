@@ -173,3 +173,5 @@ AUTH_SECRET=<long random hex>              # signs the session JWT
 ## SMC setups (added Nov 2026)
 
 `GET /api/smc` is PIN-gated and returns a precomputed F&O long-setup snapshot. The scanner runs in `.github/workflows/refresh-smc-setups.yml` and writes to the private `mistercap15/nse-data-mcp` repo, branch `smc-data`, path `data/smc/smc_setups.json`. See `scripts/smc/README.md` for the `SMC_DATA_GITHUB_TOKEN` setup. Trade levels must not be committed to this public repo.
+
+`GET /api/patterns` is the same kind of read for the daily chart-pattern scan (`scripts/patterns/`). The same workflow publishes it to `data/patterns/patterns.json` on that branch. A pattern-step failure does not fail the SMC publish. See `scripts/patterns/README.md`.

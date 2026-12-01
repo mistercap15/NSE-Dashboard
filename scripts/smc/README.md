@@ -10,7 +10,7 @@ The scanner is a parameterized port of the Dalal Street Desk SMC v3 (Clean prese
 - `smc_state.py` — Watch / Ready / Triggered / Stopped / Target hit / Invalidated, keeping closed rows for 10 trading days.
 - `run_smc.py` — the Actions entry point: scan, merge state, write `smc_setups.json`, optionally publish.
 - `publish_smc.py` — read/write that file on the private repo via the GitHub Contents API.
-- `.github/workflows/refresh-smc-setups.yml` — weekdays every 30 minutes, off the hour, 9:07 AM–4:07 PM IST, plus EOD passes at 4:53 PM and 6:23 PM IST. Also `workflow_dispatch` and `repository_dispatch` (type `refresh-smc`). Intraday runs merge today's closed 1h bars from Upstox's intraday endpoint, because `/historical-candle` never returns the current session.
+- `.github/workflows/refresh-smc-setups.yml` — weekdays every 30 minutes, off the hour, 9:07 AM–4:07 PM IST, plus EOD passes at 4:53 PM and 6:23 PM IST. Also `workflow_dispatch` and `repository_dispatch` (type `refresh-smc`). Intraday runs merge today's closed 1h bars from Upstox's intraday endpoint, because `/historical-candle` never returns the current session. The same job then runs the daily chart-pattern scan (`scripts/patterns/run_patterns.py --publish`) into `data/patterns/patterns.json`. That step is `continue-on-error`, so a pattern failure leaves the SMC publish in place.
 
 ## Secrets you must add
 
