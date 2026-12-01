@@ -13,6 +13,10 @@ name: Refresh SMC setups
 # repository_dispatch (type "refresh-smc") lets an outside scheduler trigger
 # this if GitHub's own scheduler keeps dropping runs. See scripts/smc/README.md.
 #
+# The same dispatch also refreshes daily chart patterns (scripts/patterns).
+# That step reuses this job's daily-bar cache and publishes
+# data/patterns/patterns.json. A pattern failure does not fail the SMC publish.
+#
 # Writes trade levels to the PRIVATE data repo (default mistercap15/nse-data-mcp,
 # branch smc-data). Nothing is committed to this public repository.
 #
@@ -79,3 +83,14 @@ jobs:
           SMC_DATA_PATH: data/smc/smc_setups.json
           SMC_DATA_DIR: ${{ runner.temp }}/smc-cache
         run: python scripts/smc/run_smc.py --publish
+
+      - name: Scan chart patterns and publish
+        continue-on-error: true
+        env:
+          UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
+          SMC_DATA_GITHUB_TOKEN: ${{ secrets.SMC_DATA_GITHUB_TOKEN }}
+          SMC_DATA_REPO: mistercap15/nse-data-mcp
+          SMC_DATA_BRANCH: smc-data
+          PATTERNS_DATA_PATH: data/patterns/patterns.json
+          SMC_DATA_DIR: ${{ runner.temp }}/smc-cache
+        run: python scripts/patterns/run_patterns.py --publish

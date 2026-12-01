@@ -93,6 +93,7 @@ All under the Vercel base URL. All require `Authorization: Bearer <jwt>` except 
 | `/api/upstox/candles?symbol=SYM&days=N` | GET | `{ candles:[{date,open,high,low,close,volume}], ... }` |
 | `/api/upstox/quotes?symbols=A,B` | GET | `{ quotes:{SYM:{ltp,open,high,low,prevClose,...}} }` |
 | `/api/stock/[symbol]` | GET | per-symbol data |
+| `/api/patterns[?stage=&direction=]` | GET | `{ asof, session_in_progress, generated, universe, n_hits, filters, hits[], stale, cached, reason }`. `stage`: forming\|breakout\|retest. `direction`: long\|short. Hit: `{ symbol, pattern, direction, stage, neckline, target, invalidation, last_close, rr, start, end, quality, notes, breakout_date, points }`. See `scripts/patterns/README.md`. |
 | `/api/strategies`, `/api/portfolio` | GET/POST | strategy picks / risk-parity portfolio |
 
 **Per-stock ranking object shape** (in `top_stocks`): `{ symbol, win_rate, avg_return, median_return, best, worst, signal, sector, lot_size, data_points, positive_years, negative_years, score, sig?, trend? }`.
