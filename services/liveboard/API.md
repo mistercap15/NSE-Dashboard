@@ -183,7 +183,7 @@ Detection uses **cash** 5-minute candles resampled from the 1-minute bars. The r
 
 **Fair value gap.** Bullish: `low[i] > high[i-2]`. The gap is filled when a later low reaches the far side. Bearish is the mirror. Gaps thinner than `0.25×` the average range are ignored.
 
-**Liquidity.** Swing highs (buy-side) and swing lows (sell-side), equal highs/lows within `0.15%`, previous-day high/low, and the opening-range high/low (09:15–09:30). A level is **swept** when a later candle wicks through it and closes back. A close beyond the level is a break, not a sweep. Previous-day high/low come from `adr.json` (`last_high` / `last_low`) when that file's last close matches this session's previous close; otherwise only `prev_close` is set.
+**Liquidity.** Swing highs (buy-side) and swing lows (sell-side), equal highs/lows within `0.15%`, previous-day high/low, and the opening-range high/low (09:15–09:30). A level is **swept** when a later candle wicks through it and closes back. A close beyond the level is a break, not a sweep. Previous-day OHLC is the previous trading day's cash bar: `prev_ohlc.json` from the recorder's morning refresh (the same Upstox daily candles used for the 50-day ADR), then that day's row in `adr.json`, then the previous session's `live/bars_1m_<date>.jsonl`. `prev_ohlc.source` is `upstox_daily`, `adr`, or `session_bars`. A stale file from another session is ignored.
 
 **Structure.** Swings need 3 bars on each side before they count, so the newest candles do not repaint older swings. The first break of the session is a **BOS**. A later break in the same direction is a BOS. The first break the other way is a **CHoCH**.
 
@@ -203,7 +203,7 @@ A symbol's detectors rerun only when its 1-minute bars change. Distance and the 
   "board_side": "bearish",
   "board_rank": 12,
   "ltp": 7335.5,
-  "prev_ohlc": {"date": null, "open": null, "high": null, "low": null, "close": 7513.0},
+  "prev_ohlc": {"date": "2026-12-03", "open": 7480.0, "high": 7550.0, "low": 7460.0, "close": 7513.0, "source": "upstox_daily"},
   "dealing_range": {"high": 7354.5, "high_t": "13:40", "low": 7305.5, "low_t": "14:50", "equilibrium": 7330.0},
   "candles_5m": [{"t": "15:05", "o": 7334.5, "h": 7335.5, "l": 7334.0, "c": 7335.5, "v": 2716, "fc": 7360.0}],
   "order_blocks": [{

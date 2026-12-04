@@ -476,6 +476,21 @@ def prepare_adr(uni: dict, asof: dt.date) -> dict:
     return payload
 
 
+def publish_prev_ohlc(session_day: dt.date) -> None:
+    """Write prev_ohlc.json for session_day from the daily cache (no token)."""
+    from prev_ohlc import build_payload, write_prev_ohlc
+    extra = set()
+    hol = ROOT / "holidays.json"
+    if hol.exists():
+        try:
+            extra = set(json.loads(hol.read_text()).get("holidays") or [])
+        except Exception:
+            extra = set()
+    payload = build_payload(ROOT, session_day, extra)
+    write_prev_ohlc(ROOT / "prev_ohlc.json", payload)
+    log("prev_ohlc", payload.get("date"), "for", payload.get("for_session"), "n", payload.get("n"), "source", payload.get("source"))
+
+
 def load_adr() -> dict:
     p = ROOT / "adr.json"
     if not p.exists():
@@ -1573,6 +1588,12 @@ async def selftest(seconds: int = 12) -> dict:
 # CLI
 # ---------------------------------------------------------------------------
 
+def cmd_write_prev_ohlc(session: str) -> None:
+    if session in ("", "auto", None):
+        session = now_ist().date().isoformat()
+    publish_prev_ohlc(dt.date.fromisoformat(session))
+
+
 def cmd_prepare(session: str) -> None:
     day = dt.date.fromisoformat(session)
     # ADR as-of is the last completed session relative to *tomorrow* if we
@@ -1587,6 +1608,7 @@ def cmd_prepare(session: str) -> None:
     uni = build_universe(day)
     adr = prepare_adr(uni, asof)
     replay_last_session(uni, adr)
+    publish_prev_ohlc(day)
 
 
 def previous_trading_day(day: dt.date) -> dt.date:
@@ -1607,6 +1629,7 @@ def refresh_baseline(session_day: dt.date) -> None:
         adr = {}
     if adr.get("asof") == prev.isoformat() and (ROOT / "universe.json").exists():
         log("baseline already current, asof", prev.isoformat())
+        publish_prev_ohlc(session_day)
         return
     log("refreshing baseline for", session_day.isoformat(), "using history up to", prev.isoformat())
     try:
@@ -1618,6 +1641,7 @@ def refresh_baseline(session_day: dt.date) -> None:
         prepare_adr(uni, prev)
     except Exception as e:
         log("ADR refresh failed, keeping existing:", scrub(str(e)))
+    publish_prev_ohlc(session_day)
 
 
 def cmd_run(session: str, start: str, stop: str, refresh: bool = True) -> int:
@@ -1710,6 +1734,8 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare")
     p.add_argument("--session", default="auto")
+    w = sub.add_parser("write-prev-ohlc", help="write prev_ohlc.json from the daily cache; does not call Upstox")
+    w.add_argument("--session", default="auto")
     r = sub.add_parser("run")
     r.add_argument("--session", default="auto", help="YYYY-MM-DD or auto (= today IST)")
     r.add_argument("--start", default=DEFAULT_START)
@@ -1720,6 +1746,8 @@ def main() -> None:
     args = ap.parse_args()
     if args.cmd == "prepare":
         cmd_prepare(args.session)
+    elif args.cmd == "write-prev-ohlc":
+        cmd_write_prev_ohlc(args.session)
     elif args.cmd == "run":
         raise SystemExit(cmd_run(args.session, args.start, args.stop, refresh=not args.no_refresh))
     elif args.cmd == "selftest":

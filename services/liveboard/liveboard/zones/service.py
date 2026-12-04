@@ -8,12 +8,14 @@ so the board can move between minutes without scanning every symbol again.
 
 from __future__ import annotations
 
+import datetime as dt
 import threading
 
 from ..engine import r2, rank_rows, split_sides
 from ..sources import _aggregate_5m
 from .config import ZONE_CONFIG
 from .detect import analyze, evaluate_entry, nearest_zone
+from .prevday import load_prev_book, previous_trading_day
 
 _CACHE = None
 
@@ -152,36 +154,63 @@ def load_1m(src, sym: str, t: str | None) -> dict | None:
     }
 
 
-def resolve_prev(prev_close, adr: dict | None, sym: str) -> dict:
-    """Previous-day OHLC from adr.json when its last close matches this session.
+def resolve_prev(prev_close, adr: dict | None, sym: str, book: dict | None = None, session: str | None = None) -> dict:
+    """Previous trading day's OHLC. The daily bar wins over a lone prev_close.
 
-    adr.json last_open/high/low/close is the baseline the recorder refreshes
-    to the previous trading day. A replay file often has only prev_close; if
-    that close disagrees with adr, high/low are left empty rather than borrowed
-    from the wrong session.
+    `book` is load_prev_book() (prev_ohlc.json, then adr, then session bars).
+    A direct adr lookup is the same rule when the caller did not pass a book:
+    use last_open/high/low/close only when that bar's date is the previous
+    trading day. A close that differs from the replay prev_close does not
+    drop the high and low.
     """
+    row = ((book or {}).get("symbols") or {}).get(sym)
+    if row and row.get("high") is not None and row.get("low") is not None:
+        close = row.get("close")
+        if close is None:
+            close = prev_close
+        return {
+            "date": row.get("date") or (book or {}).get("date"),
+            "open": row.get("open"),
+            "high": row.get("high"),
+            "low": row.get("low"),
+            "close": close,
+            "source": row.get("source"),
+        }
     a = ((adr or {}).get("adr") or {}).get(sym) or {}
-    lc = a.get("last_close")
-    use_range = bool(a.get("last_high") and a.get("last_low"))
-    if prev_close is not None and lc is not None and prev_close:
-        if abs(float(lc) - float(prev_close)) / abs(float(prev_close)) > 0.002:
-            use_range = False
-    close = prev_close if prev_close is not None else lc
+    prev_day = None
+    if session:
+        try:
+            prev_day = previous_trading_day(dt.date.fromisoformat(session[:10])).isoformat()
+        except ValueError:
+            prev_day = None
+    if prev_day and a.get("to") == prev_day and a.get("last_high") is not None and a.get("last_low") is not None:
+        close = a.get("last_close")
+        if close is None:
+            close = prev_close
+        return {
+            "date": prev_day,
+            "open": a.get("last_open"),
+            "high": a["last_high"],
+            "low": a["last_low"],
+            "close": close,
+            "source": "adr",
+        }
     return {
-        "date": (adr or {}).get("asof") if use_range else None,
-        "open": a.get("last_open") if use_range else None,
-        "high": a.get("last_high") if use_range else None,
-        "low": a.get("last_low") if use_range else None,
-        "close": close,
+        "date": None,
+        "open": None,
+        "high": None,
+        "low": None,
+        "close": prev_close,
+        "source": None,
     }
 
 
-def _sig(minute: str | None, minutes: list[str]) -> tuple:
-    return (minute, len(minutes))
+def _sig(minute: str | None, minutes: list[str], prev: dict) -> tuple:
+    return (minute, len(minutes), prev.get("date"), prev.get("high"), prev.get("low"))
 
 
 def _detect_cached(cache: ZoneCache, session: str, sym: str, bars: list[dict], prev: dict, minute: str | None, minutes: list[str]) -> dict:
-    sig = _sig(minute, minutes)
+    sig = _sig(minute, minutes, prev)
 
     def build():
         return analyze(bars, prev)
@@ -321,6 +350,7 @@ def _public(det: dict, prev: dict, price: float | None, side: str | None) -> dic
             "high": r2(prev.get("high")),
             "low": r2(prev.get("low")),
             "close": r2(prev.get("close")),
+            "source": prev.get("source"),
         },
         "dealing_range": None if not dr else {
             "high": r2(dr["high"]),
@@ -348,11 +378,14 @@ def _frame_map(src, t):
     return frame, None
 
 
-def _one(cache, src, session, sym, t, adr, side, ltp, prev_close_hint=None):
+def _one(cache, src, session, sym, t, adr, side, ltp, prev_close_hint=None, book=None):
     loaded = load_1m(src, sym, t)
     if loaded is None:
         return None
-    prev = resolve_prev(prev_close_hint if prev_close_hint is not None else loaded.get("prev_close"), adr, sym)
+    prev = resolve_prev(
+        prev_close_hint if prev_close_hint is not None else loaded.get("prev_close"),
+        adr, sym, book=book, session=session,
+    )
     vol = _minute_volume(loaded["v"]) if loaded.get("volume_cumulative") else [x or 0 for x in loaded["v"]]
     bars = bars_5m(loaded["minutes"], loaded["o"], loaded["h"], loaded["l"], loaded["c"], vol, loaded["fc"])
     det = _detect_cached(cache, session, sym, bars, prev, loaded["minute"], loaded["minutes"])
@@ -361,7 +394,7 @@ def _one(cache, src, session, sym, t, adr, side, ltp, prev_close_hint=None):
     return pub
 
 
-def zone_symbol(src, mode: str, session: str, sym: str, t: str | None, sectors: dict, adr: dict | None, cache: ZoneCache | None = None) -> dict | None:
+def zone_symbol(src, mode: str, session: str, sym: str, t: str | None, sectors: dict, adr: dict | None, cache: ZoneCache | None = None, book: dict | None = None) -> dict | None:
     sym = sym.upper()
     cache = cache or get_cache()
     frame, minute = _frame_map(src, t)
@@ -383,7 +416,7 @@ def zone_symbol(src, mode: str, session: str, sym: str, t: str | None, sectors: 
             row = next((r for r in ranked + chopped if r["symbol"] == sym), None)
     quote = frame.get(sym) or {}
     ltp = quote.get("ltp")
-    pub = _one(cache, src, session, sym, t, adr, side, ltp, quote.get("prev_close"))
+    pub = _one(cache, src, session, sym, t, adr, side, ltp, quote.get("prev_close"), book=book)
     if pub is None:
         return None
     asof_minute = minute if mode == "replay" else pub.get("bar_time")
@@ -402,7 +435,7 @@ def zone_symbol(src, mode: str, session: str, sym: str, t: str | None, sectors: 
     return pub
 
 
-def zone_board(src, mode: str, session: str, t: str | None, sectors: dict, adr: dict | None, cache: ZoneCache | None = None) -> dict:
+def zone_board(src, mode: str, session: str, t: str | None, sectors: dict, adr: dict | None, cache: ZoneCache | None = None, book: dict | None = None) -> dict:
     cache = cache or get_cache()
     frame, minute = _frame_map(src, t)
     ranked, _, _ = rank_rows(frame, sectors or {})
@@ -411,7 +444,7 @@ def zone_board(src, mode: str, session: str, t: str | None, sectors: dict, adr: 
     for side, group in (("bullish", bull), ("bearish", bear)):
         for rank, row in enumerate(group, 1):
             sym = row["symbol"]
-            pub = _one(cache, src, session, sym, t, adr, side, row.get("ltp"), row.get("prev_close"))
+            pub = _one(cache, src, session, sym, t, adr, side, row.get("ltp"), row.get("prev_close"), book=book)
             if pub is None:
                 continue
             rows.append({

@@ -7,7 +7,8 @@ Old sessions are deleted after 30 days at the start of each run.
 
 Schedule (Asia/Kolkata):
 - livefeed.timer starts livefeed.service Mon-Fri 09:00. The recorder refreshes universe + 50-day ADR
-  (history up to the previous trading day), connects, and stops itself at 15:40.
+  (history up to the previous trading day), writes `/opt/livefeed/prev_ohlc.json` (previous session
+  cash OHLC for the board's PDH/PDL), connects, and stops itself at 15:40.
 - livefeed-stop.timer is a backstop that stops the service at 15:45.
 - Weekends and NSE 2026 holidays (list in recorder.py, extra dates in /opt/livefeed/holidays.json
   {"holidays": ["YYYY-MM-DD"]}) exit quietly. If by 09:40-15:00 the feed has only sent the initial
