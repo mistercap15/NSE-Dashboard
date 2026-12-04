@@ -2,6 +2,7 @@
 .venv/
 venv/
 __pycache__/
+.pytest_cache/
 *.pyc
 *.pyo
 
@@ -23,3 +24,6 @@ live/
 # services/liveboard/build_replay.py (see services/README.md).
 liveboard/data/replay/
 liveboard/replay/
+
+# Written on the droplet by the recorder each morning. Not a secret, but generated.
+livefeed/prev_ohlc.json

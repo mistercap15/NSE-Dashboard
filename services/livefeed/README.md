@@ -6,8 +6,13 @@ Sessions: /opt/livefeed/sessions/YYYY-MM-DD/{ticks,board,status.json,recorder.lo
 Old sessions are deleted after 30 days at the start of each run.
 
 Schedule (Asia/Kolkata):
-- livefeed.timer starts livefeed.service Mon-Fri 09:00. The recorder refreshes universe + 50-day ADR
-  (history up to the previous trading day), connects, and stops itself at 15:40.
+- livefeed.timer starts livefeed.service Mon-Fri 09:00, before 09:15. That refresh rewrites
+  `universe.json` (F&O lot file + Upstox instrument master) and `adr.json` (50-day daily candles
+  through the previous trading day). The same download writes `/opt/livefeed/cache/daily/<SYM>_eq.json`
+  and `/opt/livefeed/prev_ohlc.json` straight from those candles. It then connects and stops itself at 15:40.
+  A repo copy of `adr.json` / `universe.json` is replaced on that run; nothing has to be restored first.
+  `fetch-prev-ohlc` does the candle download immediately (token from the environment, never printed)
+  when you cannot wait for the timer. `write-prev-ohlc` only reads `cache/daily` and does not call Upstox.
 - livefeed-stop.timer is a backstop that stops the service at 15:45.
 - Weekends and NSE 2026 holidays (list in recorder.py, extra dates in /opt/livefeed/holidays.json
   {"holidays": ["YYYY-MM-DD"]}) exit quietly. If by 09:40-15:00 the feed has only sent the initial
