@@ -1,0 +1,10 @@
+[Unit]
+Description=Backstop: stop the live-feed recorder at 15:45 IST Mon-Fri
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 15:45:00 Asia/Kolkata
+Persistent=false
+Unit=livefeed-stop.service
+
+[Install]
+WantedBy=timers.target

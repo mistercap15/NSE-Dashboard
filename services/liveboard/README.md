@@ -1,0 +1,24 @@
+# services/liveboard — Live Board API
+
+FastAPI service on the droplet `nse-order-block` (127.0.0.1:8088), served over HTTPS by Caddy at
+`https://168-144-220-111.sslip.io`. Contract: see `API.md`.
+
+## Layout on the droplet
+- `/opt/liveboard/liveboard/` — this package
+- `/opt/liveboard/data/sectors.json`, `/opt/liveboard/data/replay/<date>/replay.json`
+- `/opt/liveboard/.venv` — Python venv
+- `/etc/liveboard/env` — `LIVEBOARD_KEY=...` (mode 600, owner dalal). Never commit it.
+- `/etc/systemd/system/liveboard.service` — always on, `Restart=always`, `MemoryMax=400M`
+- `/etc/caddy/Caddyfile` — TLS + reverse proxy (SSE unbuffered, compression skips `/api/stream`)
+
+Reads the recorder output (read-only):
+- `/opt/livefeed/live/state.json` — latest per-symbol state, written every ~3 s
+- `/opt/livefeed/live/bars_1m_<session>.jsonl` — one line per completed minute
+- `/opt/livefeed/universe.json`, `/opt/livefeed/adr.json` (ADR + previous futures OI)
+
+## Replay data
+`fetch_replay_candles.py <date>` downloads Upstox 1-min intraday candles (token from env,
+never printed); `build_replay.py <date>` builds `replay/<date>/replay.json`.
+
+## Redeploy
+Copy `liveboard/` and `data/` to `/opt/liveboard/`, then `systemctl restart liveboard`.

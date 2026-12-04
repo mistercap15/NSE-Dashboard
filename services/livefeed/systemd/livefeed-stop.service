@@ -1,0 +1,6 @@
+[Unit]
+Description=Backstop stop for the NSE live-feed recorder
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl stop livefeed.service

@@ -1,0 +1,25 @@
+# Python environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Credentials. Example files with placeholder names may be committed.
+.env
+.env.*
+!.env.example
+env
+*.key
+*.pem
+
+# Recorder output (written on the droplet under /opt/livefeed)
+sessions/
+live/
+*.jsonl
+*.jsonl.gz
+
+# Replay snapshots. The 2026-12-04 file is ~3.8 MB; rebuild with
+# services/liveboard/build_replay.py (see services/README.md).
+liveboard/data/replay/
+liveboard/replay/

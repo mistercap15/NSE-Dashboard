@@ -1,0 +1,17 @@
+# Dalal Live Board API - HTTPS via sslip.io (Let's Encrypt automatic TLS)
+168-144-220-111.sslip.io {
+	@compressible not path /api/stream
+	encode @compressible zstd gzip
+
+	@sse path /api/stream
+	reverse_proxy @sse 127.0.0.1:8088 {
+		flush_interval -1
+	}
+	reverse_proxy 127.0.0.1:8088
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}
