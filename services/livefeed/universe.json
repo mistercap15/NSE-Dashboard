@@ -1,0 +1,4375 @@
+{
+  "generated": "2026-12-03T21:45:57+05:30",
+  "session": "2026-12-04",
+  "source": "fo_mktlots + Upstox NSE instruments master",
+  "n_symbols": 218,
+  "n_keys": 436,
+  "missing_eq": [],
+  "missing_fut": [],
+  "instruments": [
+    {
+      "symbol": "360ONE",
+      "lot": 500,
+      "cash_key": "NSE_EQ|INE466L01038",
+      "cash_name": "360 ONE WAM LIMITED",
+      "fut_key": "NSE_FO|58878",
+      "fut_symbol": "360ONE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 500
+    },
+    {
+      "symbol": "ABB",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE117A01022",
+      "cash_name": "ABB INDIA LIMITED",
+      "fut_key": "NSE_FO|58879",
+      "fut_symbol": "ABB FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "ABCAPITAL",
+      "lot": 1550,
+      "cash_key": "NSE_EQ|INE674K01013",
+      "cash_name": "ADITYA BIRLA CAPITAL LTD.",
+      "fut_key": "NSE_FO|58880",
+      "fut_symbol": "ABCAPITAL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1550
+    },
+    {
+      "symbol": "ACUTAAS",
+      "lot": 150,
+      "cash_key": "NSE_EQ|INE00FF01025",
+      "cash_name": "ACUTAAS CHEMICALS LIMITED",
+      "fut_key": "NSE_FO|67131",
+      "fut_symbol": "ACUTAAS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 150
+    },
+    {
+      "symbol": "ADANIENSOL",
+      "lot": 675,
+      "cash_key": "NSE_EQ|INE931S01010",
+      "cash_name": "ADANI ENERGY SOLUTION LTD",
+      "fut_key": "NSE_FO|58881",
+      "fut_symbol": "ADANIENSOL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 675
+    },
+    {
+      "symbol": "ADANIENT",
+      "lot": 309,
+      "cash_key": "NSE_EQ|INE423A01024",
+      "cash_name": "ADANI ENTERPRISES LIMITED",
+      "fut_key": "NSE_FO|58882",
+      "fut_symbol": "ADANIENT FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 309
+    },
+    {
+      "symbol": "ADANIGREEN",
+      "lot": 600,
+      "cash_key": "NSE_EQ|INE364U01010",
+      "cash_name": "ADANI GREEN ENERGY LTD",
+      "fut_key": "NSE_FO|58883",
+      "fut_symbol": "ADANIGREEN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 600
+    },
+    {
+      "symbol": "ADANIPORTS",
+      "lot": 475,
+      "cash_key": "NSE_EQ|INE742F01042",
+      "cash_name": "ADANI PORT & SEZ LTD",
+      "fut_key": "NSE_FO|58884",
+      "fut_symbol": "ADANIPORTS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 475
+    },
+    {
+      "symbol": "ADANIPOWER",
+      "lot": 3550,
+      "cash_key": "NSE_EQ|INE814H01029",
+      "cash_name": "ADANI POWER LTD",
+      "fut_key": "NSE_FO|58885",
+      "fut_symbol": "ADANIPOWER FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 3550
+    },
+    {
+      "symbol": "ALKEM",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE540L01014",
+      "cash_name": "ALKEM LABORATORIES LTD.",
+      "fut_key": "NSE_FO|58886",
+      "fut_symbol": "ALKEM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "AMBER",
+      "lot": 100,
+      "cash_key": "NSE_EQ|INE371P01015",
+      "cash_name": "AMBER ENTERPRISES (I) LTD",
+      "fut_key": "NSE_FO|58887",
+      "fut_symbol": "AMBER FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 100
+    },
+    {
+      "symbol": "AMBUJACEM",
+      "lot": 1200,
+      "cash_key": "NSE_EQ|INE079A01024",
+      "cash_name": "AMBUJA CEMENTS LTD",
+      "fut_key": "NSE_FO|58888",
+      "fut_symbol": "AMBUJACEM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1200
+    },
+    {
+      "symbol": "ANANDRATHI",
+      "lot": 250,
+      "cash_key": "NSE_EQ|INE463V01026",
+      "cash_name": "ANAND RATHI WEALTH LTD",
+      "fut_key": "NSE_FO|58891",
+      "fut_symbol": "ANANDRATHI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 250
+    },
+    {
+      "symbol": "ANGELONE",
+      "lot": 2500,
+      "cash_key": "NSE_EQ|INE732I01021",
+      "cash_name": "ANGEL ONE LIMITED",
+      "fut_key": "NSE_FO|58892",
+      "fut_symbol": "ANGELONE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2500
+    },
+    {
+      "symbol": "APARINDS",
+      "lot": 50,
+      "cash_key": "NSE_EQ|INE372A01015",
+      "cash_name": "APAR INDUSTRIES LTD.",
+      "fut_key": "NSE_FO|67144",
+      "fut_symbol": "APARINDS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 50
+    },
+    {
+      "symbol": "APLAPOLLO",
+      "lot": 350,
+      "cash_key": "NSE_EQ|INE702C01027",
+      "cash_name": "APL APOLLO TUBES LTD",
+      "fut_key": "NSE_FO|58893",
+      "fut_symbol": "APLAPOLLO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 350
+    },
+    {
+      "symbol": "APOLLOHOSP",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE437A01024",
+      "cash_name": "APOLLO HOSPITALS ENTER. L",
+      "fut_key": "NSE_FO|58894",
+      "fut_symbol": "APOLLOHOSP FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "ASHOKLEY",
+      "lot": 5000,
+      "cash_key": "NSE_EQ|INE208A01029",
+      "cash_name": "ASHOK LEYLAND LTD",
+      "fut_key": "NSE_FO|58895",
+      "fut_symbol": "ASHOKLEY FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 5000
+    },
+    {
+      "symbol": "ASIANPAINT",
+      "lot": 250,
+      "cash_key": "NSE_EQ|INE021A01026",
+      "cash_name": "ASIAN PAINTS LIMITED",
+      "fut_key": "NSE_FO|58896",
+      "fut_symbol": "ASIANPAINT FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 250
+    },
+    {
+      "symbol": "ASTRAL",
+      "lot": 425,
+      "cash_key": "NSE_EQ|INE006I01046",
+      "cash_name": "ASTRAL LIMITED",
+      "fut_key": "NSE_FO|58897",
+      "fut_symbol": "ASTRAL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 425
+    },
+    {
+      "symbol": "ATHERENERG",
+      "lot": 375,
+      "cash_key": "NSE_EQ|INE0LEZ01016",
+      "cash_name": "ATHER ENERGY LIMITED",
+      "fut_key": "NSE_FO|58906",
+      "fut_symbol": "ATHERENERG FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 375
+    },
+    {
+      "symbol": "AUBANK",
+      "lot": 500,
+      "cash_key": "NSE_EQ|INE949L01017",
+      "cash_name": "AU SMALL FINANCE BANK LTD",
+      "fut_key": "NSE_FO|58907",
+      "fut_symbol": "AUBANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 500
+    },
+    {
+      "symbol": "AUROPHARMA",
+      "lot": 550,
+      "cash_key": "NSE_EQ|INE406A01037",
+      "cash_name": "AUROBINDO PHARMA LTD",
+      "fut_key": "NSE_FO|58908",
+      "fut_symbol": "AUROPHARMA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 550
+    },
+    {
+      "symbol": "AXISBANK",
+      "lot": 625,
+      "cash_key": "NSE_EQ|INE238A01034",
+      "cash_name": "AXIS BANK LIMITED",
+      "fut_key": "NSE_FO|58909",
+      "fut_symbol": "AXISBANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 625
+    },
+    {
+      "symbol": "BAJAJ-AUTO",
+      "lot": 75,
+      "cash_key": "NSE_EQ|INE917I01010",
+      "cash_name": "BAJAJ AUTO LIMITED",
+      "fut_key": "NSE_FO|58910",
+      "fut_symbol": "BAJAJ-AUTO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 75
+    },
+    {
+      "symbol": "BAJAJFINSV",
+      "lot": 300,
+      "cash_key": "NSE_EQ|INE918I01026",
+      "cash_name": "BAJAJ FINSERV LTD.",
+      "fut_key": "NSE_FO|58911",
+      "fut_symbol": "BAJAJFINSV FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 300
+    },
+    {
+      "symbol": "BAJFINANCE",
+      "lot": 750,
+      "cash_key": "NSE_EQ|INE296A01032",
+      "cash_name": "BAJAJ FINANCE LIMITED",
+      "fut_key": "NSE_FO|58916",
+      "fut_symbol": "BAJFINANCE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 750
+    },
+    {
+      "symbol": "BANDHANBNK",
+      "lot": 3600,
+      "cash_key": "NSE_EQ|INE545U01014",
+      "cash_name": "BANDHAN BANK LIMITED",
+      "fut_key": "NSE_FO|58917",
+      "fut_symbol": "BANDHANBNK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 3600
+    },
+    {
+      "symbol": "BANKBARODA",
+      "lot": 2925,
+      "cash_key": "NSE_EQ|INE028A01039",
+      "cash_name": "BANK OF BARODA",
+      "fut_key": "NSE_FO|58918",
+      "fut_symbol": "BANKBARODA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2925
+    },
+    {
+      "symbol": "BANKINDIA",
+      "lot": 5200,
+      "cash_key": "NSE_EQ|INE084A01016",
+      "cash_name": "BANK OF INDIA",
+      "fut_key": "NSE_FO|58919",
+      "fut_symbol": "BANKINDIA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 5200
+    },
+    {
+      "symbol": "BDL",
+      "lot": 425,
+      "cash_key": "NSE_EQ|INE171Z01026",
+      "cash_name": "BHARAT DYNAMICS LIMITED",
+      "fut_key": "NSE_FO|58920",
+      "fut_symbol": "BDL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 425
+    },
+    {
+      "symbol": "BEL",
+      "lot": 1425,
+      "cash_key": "NSE_EQ|INE263A01024",
+      "cash_name": "BHARAT ELECTRONICS LTD",
+      "fut_key": "NSE_FO|58921",
+      "fut_symbol": "BEL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1425
+    },
+    {
+      "symbol": "BHARATFORG",
+      "lot": 500,
+      "cash_key": "NSE_EQ|INE465A01025",
+      "cash_name": "BHARAT FORGE LTD",
+      "fut_key": "NSE_FO|58922",
+      "fut_symbol": "BHARATFORG FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 500
+    },
+    {
+      "symbol": "BHARTIARTL",
+      "lot": 475,
+      "cash_key": "NSE_EQ|INE397D01024",
+      "cash_name": "BHARTI AIRTEL LIMITED",
+      "fut_key": "NSE_FO|58923",
+      "fut_symbol": "BHARTIARTL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 475
+    },
+    {
+      "symbol": "BHEL",
+      "lot": 2625,
+      "cash_key": "NSE_EQ|INE257A01026",
+      "cash_name": "BHEL",
+      "fut_key": "NSE_FO|58924",
+      "fut_symbol": "BHEL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2625
+    },
+    {
+      "symbol": "BIOCON",
+      "lot": 2500,
+      "cash_key": "NSE_EQ|INE376G01013",
+      "cash_name": "BIOCON LIMITED.",
+      "fut_key": "NSE_FO|58925",
+      "fut_symbol": "BIOCON FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2500
+    },
+    {
+      "symbol": "BLUESTARCO",
+      "lot": 325,
+      "cash_key": "NSE_EQ|INE472A01039",
+      "cash_name": "BLUE STAR LIMITED",
+      "fut_key": "NSE_FO|58926",
+      "fut_symbol": "BLUESTARCO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 325
+    },
+    {
+      "symbol": "BOSCHLTD",
+      "lot": 25,
+      "cash_key": "NSE_EQ|INE323A01026",
+      "cash_name": "BOSCH LIMITED",
+      "fut_key": "NSE_FO|58927",
+      "fut_symbol": "BOSCHLTD FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 25
+    },
+    {
+      "symbol": "BPCL",
+      "lot": 1975,
+      "cash_key": "NSE_EQ|INE029A01011",
+      "cash_name": "BHARAT PETROLEUM CORP  LT",
+      "fut_key": "NSE_FO|58928",
+      "fut_symbol": "BPCL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1975
+    },
+    {
+      "symbol": "BRITANNIA",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE216A01030",
+      "cash_name": "BRITANNIA INDUSTRIES LTD",
+      "fut_key": "NSE_FO|58929",
+      "fut_symbol": "BRITANNIA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "BSE",
+      "lot": 200,
+      "cash_key": "NSE_EQ|INE118H01025",
+      "cash_name": "BSE LIMITED",
+      "fut_key": "NSE_FO|58930",
+      "fut_symbol": "BSE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 200
+    },
+    {
+      "symbol": "CAMS",
+      "lot": 825,
+      "cash_key": "NSE_EQ|INE596I01020",
+      "cash_name": "COMPUTER AGE MNGT SER LTD",
+      "fut_key": "NSE_FO|58931",
+      "fut_symbol": "CAMS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 825
+    },
+    {
+      "symbol": "CANBK",
+      "lot": 6750,
+      "cash_key": "NSE_EQ|INE476A01022",
+      "cash_name": "CANARA BANK",
+      "fut_key": "NSE_FO|58932",
+      "fut_symbol": "CANBK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 6750
+    },
+    {
+      "symbol": "CDSL",
+      "lot": 475,
+      "cash_key": "NSE_EQ|INE736A01011",
+      "cash_name": "CENTRAL DEPO SER (I) LTD",
+      "fut_key": "NSE_FO|58933",
+      "fut_symbol": "CDSL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 475
+    },
+    {
+      "symbol": "CGPOWER",
+      "lot": 850,
+      "cash_key": "NSE_EQ|INE067A01029",
+      "cash_name": "CG POWER AND IND SOL LTD",
+      "fut_key": "NSE_FO|58934",
+      "fut_symbol": "CGPOWER FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 850
+    },
+    {
+      "symbol": "CHOLAFIN",
+      "lot": 625,
+      "cash_key": "NSE_EQ|INE121A01024",
+      "cash_name": "CHOLAMANDALAM IN & FIN CO",
+      "fut_key": "NSE_FO|58935",
+      "fut_symbol": "CHOLAFIN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 625
+    },
+    {
+      "symbol": "CIPLA",
+      "lot": 425,
+      "cash_key": "NSE_EQ|INE059A01026",
+      "cash_name": "CIPLA LTD",
+      "fut_key": "NSE_FO|58936",
+      "fut_symbol": "CIPLA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 425
+    },
+    {
+      "symbol": "COALINDIA",
+      "lot": 1350,
+      "cash_key": "NSE_EQ|INE522F01014",
+      "cash_name": "COAL INDIA LTD",
+      "fut_key": "NSE_FO|58937",
+      "fut_symbol": "COALINDIA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1350
+    },
+    {
+      "symbol": "COCHINSHIP",
+      "lot": 400,
+      "cash_key": "NSE_EQ|INE704P01025",
+      "cash_name": "COCHIN SHIPYARD LIMITED",
+      "fut_key": "NSE_FO|58938",
+      "fut_symbol": "COCHINSHIP FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 400
+    },
+    {
+      "symbol": "COFORGE",
+      "lot": 475,
+      "cash_key": "NSE_EQ|INE591G01025",
+      "cash_name": "COFORGE LIMITED",
+      "fut_key": "NSE_FO|58940",
+      "fut_symbol": "COFORGE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 475
+    },
+    {
+      "symbol": "COLPAL",
+      "lot": 275,
+      "cash_key": "NSE_EQ|INE259A01022",
+      "cash_name": "COLGATE PALMOLIVE LTD.",
+      "fut_key": "NSE_FO|58941",
+      "fut_symbol": "COLPAL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 275
+    },
+    {
+      "symbol": "CONCOR",
+      "lot": 1250,
+      "cash_key": "NSE_EQ|INE111A01025",
+      "cash_name": "CONTAINER CORP OF IND LTD",
+      "fut_key": "NSE_FO|58942",
+      "fut_symbol": "CONCOR FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1250
+    },
+    {
+      "symbol": "COROMANDEL",
+      "lot": 300,
+      "cash_key": "NSE_EQ|INE169A01031",
+      "cash_name": "COROMANDEL INTERNTL. LTD",
+      "fut_key": "NSE_FO|54914",
+      "fut_symbol": "COROMANDEL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 300
+    },
+    {
+      "symbol": "CROMPTON",
+      "lot": 2150,
+      "cash_key": "NSE_EQ|INE299U01018",
+      "cash_name": "CROMPT GREA CON ELEC LTD",
+      "fut_key": "NSE_FO|58944",
+      "fut_symbol": "CROMPTON FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2150
+    },
+    {
+      "symbol": "CUB",
+      "lot": 2325,
+      "cash_key": "NSE_EQ|INE491A01021",
+      "cash_name": "CITY UNION BANK LTD",
+      "fut_key": "NSE_FO|54920",
+      "fut_symbol": "CUB FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2325
+    },
+    {
+      "symbol": "CUMMINSIND",
+      "lot": 100,
+      "cash_key": "NSE_EQ|INE298A01020",
+      "cash_name": "CUMMINS INDIA LTD",
+      "fut_key": "NSE_FO|58945",
+      "fut_symbol": "CUMMINSIND FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 100
+    },
+    {
+      "symbol": "DABUR",
+      "lot": 1250,
+      "cash_key": "NSE_EQ|INE016A01026",
+      "cash_name": "DABUR INDIA LTD",
+      "fut_key": "NSE_FO|58946",
+      "fut_symbol": "DABUR FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1250
+    },
+    {
+      "symbol": "DATAPATTNS",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE0IX101010",
+      "cash_name": "DATA PATTERNS INDIA LTD",
+      "fut_key": "NSE_FO|54925",
+      "fut_symbol": "DATAPATTNS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "DELHIVERY",
+      "lot": 2075,
+      "cash_key": "NSE_EQ|INE148O01028",
+      "cash_name": "DELHIVERY LIMITED",
+      "fut_key": "NSE_FO|58947",
+      "fut_symbol": "DELHIVERY FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2075
+    },
+    {
+      "symbol": "DIVISLAB",
+      "lot": 100,
+      "cash_key": "NSE_EQ|INE361B01024",
+      "cash_name": "DIVI S LABORATORIES LTD",
+      "fut_key": "NSE_FO|58948",
+      "fut_symbol": "DIVISLAB FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 100
+    },
+    {
+      "symbol": "DIXON",
+      "lot": 50,
+      "cash_key": "NSE_EQ|INE935N01020",
+      "cash_name": "DIXON TECHNO (INDIA) LTD",
+      "fut_key": "NSE_FO|58949",
+      "fut_symbol": "DIXON FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 50
+    },
+    {
+      "symbol": "DLF",
+      "lot": 950,
+      "cash_key": "NSE_EQ|INE271C01023",
+      "cash_name": "DLF LIMITED",
+      "fut_key": "NSE_FO|58950",
+      "fut_symbol": "DLF FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 950
+    },
+    {
+      "symbol": "DMART",
+      "lot": 150,
+      "cash_key": "NSE_EQ|INE192R01011",
+      "cash_name": "AVENUE SUPERMARTS LIMITED",
+      "fut_key": "NSE_FO|58951",
+      "fut_symbol": "DMART FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 150
+    },
+    {
+      "symbol": "DRREDDY",
+      "lot": 625,
+      "cash_key": "NSE_EQ|INE089A01031",
+      "cash_name": "DR. REDDY S LABORATORIES",
+      "fut_key": "NSE_FO|58952",
+      "fut_symbol": "DRREDDY FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 625
+    },
+    {
+      "symbol": "EICHERMOT",
+      "lot": 100,
+      "cash_key": "NSE_EQ|INE066A01021",
+      "cash_name": "EICHER MOTORS LTD",
+      "fut_key": "NSE_FO|58953",
+      "fut_symbol": "EICHERMOT FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 100
+    },
+    {
+      "symbol": "ENRIN",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE1NPP01017",
+      "cash_name": "SIEMENS ENERGY INDIA LTD",
+      "fut_key": "NSE_FO|58958",
+      "fut_symbol": "ENRIN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "ETERNAL",
+      "lot": 2425,
+      "cash_key": "NSE_EQ|INE758T01015",
+      "cash_name": "ETERNAL LIMITED",
+      "fut_key": "NSE_FO|58959",
+      "fut_symbol": "ETERNAL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2425
+    },
+    {
+      "symbol": "FEDERALBNK",
+      "lot": 2500,
+      "cash_key": "NSE_EQ|INE171A01029",
+      "cash_name": "FEDERAL BANK LTD",
+      "fut_key": "NSE_FO|58960",
+      "fut_symbol": "FEDERALBNK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2500
+    },
+    {
+      "symbol": "FORCEMOT",
+      "lot": 25,
+      "cash_key": "NSE_EQ|INE451A01017",
+      "cash_name": "FORCE MOTORS LIMITED",
+      "fut_key": "NSE_FO|58961",
+      "fut_symbol": "FORCEMOT FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 25
+    },
+    {
+      "symbol": "FORTIS",
+      "lot": 775,
+      "cash_key": "NSE_EQ|INE061F01013",
+      "cash_name": "FORTIS HEALTHCARE LTD",
+      "fut_key": "NSE_FO|58962",
+      "fut_symbol": "FORTIS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 775
+    },
+    {
+      "symbol": "GAIL",
+      "lot": 3550,
+      "cash_key": "NSE_EQ|INE129A01019",
+      "cash_name": "GAIL (INDIA) LTD",
+      "fut_key": "NSE_FO|58963",
+      "fut_symbol": "GAIL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 3550
+    },
+    {
+      "symbol": "GLENMARK",
+      "lot": 375,
+      "cash_key": "NSE_EQ|INE935A01035",
+      "cash_name": "GLENMARK PHARMACEUTICALS",
+      "fut_key": "NSE_FO|58965",
+      "fut_symbol": "GLENMARK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 375
+    },
+    {
+      "symbol": "GMRAIRPORT",
+      "lot": 6975,
+      "cash_key": "NSE_EQ|INE776C01039",
+      "cash_name": "GMR AIRPORTS LIMITED",
+      "fut_key": "NSE_FO|58969",
+      "fut_symbol": "GMRAIRPORT FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 6975
+    },
+    {
+      "symbol": "GODFRYPHLP",
+      "lot": 275,
+      "cash_key": "NSE_EQ|INE260B01028",
+      "cash_name": "GODFREY PHILLIPS INDIA LT",
+      "fut_key": "NSE_FO|58970",
+      "fut_symbol": "GODFRYPHLP FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 275
+    },
+    {
+      "symbol": "GODREJCP",
+      "lot": 500,
+      "cash_key": "NSE_EQ|INE102D01028",
+      "cash_name": "GODREJ CONSUMER PRODUCTS",
+      "fut_key": "NSE_FO|58971",
+      "fut_symbol": "GODREJCP FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 500
+    },
+    {
+      "symbol": "GODREJPROP",
+      "lot": 325,
+      "cash_key": "NSE_EQ|INE484J01027",
+      "cash_name": "GODREJ PROPERTIES LTD",
+      "fut_key": "NSE_FO|58972",
+      "fut_symbol": "GODREJPROP FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 325
+    },
+    {
+      "symbol": "GRASIM",
+      "lot": 250,
+      "cash_key": "NSE_EQ|INE047A01021",
+      "cash_name": "GRASIM INDUSTRIES LTD",
+      "fut_key": "NSE_FO|58973",
+      "fut_symbol": "GRASIM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 250
+    },
+    {
+      "symbol": "GVT&D",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE200A01026",
+      "cash_name": "GE VERNOVA T&D INDIA LTD",
+      "fut_key": "NSE_FO|58974",
+      "fut_symbol": "GVT&D FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "HAL",
+      "lot": 150,
+      "cash_key": "NSE_EQ|INE066F01020",
+      "cash_name": "HINDUSTAN AERONAUTICS LTD",
+      "fut_key": "NSE_FO|58975",
+      "fut_symbol": "HAL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 150
+    },
+    {
+      "symbol": "HAVELLS",
+      "lot": 500,
+      "cash_key": "NSE_EQ|INE176B01034",
+      "cash_name": "HAVELLS INDIA LIMITED",
+      "fut_key": "NSE_FO|58976",
+      "fut_symbol": "HAVELLS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 500
+    },
+    {
+      "symbol": "HCLTECH",
+      "lot": 400,
+      "cash_key": "NSE_EQ|INE860A01027",
+      "cash_name": "HCL TECHNOLOGIES LTD",
+      "fut_key": "NSE_FO|58977",
+      "fut_symbol": "HCLTECH FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 400
+    },
+    {
+      "symbol": "HDFCAMC",
+      "lot": 300,
+      "cash_key": "NSE_EQ|INE127D01025",
+      "cash_name": "HDFC AMC LIMITED",
+      "fut_key": "NSE_FO|58978",
+      "fut_symbol": "HDFCAMC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 300
+    },
+    {
+      "symbol": "HDFCBANK",
+      "lot": 650,
+      "cash_key": "NSE_EQ|INE040A01034",
+      "cash_name": "HDFC BANK LTD",
+      "fut_key": "NSE_FO|58979",
+      "fut_symbol": "HDFCBANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 650
+    },
+    {
+      "symbol": "HDFCLIFE",
+      "lot": 1100,
+      "cash_key": "NSE_EQ|INE795G01014",
+      "cash_name": "HDFC LIFE INS CO LTD",
+      "fut_key": "NSE_FO|58980",
+      "fut_symbol": "HDFCLIFE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1100
+    },
+    {
+      "symbol": "HEROMOTOCO",
+      "lot": 150,
+      "cash_key": "NSE_EQ|INE158A01026",
+      "cash_name": "HERO MOTOCORP LIMITED",
+      "fut_key": "NSE_FO|58981",
+      "fut_symbol": "HEROMOTOCO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 150
+    },
+    {
+      "symbol": "HINDALCO",
+      "lot": 700,
+      "cash_key": "NSE_EQ|INE038A01020",
+      "cash_name": "HINDALCO  INDUSTRIES  LTD",
+      "fut_key": "NSE_FO|58982",
+      "fut_symbol": "HINDALCO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 700
+    },
+    {
+      "symbol": "HINDPETRO",
+      "lot": 2025,
+      "cash_key": "NSE_EQ|INE094A01015",
+      "cash_name": "HINDUSTAN PETROLEUM CORP",
+      "fut_key": "NSE_FO|58983",
+      "fut_symbol": "HINDPETRO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2025
+    },
+    {
+      "symbol": "HINDUNILVR",
+      "lot": 300,
+      "cash_key": "NSE_EQ|INE030A01027",
+      "cash_name": "HINDUSTAN UNILEVER LTD.",
+      "fut_key": "NSE_FO|58984",
+      "fut_symbol": "HINDUNILVR FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 300
+    },
+    {
+      "symbol": "HINDZINC",
+      "lot": 1225,
+      "cash_key": "NSE_EQ|INE267A01025",
+      "cash_name": "HINDUSTAN ZINC LIMITED",
+      "fut_key": "NSE_FO|58987",
+      "fut_symbol": "HINDZINC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1225
+    },
+    {
+      "symbol": "HYUNDAI",
+      "lot": 275,
+      "cash_key": "NSE_EQ|INE0V6F01027",
+      "cash_name": "HYUNDAI MOTOR INDIA LTD",
+      "fut_key": "NSE_FO|58988",
+      "fut_symbol": "HYUNDAI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 275
+    },
+    {
+      "symbol": "ICICIBANK",
+      "lot": 700,
+      "cash_key": "NSE_EQ|INE090A01021",
+      "cash_name": "ICICI BANK LTD.",
+      "fut_key": "NSE_FO|58989",
+      "fut_symbol": "ICICIBANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 700
+    },
+    {
+      "symbol": "ICICIGI",
+      "lot": 325,
+      "cash_key": "NSE_EQ|INE765G01017",
+      "cash_name": "ICICI LOMBARD GIC LIMITED",
+      "fut_key": "NSE_FO|58990",
+      "fut_symbol": "ICICIGI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 325
+    },
+    {
+      "symbol": "ICICILIFE",
+      "lot": 925,
+      "cash_key": "NSE_EQ|INE726G01019",
+      "cash_name": "ICICI LIFE INSURANCE LTD",
+      "fut_key": "NSE_FO|58991",
+      "fut_symbol": "ICICILIFE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 925
+    },
+    {
+      "symbol": "IDEA",
+      "lot": 71475,
+      "cash_key": "NSE_EQ|INE669E01016",
+      "cash_name": "VODAFONE IDEA LIMITED",
+      "fut_key": "NSE_FO|58992",
+      "fut_symbol": "IDEA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 71475
+    },
+    {
+      "symbol": "IDFCFIRSTB",
+      "lot": 9275,
+      "cash_key": "NSE_EQ|INE092T01019",
+      "cash_name": "IDFC FIRST BANK LIMITED",
+      "fut_key": "NSE_FO|58993",
+      "fut_symbol": "IDFCFIRSTB FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 9275
+    },
+    {
+      "symbol": "INDHOTEL",
+      "lot": 1000,
+      "cash_key": "NSE_EQ|INE053A01029",
+      "cash_name": "THE INDIAN HOTELS CO. LTD",
+      "fut_key": "NSE_FO|58994",
+      "fut_symbol": "INDHOTEL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1000
+    },
+    {
+      "symbol": "INDIANB",
+      "lot": 1000,
+      "cash_key": "NSE_EQ|INE562A01011",
+      "cash_name": "INDIAN BANK",
+      "fut_key": "NSE_FO|58997",
+      "fut_symbol": "INDIANB FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1000
+    },
+    {
+      "symbol": "INDIGO",
+      "lot": 150,
+      "cash_key": "NSE_EQ|INE646L01027",
+      "cash_name": "INTERGLOBE AVIATION LTD",
+      "fut_key": "NSE_FO|58998",
+      "fut_symbol": "INDIGO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 150
+    },
+    {
+      "symbol": "INDUSINDBK",
+      "lot": 700,
+      "cash_key": "NSE_EQ|INE095A01012",
+      "cash_name": "INDUSIND BANK LIMITED",
+      "fut_key": "NSE_FO|58999",
+      "fut_symbol": "INDUSINDBK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 700
+    },
+    {
+      "symbol": "INDUSTOWER",
+      "lot": 1700,
+      "cash_key": "NSE_EQ|INE121J01017",
+      "cash_name": "INDUS TOWERS LIMITED",
+      "fut_key": "NSE_FO|59000",
+      "fut_symbol": "INDUSTOWER FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1700
+    },
+    {
+      "symbol": "INFY",
+      "lot": 400,
+      "cash_key": "NSE_EQ|INE009A01021",
+      "cash_name": "INFOSYS LIMITED",
+      "fut_key": "NSE_FO|59001",
+      "fut_symbol": "INFY FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 400
+    },
+    {
+      "symbol": "INOXWIND",
+      "lot": 6400,
+      "cash_key": "NSE_EQ|INE066P01011",
+      "cash_name": "INOX WIND LIMITED",
+      "fut_key": "NSE_FO|59002",
+      "fut_symbol": "INOXWIND FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 6400
+    },
+    {
+      "symbol": "IOC",
+      "lot": 4875,
+      "cash_key": "NSE_EQ|INE242A01010",
+      "cash_name": "INDIAN OIL CORP LTD",
+      "fut_key": "NSE_FO|59003",
+      "fut_symbol": "IOC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 4875
+    },
+    {
+      "symbol": "IRFC",
+      "lot": 5425,
+      "cash_key": "NSE_EQ|INE053F01010",
+      "cash_name": "INDIAN RAILWAY FIN CORP L",
+      "fut_key": "NSE_FO|59004",
+      "fut_symbol": "IRFC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 5425
+    },
+    {
+      "symbol": "ITC",
+      "lot": 1725,
+      "cash_key": "NSE_EQ|INE154A01025",
+      "cash_name": "ITC LTD",
+      "fut_key": "NSE_FO|59005",
+      "fut_symbol": "ITC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1725
+    },
+    {
+      "symbol": "JINDALSTEL",
+      "lot": 625,
+      "cash_key": "NSE_EQ|INE749A01030",
+      "cash_name": "JINDAL STEEL LIMITED",
+      "fut_key": "NSE_FO|59006",
+      "fut_symbol": "JINDALSTEL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 625
+    },
+    {
+      "symbol": "JIOFIN",
+      "lot": 2350,
+      "cash_key": "NSE_EQ|INE758E01017",
+      "cash_name": "JIO FIN SERVICES LTD",
+      "fut_key": "NSE_FO|59007",
+      "fut_symbol": "JIOFIN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2350
+    },
+    {
+      "symbol": "JSWENERGY",
+      "lot": 1075,
+      "cash_key": "NSE_EQ|INE121E01018",
+      "cash_name": "JSW ENERGY LIMITED",
+      "fut_key": "NSE_FO|59008",
+      "fut_symbol": "JSWENERGY FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1075
+    },
+    {
+      "symbol": "JSWSTEEL",
+      "lot": 675,
+      "cash_key": "NSE_EQ|INE019A01038",
+      "cash_name": "JSW STEEL LIMITED",
+      "fut_key": "NSE_FO|59009",
+      "fut_symbol": "JSWSTEEL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 675
+    },
+    {
+      "symbol": "JUBLFOOD",
+      "lot": 1250,
+      "cash_key": "NSE_EQ|INE797F01020",
+      "cash_name": "JUBILANT FOODWORKS LTD",
+      "fut_key": "NSE_FO|59010",
+      "fut_symbol": "JUBLFOOD FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1250
+    },
+    {
+      "symbol": "KALYANKJIL",
+      "lot": 1350,
+      "cash_key": "NSE_EQ|INE303R01014",
+      "cash_name": "KALYAN JEWELLERS IND LTD",
+      "fut_key": "NSE_FO|59011",
+      "fut_symbol": "KALYANKJIL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1350
+    },
+    {
+      "symbol": "KARURVYSYA",
+      "lot": 1550,
+      "cash_key": "NSE_EQ|INE036D01028",
+      "cash_name": "KARUR VYSYA BANK LTD",
+      "fut_key": "NSE_FO|55041",
+      "fut_symbol": "KARURVYSYA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1550
+    },
+    {
+      "symbol": "KAYNES",
+      "lot": 150,
+      "cash_key": "NSE_EQ|INE918Z01012",
+      "cash_name": "KAYNES TECHNOLOGY IND LTD",
+      "fut_key": "NSE_FO|59012",
+      "fut_symbol": "KAYNES FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 150
+    },
+    {
+      "symbol": "KEI",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE878B01027",
+      "cash_name": "KEI INDUSTRIES LTD.",
+      "fut_key": "NSE_FO|59013",
+      "fut_symbol": "KEI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "KFINTECH",
+      "lot": 575,
+      "cash_key": "NSE_EQ|INE138Y01010",
+      "cash_name": "KFIN TECHNOLOGIES LIMITED",
+      "fut_key": "NSE_FO|59014",
+      "fut_symbol": "KFINTECH FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 575
+    },
+    {
+      "symbol": "KOTAKBANK",
+      "lot": 2000,
+      "cash_key": "NSE_EQ|INE237A01036",
+      "cash_name": "KOTAK MAHINDRA BANK LTD",
+      "fut_key": "NSE_FO|59015",
+      "fut_symbol": "KOTAKBANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2000
+    },
+    {
+      "symbol": "KPITTECH",
+      "lot": 775,
+      "cash_key": "NSE_EQ|INE04I401011",
+      "cash_name": "KPIT TECHNOLOGIES LIMITED",
+      "fut_key": "NSE_FO|59016",
+      "fut_symbol": "KPITTECH FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 775
+    },
+    {
+      "symbol": "LAURUSLABS",
+      "lot": 425,
+      "cash_key": "NSE_EQ|INE947Q01028",
+      "cash_name": "LAURUS LABS LIMITED",
+      "fut_key": "NSE_FO|59017",
+      "fut_symbol": "LAURUSLABS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 425
+    },
+    {
+      "symbol": "LICHSGFIN",
+      "lot": 1000,
+      "cash_key": "NSE_EQ|INE115A01026",
+      "cash_name": "LIC HOUSING FINANCE LTD",
+      "fut_key": "NSE_FO|59018",
+      "fut_symbol": "LICHSGFIN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1000
+    },
+    {
+      "symbol": "LICI",
+      "lot": 1400,
+      "cash_key": "NSE_EQ|INE0J1Y01017",
+      "cash_name": "LIFE INSURA CORP OF INDIA",
+      "fut_key": "NSE_FO|59021",
+      "fut_symbol": "LICI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1400
+    },
+    {
+      "symbol": "LODHA",
+      "lot": 625,
+      "cash_key": "NSE_EQ|INE670K01029",
+      "cash_name": "LODHA DEVELOPERS LIMITED",
+      "fut_key": "NSE_FO|59022",
+      "fut_symbol": "LODHA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 625
+    },
+    {
+      "symbol": "LT",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE018A01030",
+      "cash_name": "LARSEN & TOUBRO LTD.",
+      "fut_key": "NSE_FO|59024",
+      "fut_symbol": "LT FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "LTF",
+      "lot": 2250,
+      "cash_key": "NSE_EQ|INE498L01015",
+      "cash_name": "L&T FINANCE LIMITED",
+      "fut_key": "NSE_FO|59025",
+      "fut_symbol": "LTF FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2250
+    },
+    {
+      "symbol": "LTM",
+      "lot": 150,
+      "cash_key": "NSE_EQ|INE214T01019",
+      "cash_name": "LTM LIMITED",
+      "fut_key": "NSE_FO|59028",
+      "fut_symbol": "LTM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 150
+    },
+    {
+      "symbol": "LUPIN",
+      "lot": 425,
+      "cash_key": "NSE_EQ|INE326A01037",
+      "cash_name": "LUPIN LIMITED",
+      "fut_key": "NSE_FO|59029",
+      "fut_symbol": "LUPIN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 425
+    },
+    {
+      "symbol": "M&M",
+      "lot": 200,
+      "cash_key": "NSE_EQ|INE101A01026",
+      "cash_name": "MAHINDRA & MAHINDRA LTD",
+      "fut_key": "NSE_FO|59030",
+      "fut_symbol": "M&M FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 200
+    },
+    {
+      "symbol": "MAHABANK",
+      "lot": 6500,
+      "cash_key": "NSE_EQ|INE457A01014",
+      "cash_name": "BANK OF MAHARASHTRA",
+      "fut_key": "NSE_FO|59031",
+      "fut_symbol": "MAHABANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 6500
+    },
+    {
+      "symbol": "MANAPPURAM",
+      "lot": 3000,
+      "cash_key": "NSE_EQ|INE522D01027",
+      "cash_name": "MANAPPURAM FINANCE LTD",
+      "fut_key": "NSE_FO|59032",
+      "fut_symbol": "MANAPPURAM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 3000
+    },
+    {
+      "symbol": "MANKIND",
+      "lot": 250,
+      "cash_key": "NSE_EQ|INE634S01028",
+      "cash_name": "MANKIND PHARMA LIMITED",
+      "fut_key": "NSE_FO|59033",
+      "fut_symbol": "MANKIND FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 250
+    },
+    {
+      "symbol": "MARICO",
+      "lot": 1200,
+      "cash_key": "NSE_EQ|INE196A01026",
+      "cash_name": "MARICO LIMITED",
+      "fut_key": "NSE_FO|59035",
+      "fut_symbol": "MARICO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1200
+    },
+    {
+      "symbol": "MARUTI",
+      "lot": 50,
+      "cash_key": "NSE_EQ|INE585B01010",
+      "cash_name": "MARUTI SUZUKI INDIA LTD.",
+      "fut_key": "NSE_FO|59036",
+      "fut_symbol": "MARUTI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 50
+    },
+    {
+      "symbol": "MAXHEALTH",
+      "lot": 525,
+      "cash_key": "NSE_EQ|INE027H01010",
+      "cash_name": "MAX HEALTHCARE INS LTD",
+      "fut_key": "NSE_FO|59037",
+      "fut_symbol": "MAXHEALTH FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 525
+    },
+    {
+      "symbol": "MAZDOCK",
+      "lot": 225,
+      "cash_key": "NSE_EQ|INE249Z01020",
+      "cash_name": "MAZAGON DOCK SHIPBUIL LTD",
+      "fut_key": "NSE_FO|59038",
+      "fut_symbol": "MAZDOCK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 225
+    },
+    {
+      "symbol": "MCX",
+      "lot": 225,
+      "cash_key": "NSE_EQ|INE745G01043",
+      "cash_name": "MULTI COMMODITY EXCHANGE",
+      "fut_key": "NSE_FO|59039",
+      "fut_symbol": "MCX FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 225
+    },
+    {
+      "symbol": "MFSL",
+      "lot": 400,
+      "cash_key": "NSE_EQ|INE180A01020",
+      "cash_name": "MAX FINANCIAL SERV LTD",
+      "fut_key": "NSE_FO|59040",
+      "fut_symbol": "MFSL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 400
+    },
+    {
+      "symbol": "MOTHERSON",
+      "lot": 6150,
+      "cash_key": "NSE_EQ|INE775A01035",
+      "cash_name": "SAMVRDHNA MTHRSN INTL LTD",
+      "fut_key": "NSE_FO|59041",
+      "fut_symbol": "MOTHERSON FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 6150
+    },
+    {
+      "symbol": "MOTILALOFS",
+      "lot": 775,
+      "cash_key": "NSE_EQ|INE338I01027",
+      "cash_name": "MOTILAL OSWAL FIN LTD",
+      "fut_key": "NSE_FO|59042",
+      "fut_symbol": "MOTILALOFS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 775
+    },
+    {
+      "symbol": "MPHASIS",
+      "lot": 275,
+      "cash_key": "NSE_EQ|INE356A01018",
+      "cash_name": "MPHASIS LIMITED",
+      "fut_key": "NSE_FO|59043",
+      "fut_symbol": "MPHASIS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 275
+    },
+    {
+      "symbol": "MUTHOOTFIN",
+      "lot": 275,
+      "cash_key": "NSE_EQ|INE414G01012",
+      "cash_name": "MUTHOOT FINANCE LIMITED",
+      "fut_key": "NSE_FO|59044",
+      "fut_symbol": "MUTHOOTFIN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 275
+    },
+    {
+      "symbol": "NAM-INDIA",
+      "lot": 625,
+      "cash_key": "NSE_EQ|INE298J01013",
+      "cash_name": "NIPPON L I A M LTD",
+      "fut_key": "NSE_FO|59046",
+      "fut_symbol": "NAM-INDIA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 625
+    },
+    {
+      "symbol": "NATIONALUM",
+      "lot": 1875,
+      "cash_key": "NSE_EQ|INE139A01034",
+      "cash_name": "NATIONAL ALUMINIUM CO LTD",
+      "fut_key": "NSE_FO|59047",
+      "fut_symbol": "NATIONALUM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1875
+    },
+    {
+      "symbol": "NAUKRI",
+      "lot": 550,
+      "cash_key": "NSE_EQ|INE663F01032",
+      "cash_name": "INFO EDGE (I) LTD",
+      "fut_key": "NSE_FO|59048",
+      "fut_symbol": "NAUKRI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 550
+    },
+    {
+      "symbol": "NAVINFLUOR",
+      "lot": 75,
+      "cash_key": "NSE_EQ|INE048G01026",
+      "cash_name": "NAVIN FLUORINE INT. LTD",
+      "fut_key": "NSE_FO|55078",
+      "fut_symbol": "NAVINFLUOR FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 75
+    },
+    {
+      "symbol": "NBCC",
+      "lot": 6500,
+      "cash_key": "NSE_EQ|INE095N01031",
+      "cash_name": "NBCC (INDIA) LIMITED",
+      "fut_key": "NSE_FO|59049",
+      "fut_symbol": "NBCC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 6500
+    },
+    {
+      "symbol": "NESTLEIND",
+      "lot": 500,
+      "cash_key": "NSE_EQ|INE239A01024",
+      "cash_name": "NESTLE INDIA LIMITED",
+      "fut_key": "NSE_FO|59050",
+      "fut_symbol": "NESTLEIND FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 500
+    },
+    {
+      "symbol": "NHPC",
+      "lot": 6950,
+      "cash_key": "NSE_EQ|INE848E01016",
+      "cash_name": "NHPC LTD",
+      "fut_key": "NSE_FO|59051",
+      "fut_symbol": "NHPC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 6950
+    },
+    {
+      "symbol": "NMDC",
+      "lot": 6750,
+      "cash_key": "NSE_EQ|INE584A01023",
+      "cash_name": "NMDC LTD.",
+      "fut_key": "NSE_FO|59052",
+      "fut_symbol": "NMDC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 6750
+    },
+    {
+      "symbol": "NTPC",
+      "lot": 1500,
+      "cash_key": "NSE_EQ|INE733E01010",
+      "cash_name": "NTPC LTD",
+      "fut_key": "NSE_FO|59055",
+      "fut_symbol": "NTPC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1500
+    },
+    {
+      "symbol": "NYKAA",
+      "lot": 3125,
+      "cash_key": "NSE_EQ|INE388Y01029",
+      "cash_name": "FSN E COMMERCE VENTURES",
+      "fut_key": "NSE_FO|59056",
+      "fut_symbol": "NYKAA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 3125
+    },
+    {
+      "symbol": "OBEROIRLTY",
+      "lot": 350,
+      "cash_key": "NSE_EQ|INE093I01010",
+      "cash_name": "OBEROI REALTY LIMITED",
+      "fut_key": "NSE_FO|59057",
+      "fut_symbol": "OBEROIRLTY FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 350
+    },
+    {
+      "symbol": "OFSS",
+      "lot": 50,
+      "cash_key": "NSE_EQ|INE881D01027",
+      "cash_name": "ORACLE FIN SERV SOFT LTD.",
+      "fut_key": "NSE_FO|59058",
+      "fut_symbol": "OFSS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 50
+    },
+    {
+      "symbol": "OIL",
+      "lot": 1400,
+      "cash_key": "NSE_EQ|INE274J01014",
+      "cash_name": "OIL INDIA LTD",
+      "fut_key": "NSE_FO|59059",
+      "fut_symbol": "OIL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1400
+    },
+    {
+      "symbol": "ONGC",
+      "lot": 2250,
+      "cash_key": "NSE_EQ|INE213A01029",
+      "cash_name": "OIL AND NATURAL GAS CORP.",
+      "fut_key": "NSE_FO|59060",
+      "fut_symbol": "ONGC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2250
+    },
+    {
+      "symbol": "PAGEIND",
+      "lot": 20,
+      "cash_key": "NSE_EQ|INE761H01022",
+      "cash_name": "PAGE INDUSTRIES LTD",
+      "fut_key": "NSE_FO|59061",
+      "fut_symbol": "PAGEIND FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 20
+    },
+    {
+      "symbol": "PATANJALI",
+      "lot": 1075,
+      "cash_key": "NSE_EQ|INE619A01035",
+      "cash_name": "PATANJALI FOODS LIMITED",
+      "fut_key": "NSE_FO|59074",
+      "fut_symbol": "PATANJALI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1075
+    },
+    {
+      "symbol": "PAYTM",
+      "lot": 725,
+      "cash_key": "NSE_EQ|INE982J01020",
+      "cash_name": "ONE 97 COMMUNICATIONS LTD",
+      "fut_key": "NSE_FO|59077",
+      "fut_symbol": "PAYTM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 725
+    },
+    {
+      "symbol": "PERSISTENT",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE262H01021",
+      "cash_name": "PERSISTENT SYSTEMS LTD",
+      "fut_key": "NSE_FO|59078",
+      "fut_symbol": "PERSISTENT FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "PETRONET",
+      "lot": 1900,
+      "cash_key": "NSE_EQ|INE347G01014",
+      "cash_name": "PETRONET LNG LIMITED",
+      "fut_key": "NSE_FO|59079",
+      "fut_symbol": "PETRONET FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1900
+    },
+    {
+      "symbol": "PFC",
+      "lot": 1300,
+      "cash_key": "NSE_EQ|INE134E01011",
+      "cash_name": "POWER FIN CORP LTD.",
+      "fut_key": "NSE_FO|59080",
+      "fut_symbol": "PFC FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1300
+    },
+    {
+      "symbol": "PGEL",
+      "lot": 950,
+      "cash_key": "NSE_EQ|INE457L01029",
+      "cash_name": "PG ELECTROPLAST LTD",
+      "fut_key": "NSE_FO|59081",
+      "fut_symbol": "PGEL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 950
+    },
+    {
+      "symbol": "PHOENIXLTD",
+      "lot": 350,
+      "cash_key": "NSE_EQ|INE211B01039",
+      "cash_name": "THE PHOENIX MILLS LTD",
+      "fut_key": "NSE_FO|59082",
+      "fut_symbol": "PHOENIXLTD FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 350
+    },
+    {
+      "symbol": "PIDILITIND",
+      "lot": 500,
+      "cash_key": "NSE_EQ|INE318A01026",
+      "cash_name": "PIDILITE INDUSTRIES LTD",
+      "fut_key": "NSE_FO|59083",
+      "fut_symbol": "PIDILITIND FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 500
+    },
+    {
+      "symbol": "PIIND",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE603J01030",
+      "cash_name": "PI INDUSTRIES LTD",
+      "fut_key": "NSE_FO|59084",
+      "fut_symbol": "PIIND FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "PNB",
+      "lot": 8000,
+      "cash_key": "NSE_EQ|INE160A01022",
+      "cash_name": "PUNJAB NATIONAL BANK",
+      "fut_key": "NSE_FO|59086",
+      "fut_symbol": "PNB FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 8000
+    },
+    {
+      "symbol": "PNBHOUSING",
+      "lot": 650,
+      "cash_key": "NSE_EQ|INE572E01012",
+      "cash_name": "PNB HOUSING FIN LTD.",
+      "fut_key": "NSE_FO|59087",
+      "fut_symbol": "PNBHOUSING FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 650
+    },
+    {
+      "symbol": "POLICYBZR",
+      "lot": 350,
+      "cash_key": "NSE_EQ|INE417T01026",
+      "cash_name": "PB FINTECH LIMITED",
+      "fut_key": "NSE_FO|59088",
+      "fut_symbol": "POLICYBZR FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 350
+    },
+    {
+      "symbol": "POLYCAB",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE455K01017",
+      "cash_name": "POLYCAB INDIA LIMITED",
+      "fut_key": "NSE_FO|59089",
+      "fut_symbol": "POLYCAB FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "POWERGRID",
+      "lot": 1900,
+      "cash_key": "NSE_EQ|INE752E01010",
+      "cash_name": "POWER GRID CORP. LTD.",
+      "fut_key": "NSE_FO|59090",
+      "fut_symbol": "POWERGRID FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1900
+    },
+    {
+      "symbol": "POWERINDIA",
+      "lot": 25,
+      "cash_key": "NSE_EQ|INE07Y701011",
+      "cash_name": "HITACHI ENERGY INDIA LTD",
+      "fut_key": "NSE_FO|59091",
+      "fut_symbol": "POWERINDIA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 25
+    },
+    {
+      "symbol": "PREMIERENE",
+      "lot": 650,
+      "cash_key": "NSE_EQ|INE0BS701011",
+      "cash_name": "PREMIER ENERGIES LIMITED",
+      "fut_key": "NSE_FO|59092",
+      "fut_symbol": "PREMIERENE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 650
+    },
+    {
+      "symbol": "PRESTIGE",
+      "lot": 450,
+      "cash_key": "NSE_EQ|INE811K01011",
+      "cash_name": "PRESTIGE ESTATE LTD",
+      "fut_key": "NSE_FO|59093",
+      "fut_symbol": "PRESTIGE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 450
+    },
+    {
+      "symbol": "RADICO",
+      "lot": 150,
+      "cash_key": "NSE_EQ|INE944F01028",
+      "cash_name": "RADICO KHAITAN LTD",
+      "fut_key": "NSE_FO|59094",
+      "fut_symbol": "RADICO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 150
+    },
+    {
+      "symbol": "RBLBANK",
+      "lot": 3175,
+      "cash_key": "NSE_EQ|INE976G01028",
+      "cash_name": "RBL BANK LIMITED",
+      "fut_key": "NSE_FO|59095",
+      "fut_symbol": "RBLBANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 3175
+    },
+    {
+      "symbol": "RECLTD",
+      "lot": 1575,
+      "cash_key": "NSE_EQ|INE020B01018",
+      "cash_name": "REC LIMITED",
+      "fut_key": "NSE_FO|59096",
+      "fut_symbol": "RECLTD FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1575
+    },
+    {
+      "symbol": "RELIANCE",
+      "lot": 500,
+      "cash_key": "NSE_EQ|INE002A01018",
+      "cash_name": "RELIANCE INDUSTRIES LTD",
+      "fut_key": "NSE_FO|59097",
+      "fut_symbol": "RELIANCE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 500
+    },
+    {
+      "symbol": "RVNL",
+      "lot": 1925,
+      "cash_key": "NSE_EQ|INE415G01027",
+      "cash_name": "RAIL VIKAS NIGAM LIMITED",
+      "fut_key": "NSE_FO|59098",
+      "fut_symbol": "RVNL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1925
+    },
+    {
+      "symbol": "SAGILITY",
+      "lot": 12000,
+      "cash_key": "NSE_EQ|INE0W2G01015",
+      "cash_name": "SAGILITY LIMITED",
+      "fut_key": "NSE_FO|59099",
+      "fut_symbol": "SAGILITY FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 12000
+    },
+    {
+      "symbol": "SAIL",
+      "lot": 4700,
+      "cash_key": "NSE_EQ|INE114A01011",
+      "cash_name": "STEEL AUTHORITY OF INDIA",
+      "fut_key": "NSE_FO|59106",
+      "fut_symbol": "SAIL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 4700
+    },
+    {
+      "symbol": "SBICARD",
+      "lot": 800,
+      "cash_key": "NSE_EQ|INE018E01016",
+      "cash_name": "SBI CARDS & PAY SER LTD",
+      "fut_key": "NSE_FO|59107",
+      "fut_symbol": "SBICARD FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 800
+    },
+    {
+      "symbol": "SBILIFE",
+      "lot": 375,
+      "cash_key": "NSE_EQ|INE123W01016",
+      "cash_name": "SBI LIFE INSURANCE CO LTD",
+      "fut_key": "NSE_FO|59108",
+      "fut_symbol": "SBILIFE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 375
+    },
+    {
+      "symbol": "SBIN",
+      "lot": 750,
+      "cash_key": "NSE_EQ|INE062A01020",
+      "cash_name": "STATE BANK OF INDIA",
+      "fut_key": "NSE_FO|59109",
+      "fut_symbol": "SBIN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 750
+    },
+    {
+      "symbol": "SHREECEM",
+      "lot": 25,
+      "cash_key": "NSE_EQ|INE070A01015",
+      "cash_name": "SHREE CEMENT LIMITED",
+      "fut_key": "NSE_FO|59110",
+      "fut_symbol": "SHREECEM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 25
+    },
+    {
+      "symbol": "SHRIRAMFIN",
+      "lot": 825,
+      "cash_key": "NSE_EQ|INE721A01047",
+      "cash_name": "SHRIRAM FINANCE LIMITED",
+      "fut_key": "NSE_FO|59111",
+      "fut_symbol": "SHRIRAMFIN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 825
+    },
+    {
+      "symbol": "SIEMENS",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE003A01024",
+      "cash_name": "SIEMENS LTD",
+      "fut_key": "NSE_FO|59112",
+      "fut_symbol": "SIEMENS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "SOLARINDS",
+      "lot": 25,
+      "cash_key": "NSE_EQ|INE343H01029",
+      "cash_name": "SOLAR INDUSTRIES (I) LTD",
+      "fut_key": "NSE_FO|59113",
+      "fut_symbol": "SOLARINDS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 25
+    },
+    {
+      "symbol": "SONACOMS",
+      "lot": 1225,
+      "cash_key": "NSE_EQ|INE073K01018",
+      "cash_name": "SONA BLW PRECISION FRGS L",
+      "fut_key": "NSE_FO|59114",
+      "fut_symbol": "SONACOMS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1225
+    },
+    {
+      "symbol": "SRF",
+      "lot": 200,
+      "cash_key": "NSE_EQ|INE647A01010",
+      "cash_name": "SRF LTD",
+      "fut_key": "NSE_FO|59115",
+      "fut_symbol": "SRF FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 200
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "lot": 350,
+      "cash_key": "NSE_EQ|INE044A01036",
+      "cash_name": "SUN PHARMACEUTICAL IND L",
+      "fut_key": "NSE_FO|59116",
+      "fut_symbol": "SUNPHARMA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 350
+    },
+    {
+      "symbol": "SUPREMEIND",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE195A01028",
+      "cash_name": "SUPREME INDUSTRIES LTD",
+      "fut_key": "NSE_FO|59118",
+      "fut_symbol": "SUPREMEIND FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "SUZLON",
+      "lot": 12700,
+      "cash_key": "NSE_EQ|INE040H01021",
+      "cash_name": "SUZLON ENERGY LIMITED",
+      "fut_key": "NSE_FO|59119",
+      "fut_symbol": "SUZLON FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 12700
+    },
+    {
+      "symbol": "SWIGGY",
+      "lot": 1825,
+      "cash_key": "NSE_EQ|INE00H001014",
+      "cash_name": "SWIGGY LIMITED",
+      "fut_key": "NSE_FO|59123",
+      "fut_symbol": "SWIGGY FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1825
+    },
+    {
+      "symbol": "SYRMA",
+      "lot": 325,
+      "cash_key": "NSE_EQ|INE0DYJ01015",
+      "cash_name": "SYRMA SGS TECHNOLOGY LTD",
+      "fut_key": "NSE_FO|55145",
+      "fut_symbol": "SYRMA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 325
+    },
+    {
+      "symbol": "TATACONSUM",
+      "lot": 550,
+      "cash_key": "NSE_EQ|INE192A01025",
+      "cash_name": "TATA CONSUMER PRODUCT LTD",
+      "fut_key": "NSE_FO|59124",
+      "fut_symbol": "TATACONSUM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 550
+    },
+    {
+      "symbol": "TATAELXSI",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE670A01012",
+      "cash_name": "TATA ELXSI LIMITED",
+      "fut_key": "NSE_FO|59125",
+      "fut_symbol": "TATAELXSI FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "TATAPOWER",
+      "lot": 1450,
+      "cash_key": "NSE_EQ|INE245A01021",
+      "cash_name": "TATA POWER CO LTD",
+      "fut_key": "NSE_FO|59126",
+      "fut_symbol": "TATAPOWER FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1450
+    },
+    {
+      "symbol": "TATASTEEL",
+      "lot": 2750,
+      "cash_key": "NSE_EQ|INE081A01020",
+      "cash_name": "TATA STEEL LIMITED",
+      "fut_key": "NSE_FO|59131",
+      "fut_symbol": "TATASTEEL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 2750
+    },
+    {
+      "symbol": "TCS",
+      "lot": 225,
+      "cash_key": "NSE_EQ|INE467B01029",
+      "cash_name": "TATA CONSULTANCY SERV LT",
+      "fut_key": "NSE_FO|59132",
+      "fut_symbol": "TCS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 225
+    },
+    {
+      "symbol": "TECHM",
+      "lot": 1200,
+      "cash_key": "NSE_EQ|INE669C01036",
+      "cash_name": "TECH MAHINDRA LIMITED",
+      "fut_key": "NSE_FO|59133",
+      "fut_symbol": "TECHM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1200
+    },
+    {
+      "symbol": "TIINDIA",
+      "lot": 200,
+      "cash_key": "NSE_EQ|INE974X01010",
+      "cash_name": "TUBE INVEST OF INDIA LTD",
+      "fut_key": "NSE_FO|59134",
+      "fut_symbol": "TIINDIA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 200
+    },
+    {
+      "symbol": "TITAN",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE280A01028",
+      "cash_name": "TITAN COMPANY LIMITED",
+      "fut_key": "NSE_FO|59135",
+      "fut_symbol": "TITAN FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "TMPV",
+      "lot": 1600,
+      "cash_key": "NSE_EQ|INE155A01022",
+      "cash_name": "TATA MOTORS PASS VEH LTD",
+      "fut_key": "NSE_FO|59136",
+      "fut_symbol": "TMPV FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1600
+    },
+    {
+      "symbol": "TORNTPHARM",
+      "lot": 125,
+      "cash_key": "NSE_EQ|INE685A01028",
+      "cash_name": "TORRENT PHARMACEUTICALS L",
+      "fut_key": "NSE_FO|59137",
+      "fut_symbol": "TORNTPHARM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 125
+    },
+    {
+      "symbol": "TRENT",
+      "lot": 225,
+      "cash_key": "NSE_EQ|INE849A01020",
+      "cash_name": "TRENT LTD",
+      "fut_key": "NSE_FO|59138",
+      "fut_symbol": "TRENT FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 225
+    },
+    {
+      "symbol": "TVSMOTOR",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE494B01023",
+      "cash_name": "TVS MOTOR COMPANY  LTD",
+      "fut_key": "NSE_FO|59139",
+      "fut_symbol": "TVSMOTOR FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "UJJIVANSFB",
+      "lot": 8000,
+      "cash_key": "NSE_EQ|INE551W01018",
+      "cash_name": "UJJIVAN SMALL FINANC BANK",
+      "fut_key": "NSE_FO|59142",
+      "fut_symbol": "UJJIVANSFB FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 8000
+    },
+    {
+      "symbol": "ULTRACEMCO",
+      "lot": 50,
+      "cash_key": "NSE_EQ|INE481G01011",
+      "cash_name": "ULTRATECH CEMENT LIMITED",
+      "fut_key": "NSE_FO|59144",
+      "fut_symbol": "ULTRACEMCO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 50
+    },
+    {
+      "symbol": "UNIONBANK",
+      "lot": 4425,
+      "cash_key": "NSE_EQ|INE692A01016",
+      "cash_name": "UNION BANK OF INDIA",
+      "fut_key": "NSE_FO|59145",
+      "fut_symbol": "UNIONBANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 4425
+    },
+    {
+      "symbol": "UNITDSPR",
+      "lot": 400,
+      "cash_key": "NSE_EQ|INE854D01024",
+      "cash_name": "UNITED SPIRITS LIMITED",
+      "fut_key": "NSE_FO|59146",
+      "fut_symbol": "UNITDSPR FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 400
+    },
+    {
+      "symbol": "UNOMINDA",
+      "lot": 550,
+      "cash_key": "NSE_EQ|INE405E01023",
+      "cash_name": "UNO MINDA LIMITED",
+      "fut_key": "NSE_FO|59147",
+      "fut_symbol": "UNOMINDA FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 550
+    },
+    {
+      "symbol": "UPL",
+      "lot": 1355,
+      "cash_key": "NSE_EQ|INE628A01036",
+      "cash_name": "UPL LIMITED",
+      "fut_key": "NSE_FO|59148",
+      "fut_symbol": "UPL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1355
+    },
+    {
+      "symbol": "VBL",
+      "lot": 1275,
+      "cash_key": "NSE_EQ|INE200M01039",
+      "cash_name": "VARUN BEVERAGES LIMITED",
+      "fut_key": "NSE_FO|59149",
+      "fut_symbol": "VBL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1275
+    },
+    {
+      "symbol": "VEDL",
+      "lot": 1150,
+      "cash_key": "NSE_EQ|INE205A01025",
+      "cash_name": "VEDANTA LIMITED",
+      "fut_key": "NSE_FO|59150",
+      "fut_symbol": "VEDL FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 1150
+    },
+    {
+      "symbol": "VMM",
+      "lot": 4850,
+      "cash_key": "NSE_EQ|INE01EA01019",
+      "cash_name": "VISHAL MEGA MART LIMITED",
+      "fut_key": "NSE_FO|59151",
+      "fut_symbol": "VMM FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 4850
+    },
+    {
+      "symbol": "VOLTAS",
+      "lot": 375,
+      "cash_key": "NSE_EQ|INE226A01021",
+      "cash_name": "VOLTAS LTD",
+      "fut_key": "NSE_FO|59152",
+      "fut_symbol": "VOLTAS FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 375
+    },
+    {
+      "symbol": "WAAREEENER",
+      "lot": 175,
+      "cash_key": "NSE_EQ|INE377N01017",
+      "cash_name": "WAAREE ENERGIES LIMITED",
+      "fut_key": "NSE_FO|59153",
+      "fut_symbol": "WAAREEENER FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 175
+    },
+    {
+      "symbol": "WIPRO",
+      "lot": 3000,
+      "cash_key": "NSE_EQ|INE075A01022",
+      "cash_name": "WIPRO LTD",
+      "fut_key": "NSE_FO|59154",
+      "fut_symbol": "WIPRO FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 3000
+    },
+    {
+      "symbol": "YESBANK",
+      "lot": 31100,
+      "cash_key": "NSE_EQ|INE528G01035",
+      "cash_name": "YES BANK LIMITED",
+      "fut_key": "NSE_FO|59155",
+      "fut_symbol": "YESBANK FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 31100
+    },
+    {
+      "symbol": "ZYDUSLIFE",
+      "lot": 450,
+      "cash_key": "NSE_EQ|INE010B01027",
+      "cash_name": "ZYDUS LIFESCIENCES LTD",
+      "fut_key": "NSE_FO|59156",
+      "fut_symbol": "ZYDUSLIFE FUT 29 DEC 26",
+      "fut_expiry": "2026-12-29",
+      "fut_lot": 450
+    }
+  ],
+  "by_key": {
+    "NSE_EQ|INE466L01038": {
+      "symbol": "360ONE",
+      "kind": "cash"
+    },
+    "NSE_FO|58878": {
+      "symbol": "360ONE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE117A01022": {
+      "symbol": "ABB",
+      "kind": "cash"
+    },
+    "NSE_FO|58879": {
+      "symbol": "ABB",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE674K01013": {
+      "symbol": "ABCAPITAL",
+      "kind": "cash"
+    },
+    "NSE_FO|58880": {
+      "symbol": "ABCAPITAL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE00FF01025": {
+      "symbol": "ACUTAAS",
+      "kind": "cash"
+    },
+    "NSE_FO|67131": {
+      "symbol": "ACUTAAS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE931S01010": {
+      "symbol": "ADANIENSOL",
+      "kind": "cash"
+    },
+    "NSE_FO|58881": {
+      "symbol": "ADANIENSOL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE423A01024": {
+      "symbol": "ADANIENT",
+      "kind": "cash"
+    },
+    "NSE_FO|58882": {
+      "symbol": "ADANIENT",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE364U01010": {
+      "symbol": "ADANIGREEN",
+      "kind": "cash"
+    },
+    "NSE_FO|58883": {
+      "symbol": "ADANIGREEN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE742F01042": {
+      "symbol": "ADANIPORTS",
+      "kind": "cash"
+    },
+    "NSE_FO|58884": {
+      "symbol": "ADANIPORTS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE814H01029": {
+      "symbol": "ADANIPOWER",
+      "kind": "cash"
+    },
+    "NSE_FO|58885": {
+      "symbol": "ADANIPOWER",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE540L01014": {
+      "symbol": "ALKEM",
+      "kind": "cash"
+    },
+    "NSE_FO|58886": {
+      "symbol": "ALKEM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE371P01015": {
+      "symbol": "AMBER",
+      "kind": "cash"
+    },
+    "NSE_FO|58887": {
+      "symbol": "AMBER",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE079A01024": {
+      "symbol": "AMBUJACEM",
+      "kind": "cash"
+    },
+    "NSE_FO|58888": {
+      "symbol": "AMBUJACEM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE463V01026": {
+      "symbol": "ANANDRATHI",
+      "kind": "cash"
+    },
+    "NSE_FO|58891": {
+      "symbol": "ANANDRATHI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE732I01021": {
+      "symbol": "ANGELONE",
+      "kind": "cash"
+    },
+    "NSE_FO|58892": {
+      "symbol": "ANGELONE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE372A01015": {
+      "symbol": "APARINDS",
+      "kind": "cash"
+    },
+    "NSE_FO|67144": {
+      "symbol": "APARINDS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE702C01027": {
+      "symbol": "APLAPOLLO",
+      "kind": "cash"
+    },
+    "NSE_FO|58893": {
+      "symbol": "APLAPOLLO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE437A01024": {
+      "symbol": "APOLLOHOSP",
+      "kind": "cash"
+    },
+    "NSE_FO|58894": {
+      "symbol": "APOLLOHOSP",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE208A01029": {
+      "symbol": "ASHOKLEY",
+      "kind": "cash"
+    },
+    "NSE_FO|58895": {
+      "symbol": "ASHOKLEY",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE021A01026": {
+      "symbol": "ASIANPAINT",
+      "kind": "cash"
+    },
+    "NSE_FO|58896": {
+      "symbol": "ASIANPAINT",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE006I01046": {
+      "symbol": "ASTRAL",
+      "kind": "cash"
+    },
+    "NSE_FO|58897": {
+      "symbol": "ASTRAL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE0LEZ01016": {
+      "symbol": "ATHERENERG",
+      "kind": "cash"
+    },
+    "NSE_FO|58906": {
+      "symbol": "ATHERENERG",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE949L01017": {
+      "symbol": "AUBANK",
+      "kind": "cash"
+    },
+    "NSE_FO|58907": {
+      "symbol": "AUBANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE406A01037": {
+      "symbol": "AUROPHARMA",
+      "kind": "cash"
+    },
+    "NSE_FO|58908": {
+      "symbol": "AUROPHARMA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE238A01034": {
+      "symbol": "AXISBANK",
+      "kind": "cash"
+    },
+    "NSE_FO|58909": {
+      "symbol": "AXISBANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE917I01010": {
+      "symbol": "BAJAJ-AUTO",
+      "kind": "cash"
+    },
+    "NSE_FO|58910": {
+      "symbol": "BAJAJ-AUTO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE918I01026": {
+      "symbol": "BAJAJFINSV",
+      "kind": "cash"
+    },
+    "NSE_FO|58911": {
+      "symbol": "BAJAJFINSV",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE296A01032": {
+      "symbol": "BAJFINANCE",
+      "kind": "cash"
+    },
+    "NSE_FO|58916": {
+      "symbol": "BAJFINANCE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE545U01014": {
+      "symbol": "BANDHANBNK",
+      "kind": "cash"
+    },
+    "NSE_FO|58917": {
+      "symbol": "BANDHANBNK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE028A01039": {
+      "symbol": "BANKBARODA",
+      "kind": "cash"
+    },
+    "NSE_FO|58918": {
+      "symbol": "BANKBARODA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE084A01016": {
+      "symbol": "BANKINDIA",
+      "kind": "cash"
+    },
+    "NSE_FO|58919": {
+      "symbol": "BANKINDIA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE171Z01026": {
+      "symbol": "BDL",
+      "kind": "cash"
+    },
+    "NSE_FO|58920": {
+      "symbol": "BDL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE263A01024": {
+      "symbol": "BEL",
+      "kind": "cash"
+    },
+    "NSE_FO|58921": {
+      "symbol": "BEL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE465A01025": {
+      "symbol": "BHARATFORG",
+      "kind": "cash"
+    },
+    "NSE_FO|58922": {
+      "symbol": "BHARATFORG",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE397D01024": {
+      "symbol": "BHARTIARTL",
+      "kind": "cash"
+    },
+    "NSE_FO|58923": {
+      "symbol": "BHARTIARTL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE257A01026": {
+      "symbol": "BHEL",
+      "kind": "cash"
+    },
+    "NSE_FO|58924": {
+      "symbol": "BHEL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE376G01013": {
+      "symbol": "BIOCON",
+      "kind": "cash"
+    },
+    "NSE_FO|58925": {
+      "symbol": "BIOCON",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE472A01039": {
+      "symbol": "BLUESTARCO",
+      "kind": "cash"
+    },
+    "NSE_FO|58926": {
+      "symbol": "BLUESTARCO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE323A01026": {
+      "symbol": "BOSCHLTD",
+      "kind": "cash"
+    },
+    "NSE_FO|58927": {
+      "symbol": "BOSCHLTD",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE029A01011": {
+      "symbol": "BPCL",
+      "kind": "cash"
+    },
+    "NSE_FO|58928": {
+      "symbol": "BPCL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE216A01030": {
+      "symbol": "BRITANNIA",
+      "kind": "cash"
+    },
+    "NSE_FO|58929": {
+      "symbol": "BRITANNIA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE118H01025": {
+      "symbol": "BSE",
+      "kind": "cash"
+    },
+    "NSE_FO|58930": {
+      "symbol": "BSE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE596I01020": {
+      "symbol": "CAMS",
+      "kind": "cash"
+    },
+    "NSE_FO|58931": {
+      "symbol": "CAMS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE476A01022": {
+      "symbol": "CANBK",
+      "kind": "cash"
+    },
+    "NSE_FO|58932": {
+      "symbol": "CANBK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE736A01011": {
+      "symbol": "CDSL",
+      "kind": "cash"
+    },
+    "NSE_FO|58933": {
+      "symbol": "CDSL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE067A01029": {
+      "symbol": "CGPOWER",
+      "kind": "cash"
+    },
+    "NSE_FO|58934": {
+      "symbol": "CGPOWER",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE121A01024": {
+      "symbol": "CHOLAFIN",
+      "kind": "cash"
+    },
+    "NSE_FO|58935": {
+      "symbol": "CHOLAFIN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE059A01026": {
+      "symbol": "CIPLA",
+      "kind": "cash"
+    },
+    "NSE_FO|58936": {
+      "symbol": "CIPLA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE522F01014": {
+      "symbol": "COALINDIA",
+      "kind": "cash"
+    },
+    "NSE_FO|58937": {
+      "symbol": "COALINDIA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE704P01025": {
+      "symbol": "COCHINSHIP",
+      "kind": "cash"
+    },
+    "NSE_FO|58938": {
+      "symbol": "COCHINSHIP",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE591G01025": {
+      "symbol": "COFORGE",
+      "kind": "cash"
+    },
+    "NSE_FO|58940": {
+      "symbol": "COFORGE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE259A01022": {
+      "symbol": "COLPAL",
+      "kind": "cash"
+    },
+    "NSE_FO|58941": {
+      "symbol": "COLPAL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE111A01025": {
+      "symbol": "CONCOR",
+      "kind": "cash"
+    },
+    "NSE_FO|58942": {
+      "symbol": "CONCOR",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE169A01031": {
+      "symbol": "COROMANDEL",
+      "kind": "cash"
+    },
+    "NSE_FO|54914": {
+      "symbol": "COROMANDEL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE299U01018": {
+      "symbol": "CROMPTON",
+      "kind": "cash"
+    },
+    "NSE_FO|58944": {
+      "symbol": "CROMPTON",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE491A01021": {
+      "symbol": "CUB",
+      "kind": "cash"
+    },
+    "NSE_FO|54920": {
+      "symbol": "CUB",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE298A01020": {
+      "symbol": "CUMMINSIND",
+      "kind": "cash"
+    },
+    "NSE_FO|58945": {
+      "symbol": "CUMMINSIND",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE016A01026": {
+      "symbol": "DABUR",
+      "kind": "cash"
+    },
+    "NSE_FO|58946": {
+      "symbol": "DABUR",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE0IX101010": {
+      "symbol": "DATAPATTNS",
+      "kind": "cash"
+    },
+    "NSE_FO|54925": {
+      "symbol": "DATAPATTNS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE148O01028": {
+      "symbol": "DELHIVERY",
+      "kind": "cash"
+    },
+    "NSE_FO|58947": {
+      "symbol": "DELHIVERY",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE361B01024": {
+      "symbol": "DIVISLAB",
+      "kind": "cash"
+    },
+    "NSE_FO|58948": {
+      "symbol": "DIVISLAB",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE935N01020": {
+      "symbol": "DIXON",
+      "kind": "cash"
+    },
+    "NSE_FO|58949": {
+      "symbol": "DIXON",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE271C01023": {
+      "symbol": "DLF",
+      "kind": "cash"
+    },
+    "NSE_FO|58950": {
+      "symbol": "DLF",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE192R01011": {
+      "symbol": "DMART",
+      "kind": "cash"
+    },
+    "NSE_FO|58951": {
+      "symbol": "DMART",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE089A01031": {
+      "symbol": "DRREDDY",
+      "kind": "cash"
+    },
+    "NSE_FO|58952": {
+      "symbol": "DRREDDY",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE066A01021": {
+      "symbol": "EICHERMOT",
+      "kind": "cash"
+    },
+    "NSE_FO|58953": {
+      "symbol": "EICHERMOT",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE1NPP01017": {
+      "symbol": "ENRIN",
+      "kind": "cash"
+    },
+    "NSE_FO|58958": {
+      "symbol": "ENRIN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE758T01015": {
+      "symbol": "ETERNAL",
+      "kind": "cash"
+    },
+    "NSE_FO|58959": {
+      "symbol": "ETERNAL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE171A01029": {
+      "symbol": "FEDERALBNK",
+      "kind": "cash"
+    },
+    "NSE_FO|58960": {
+      "symbol": "FEDERALBNK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE451A01017": {
+      "symbol": "FORCEMOT",
+      "kind": "cash"
+    },
+    "NSE_FO|58961": {
+      "symbol": "FORCEMOT",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE061F01013": {
+      "symbol": "FORTIS",
+      "kind": "cash"
+    },
+    "NSE_FO|58962": {
+      "symbol": "FORTIS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE129A01019": {
+      "symbol": "GAIL",
+      "kind": "cash"
+    },
+    "NSE_FO|58963": {
+      "symbol": "GAIL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE935A01035": {
+      "symbol": "GLENMARK",
+      "kind": "cash"
+    },
+    "NSE_FO|58965": {
+      "symbol": "GLENMARK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE776C01039": {
+      "symbol": "GMRAIRPORT",
+      "kind": "cash"
+    },
+    "NSE_FO|58969": {
+      "symbol": "GMRAIRPORT",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE260B01028": {
+      "symbol": "GODFRYPHLP",
+      "kind": "cash"
+    },
+    "NSE_FO|58970": {
+      "symbol": "GODFRYPHLP",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE102D01028": {
+      "symbol": "GODREJCP",
+      "kind": "cash"
+    },
+    "NSE_FO|58971": {
+      "symbol": "GODREJCP",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE484J01027": {
+      "symbol": "GODREJPROP",
+      "kind": "cash"
+    },
+    "NSE_FO|58972": {
+      "symbol": "GODREJPROP",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE047A01021": {
+      "symbol": "GRASIM",
+      "kind": "cash"
+    },
+    "NSE_FO|58973": {
+      "symbol": "GRASIM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE200A01026": {
+      "symbol": "GVT&D",
+      "kind": "cash"
+    },
+    "NSE_FO|58974": {
+      "symbol": "GVT&D",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE066F01020": {
+      "symbol": "HAL",
+      "kind": "cash"
+    },
+    "NSE_FO|58975": {
+      "symbol": "HAL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE176B01034": {
+      "symbol": "HAVELLS",
+      "kind": "cash"
+    },
+    "NSE_FO|58976": {
+      "symbol": "HAVELLS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE860A01027": {
+      "symbol": "HCLTECH",
+      "kind": "cash"
+    },
+    "NSE_FO|58977": {
+      "symbol": "HCLTECH",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE127D01025": {
+      "symbol": "HDFCAMC",
+      "kind": "cash"
+    },
+    "NSE_FO|58978": {
+      "symbol": "HDFCAMC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE040A01034": {
+      "symbol": "HDFCBANK",
+      "kind": "cash"
+    },
+    "NSE_FO|58979": {
+      "symbol": "HDFCBANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE795G01014": {
+      "symbol": "HDFCLIFE",
+      "kind": "cash"
+    },
+    "NSE_FO|58980": {
+      "symbol": "HDFCLIFE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE158A01026": {
+      "symbol": "HEROMOTOCO",
+      "kind": "cash"
+    },
+    "NSE_FO|58981": {
+      "symbol": "HEROMOTOCO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE038A01020": {
+      "symbol": "HINDALCO",
+      "kind": "cash"
+    },
+    "NSE_FO|58982": {
+      "symbol": "HINDALCO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE094A01015": {
+      "symbol": "HINDPETRO",
+      "kind": "cash"
+    },
+    "NSE_FO|58983": {
+      "symbol": "HINDPETRO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE030A01027": {
+      "symbol": "HINDUNILVR",
+      "kind": "cash"
+    },
+    "NSE_FO|58984": {
+      "symbol": "HINDUNILVR",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE267A01025": {
+      "symbol": "HINDZINC",
+      "kind": "cash"
+    },
+    "NSE_FO|58987": {
+      "symbol": "HINDZINC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE0V6F01027": {
+      "symbol": "HYUNDAI",
+      "kind": "cash"
+    },
+    "NSE_FO|58988": {
+      "symbol": "HYUNDAI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE090A01021": {
+      "symbol": "ICICIBANK",
+      "kind": "cash"
+    },
+    "NSE_FO|58989": {
+      "symbol": "ICICIBANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE765G01017": {
+      "symbol": "ICICIGI",
+      "kind": "cash"
+    },
+    "NSE_FO|58990": {
+      "symbol": "ICICIGI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE726G01019": {
+      "symbol": "ICICILIFE",
+      "kind": "cash"
+    },
+    "NSE_FO|58991": {
+      "symbol": "ICICILIFE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE669E01016": {
+      "symbol": "IDEA",
+      "kind": "cash"
+    },
+    "NSE_FO|58992": {
+      "symbol": "IDEA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE092T01019": {
+      "symbol": "IDFCFIRSTB",
+      "kind": "cash"
+    },
+    "NSE_FO|58993": {
+      "symbol": "IDFCFIRSTB",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE053A01029": {
+      "symbol": "INDHOTEL",
+      "kind": "cash"
+    },
+    "NSE_FO|58994": {
+      "symbol": "INDHOTEL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE562A01011": {
+      "symbol": "INDIANB",
+      "kind": "cash"
+    },
+    "NSE_FO|58997": {
+      "symbol": "INDIANB",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE646L01027": {
+      "symbol": "INDIGO",
+      "kind": "cash"
+    },
+    "NSE_FO|58998": {
+      "symbol": "INDIGO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE095A01012": {
+      "symbol": "INDUSINDBK",
+      "kind": "cash"
+    },
+    "NSE_FO|58999": {
+      "symbol": "INDUSINDBK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE121J01017": {
+      "symbol": "INDUSTOWER",
+      "kind": "cash"
+    },
+    "NSE_FO|59000": {
+      "symbol": "INDUSTOWER",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE009A01021": {
+      "symbol": "INFY",
+      "kind": "cash"
+    },
+    "NSE_FO|59001": {
+      "symbol": "INFY",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE066P01011": {
+      "symbol": "INOXWIND",
+      "kind": "cash"
+    },
+    "NSE_FO|59002": {
+      "symbol": "INOXWIND",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE242A01010": {
+      "symbol": "IOC",
+      "kind": "cash"
+    },
+    "NSE_FO|59003": {
+      "symbol": "IOC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE053F01010": {
+      "symbol": "IRFC",
+      "kind": "cash"
+    },
+    "NSE_FO|59004": {
+      "symbol": "IRFC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE154A01025": {
+      "symbol": "ITC",
+      "kind": "cash"
+    },
+    "NSE_FO|59005": {
+      "symbol": "ITC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE749A01030": {
+      "symbol": "JINDALSTEL",
+      "kind": "cash"
+    },
+    "NSE_FO|59006": {
+      "symbol": "JINDALSTEL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE758E01017": {
+      "symbol": "JIOFIN",
+      "kind": "cash"
+    },
+    "NSE_FO|59007": {
+      "symbol": "JIOFIN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE121E01018": {
+      "symbol": "JSWENERGY",
+      "kind": "cash"
+    },
+    "NSE_FO|59008": {
+      "symbol": "JSWENERGY",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE019A01038": {
+      "symbol": "JSWSTEEL",
+      "kind": "cash"
+    },
+    "NSE_FO|59009": {
+      "symbol": "JSWSTEEL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE797F01020": {
+      "symbol": "JUBLFOOD",
+      "kind": "cash"
+    },
+    "NSE_FO|59010": {
+      "symbol": "JUBLFOOD",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE303R01014": {
+      "symbol": "KALYANKJIL",
+      "kind": "cash"
+    },
+    "NSE_FO|59011": {
+      "symbol": "KALYANKJIL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE036D01028": {
+      "symbol": "KARURVYSYA",
+      "kind": "cash"
+    },
+    "NSE_FO|55041": {
+      "symbol": "KARURVYSYA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE918Z01012": {
+      "symbol": "KAYNES",
+      "kind": "cash"
+    },
+    "NSE_FO|59012": {
+      "symbol": "KAYNES",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE878B01027": {
+      "symbol": "KEI",
+      "kind": "cash"
+    },
+    "NSE_FO|59013": {
+      "symbol": "KEI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE138Y01010": {
+      "symbol": "KFINTECH",
+      "kind": "cash"
+    },
+    "NSE_FO|59014": {
+      "symbol": "KFINTECH",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE237A01036": {
+      "symbol": "KOTAKBANK",
+      "kind": "cash"
+    },
+    "NSE_FO|59015": {
+      "symbol": "KOTAKBANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE04I401011": {
+      "symbol": "KPITTECH",
+      "kind": "cash"
+    },
+    "NSE_FO|59016": {
+      "symbol": "KPITTECH",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE947Q01028": {
+      "symbol": "LAURUSLABS",
+      "kind": "cash"
+    },
+    "NSE_FO|59017": {
+      "symbol": "LAURUSLABS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE115A01026": {
+      "symbol": "LICHSGFIN",
+      "kind": "cash"
+    },
+    "NSE_FO|59018": {
+      "symbol": "LICHSGFIN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE0J1Y01017": {
+      "symbol": "LICI",
+      "kind": "cash"
+    },
+    "NSE_FO|59021": {
+      "symbol": "LICI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE670K01029": {
+      "symbol": "LODHA",
+      "kind": "cash"
+    },
+    "NSE_FO|59022": {
+      "symbol": "LODHA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE018A01030": {
+      "symbol": "LT",
+      "kind": "cash"
+    },
+    "NSE_FO|59024": {
+      "symbol": "LT",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE498L01015": {
+      "symbol": "LTF",
+      "kind": "cash"
+    },
+    "NSE_FO|59025": {
+      "symbol": "LTF",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE214T01019": {
+      "symbol": "LTM",
+      "kind": "cash"
+    },
+    "NSE_FO|59028": {
+      "symbol": "LTM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE326A01037": {
+      "symbol": "LUPIN",
+      "kind": "cash"
+    },
+    "NSE_FO|59029": {
+      "symbol": "LUPIN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE101A01026": {
+      "symbol": "M&M",
+      "kind": "cash"
+    },
+    "NSE_FO|59030": {
+      "symbol": "M&M",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE457A01014": {
+      "symbol": "MAHABANK",
+      "kind": "cash"
+    },
+    "NSE_FO|59031": {
+      "symbol": "MAHABANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE522D01027": {
+      "symbol": "MANAPPURAM",
+      "kind": "cash"
+    },
+    "NSE_FO|59032": {
+      "symbol": "MANAPPURAM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE634S01028": {
+      "symbol": "MANKIND",
+      "kind": "cash"
+    },
+    "NSE_FO|59033": {
+      "symbol": "MANKIND",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE196A01026": {
+      "symbol": "MARICO",
+      "kind": "cash"
+    },
+    "NSE_FO|59035": {
+      "symbol": "MARICO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE585B01010": {
+      "symbol": "MARUTI",
+      "kind": "cash"
+    },
+    "NSE_FO|59036": {
+      "symbol": "MARUTI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE027H01010": {
+      "symbol": "MAXHEALTH",
+      "kind": "cash"
+    },
+    "NSE_FO|59037": {
+      "symbol": "MAXHEALTH",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE249Z01020": {
+      "symbol": "MAZDOCK",
+      "kind": "cash"
+    },
+    "NSE_FO|59038": {
+      "symbol": "MAZDOCK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE745G01043": {
+      "symbol": "MCX",
+      "kind": "cash"
+    },
+    "NSE_FO|59039": {
+      "symbol": "MCX",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE180A01020": {
+      "symbol": "MFSL",
+      "kind": "cash"
+    },
+    "NSE_FO|59040": {
+      "symbol": "MFSL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE775A01035": {
+      "symbol": "MOTHERSON",
+      "kind": "cash"
+    },
+    "NSE_FO|59041": {
+      "symbol": "MOTHERSON",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE338I01027": {
+      "symbol": "MOTILALOFS",
+      "kind": "cash"
+    },
+    "NSE_FO|59042": {
+      "symbol": "MOTILALOFS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE356A01018": {
+      "symbol": "MPHASIS",
+      "kind": "cash"
+    },
+    "NSE_FO|59043": {
+      "symbol": "MPHASIS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE414G01012": {
+      "symbol": "MUTHOOTFIN",
+      "kind": "cash"
+    },
+    "NSE_FO|59044": {
+      "symbol": "MUTHOOTFIN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE298J01013": {
+      "symbol": "NAM-INDIA",
+      "kind": "cash"
+    },
+    "NSE_FO|59046": {
+      "symbol": "NAM-INDIA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE139A01034": {
+      "symbol": "NATIONALUM",
+      "kind": "cash"
+    },
+    "NSE_FO|59047": {
+      "symbol": "NATIONALUM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE663F01032": {
+      "symbol": "NAUKRI",
+      "kind": "cash"
+    },
+    "NSE_FO|59048": {
+      "symbol": "NAUKRI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE048G01026": {
+      "symbol": "NAVINFLUOR",
+      "kind": "cash"
+    },
+    "NSE_FO|55078": {
+      "symbol": "NAVINFLUOR",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE095N01031": {
+      "symbol": "NBCC",
+      "kind": "cash"
+    },
+    "NSE_FO|59049": {
+      "symbol": "NBCC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE239A01024": {
+      "symbol": "NESTLEIND",
+      "kind": "cash"
+    },
+    "NSE_FO|59050": {
+      "symbol": "NESTLEIND",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE848E01016": {
+      "symbol": "NHPC",
+      "kind": "cash"
+    },
+    "NSE_FO|59051": {
+      "symbol": "NHPC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE584A01023": {
+      "symbol": "NMDC",
+      "kind": "cash"
+    },
+    "NSE_FO|59052": {
+      "symbol": "NMDC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE733E01010": {
+      "symbol": "NTPC",
+      "kind": "cash"
+    },
+    "NSE_FO|59055": {
+      "symbol": "NTPC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE388Y01029": {
+      "symbol": "NYKAA",
+      "kind": "cash"
+    },
+    "NSE_FO|59056": {
+      "symbol": "NYKAA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE093I01010": {
+      "symbol": "OBEROIRLTY",
+      "kind": "cash"
+    },
+    "NSE_FO|59057": {
+      "symbol": "OBEROIRLTY",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE881D01027": {
+      "symbol": "OFSS",
+      "kind": "cash"
+    },
+    "NSE_FO|59058": {
+      "symbol": "OFSS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE274J01014": {
+      "symbol": "OIL",
+      "kind": "cash"
+    },
+    "NSE_FO|59059": {
+      "symbol": "OIL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE213A01029": {
+      "symbol": "ONGC",
+      "kind": "cash"
+    },
+    "NSE_FO|59060": {
+      "symbol": "ONGC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE761H01022": {
+      "symbol": "PAGEIND",
+      "kind": "cash"
+    },
+    "NSE_FO|59061": {
+      "symbol": "PAGEIND",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE619A01035": {
+      "symbol": "PATANJALI",
+      "kind": "cash"
+    },
+    "NSE_FO|59074": {
+      "symbol": "PATANJALI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE982J01020": {
+      "symbol": "PAYTM",
+      "kind": "cash"
+    },
+    "NSE_FO|59077": {
+      "symbol": "PAYTM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE262H01021": {
+      "symbol": "PERSISTENT",
+      "kind": "cash"
+    },
+    "NSE_FO|59078": {
+      "symbol": "PERSISTENT",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE347G01014": {
+      "symbol": "PETRONET",
+      "kind": "cash"
+    },
+    "NSE_FO|59079": {
+      "symbol": "PETRONET",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE134E01011": {
+      "symbol": "PFC",
+      "kind": "cash"
+    },
+    "NSE_FO|59080": {
+      "symbol": "PFC",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE457L01029": {
+      "symbol": "PGEL",
+      "kind": "cash"
+    },
+    "NSE_FO|59081": {
+      "symbol": "PGEL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE211B01039": {
+      "symbol": "PHOENIXLTD",
+      "kind": "cash"
+    },
+    "NSE_FO|59082": {
+      "symbol": "PHOENIXLTD",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE318A01026": {
+      "symbol": "PIDILITIND",
+      "kind": "cash"
+    },
+    "NSE_FO|59083": {
+      "symbol": "PIDILITIND",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE603J01030": {
+      "symbol": "PIIND",
+      "kind": "cash"
+    },
+    "NSE_FO|59084": {
+      "symbol": "PIIND",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE160A01022": {
+      "symbol": "PNB",
+      "kind": "cash"
+    },
+    "NSE_FO|59086": {
+      "symbol": "PNB",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE572E01012": {
+      "symbol": "PNBHOUSING",
+      "kind": "cash"
+    },
+    "NSE_FO|59087": {
+      "symbol": "PNBHOUSING",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE417T01026": {
+      "symbol": "POLICYBZR",
+      "kind": "cash"
+    },
+    "NSE_FO|59088": {
+      "symbol": "POLICYBZR",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE455K01017": {
+      "symbol": "POLYCAB",
+      "kind": "cash"
+    },
+    "NSE_FO|59089": {
+      "symbol": "POLYCAB",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE752E01010": {
+      "symbol": "POWERGRID",
+      "kind": "cash"
+    },
+    "NSE_FO|59090": {
+      "symbol": "POWERGRID",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE07Y701011": {
+      "symbol": "POWERINDIA",
+      "kind": "cash"
+    },
+    "NSE_FO|59091": {
+      "symbol": "POWERINDIA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE0BS701011": {
+      "symbol": "PREMIERENE",
+      "kind": "cash"
+    },
+    "NSE_FO|59092": {
+      "symbol": "PREMIERENE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE811K01011": {
+      "symbol": "PRESTIGE",
+      "kind": "cash"
+    },
+    "NSE_FO|59093": {
+      "symbol": "PRESTIGE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE944F01028": {
+      "symbol": "RADICO",
+      "kind": "cash"
+    },
+    "NSE_FO|59094": {
+      "symbol": "RADICO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE976G01028": {
+      "symbol": "RBLBANK",
+      "kind": "cash"
+    },
+    "NSE_FO|59095": {
+      "symbol": "RBLBANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE020B01018": {
+      "symbol": "RECLTD",
+      "kind": "cash"
+    },
+    "NSE_FO|59096": {
+      "symbol": "RECLTD",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE002A01018": {
+      "symbol": "RELIANCE",
+      "kind": "cash"
+    },
+    "NSE_FO|59097": {
+      "symbol": "RELIANCE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE415G01027": {
+      "symbol": "RVNL",
+      "kind": "cash"
+    },
+    "NSE_FO|59098": {
+      "symbol": "RVNL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE0W2G01015": {
+      "symbol": "SAGILITY",
+      "kind": "cash"
+    },
+    "NSE_FO|59099": {
+      "symbol": "SAGILITY",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE114A01011": {
+      "symbol": "SAIL",
+      "kind": "cash"
+    },
+    "NSE_FO|59106": {
+      "symbol": "SAIL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE018E01016": {
+      "symbol": "SBICARD",
+      "kind": "cash"
+    },
+    "NSE_FO|59107": {
+      "symbol": "SBICARD",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE123W01016": {
+      "symbol": "SBILIFE",
+      "kind": "cash"
+    },
+    "NSE_FO|59108": {
+      "symbol": "SBILIFE",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE062A01020": {
+      "symbol": "SBIN",
+      "kind": "cash"
+    },
+    "NSE_FO|59109": {
+      "symbol": "SBIN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE070A01015": {
+      "symbol": "SHREECEM",
+      "kind": "cash"
+    },
+    "NSE_FO|59110": {
+      "symbol": "SHREECEM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE721A01047": {
+      "symbol": "SHRIRAMFIN",
+      "kind": "cash"
+    },
+    "NSE_FO|59111": {
+      "symbol": "SHRIRAMFIN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE003A01024": {
+      "symbol": "SIEMENS",
+      "kind": "cash"
+    },
+    "NSE_FO|59112": {
+      "symbol": "SIEMENS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE343H01029": {
+      "symbol": "SOLARINDS",
+      "kind": "cash"
+    },
+    "NSE_FO|59113": {
+      "symbol": "SOLARINDS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE073K01018": {
+      "symbol": "SONACOMS",
+      "kind": "cash"
+    },
+    "NSE_FO|59114": {
+      "symbol": "SONACOMS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE647A01010": {
+      "symbol": "SRF",
+      "kind": "cash"
+    },
+    "NSE_FO|59115": {
+      "symbol": "SRF",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE044A01036": {
+      "symbol": "SUNPHARMA",
+      "kind": "cash"
+    },
+    "NSE_FO|59116": {
+      "symbol": "SUNPHARMA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE195A01028": {
+      "symbol": "SUPREMEIND",
+      "kind": "cash"
+    },
+    "NSE_FO|59118": {
+      "symbol": "SUPREMEIND",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE040H01021": {
+      "symbol": "SUZLON",
+      "kind": "cash"
+    },
+    "NSE_FO|59119": {
+      "symbol": "SUZLON",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE00H001014": {
+      "symbol": "SWIGGY",
+      "kind": "cash"
+    },
+    "NSE_FO|59123": {
+      "symbol": "SWIGGY",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE0DYJ01015": {
+      "symbol": "SYRMA",
+      "kind": "cash"
+    },
+    "NSE_FO|55145": {
+      "symbol": "SYRMA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE192A01025": {
+      "symbol": "TATACONSUM",
+      "kind": "cash"
+    },
+    "NSE_FO|59124": {
+      "symbol": "TATACONSUM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE670A01012": {
+      "symbol": "TATAELXSI",
+      "kind": "cash"
+    },
+    "NSE_FO|59125": {
+      "symbol": "TATAELXSI",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE245A01021": {
+      "symbol": "TATAPOWER",
+      "kind": "cash"
+    },
+    "NSE_FO|59126": {
+      "symbol": "TATAPOWER",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE081A01020": {
+      "symbol": "TATASTEEL",
+      "kind": "cash"
+    },
+    "NSE_FO|59131": {
+      "symbol": "TATASTEEL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE467B01029": {
+      "symbol": "TCS",
+      "kind": "cash"
+    },
+    "NSE_FO|59132": {
+      "symbol": "TCS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE669C01036": {
+      "symbol": "TECHM",
+      "kind": "cash"
+    },
+    "NSE_FO|59133": {
+      "symbol": "TECHM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE974X01010": {
+      "symbol": "TIINDIA",
+      "kind": "cash"
+    },
+    "NSE_FO|59134": {
+      "symbol": "TIINDIA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE280A01028": {
+      "symbol": "TITAN",
+      "kind": "cash"
+    },
+    "NSE_FO|59135": {
+      "symbol": "TITAN",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE155A01022": {
+      "symbol": "TMPV",
+      "kind": "cash"
+    },
+    "NSE_FO|59136": {
+      "symbol": "TMPV",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE685A01028": {
+      "symbol": "TORNTPHARM",
+      "kind": "cash"
+    },
+    "NSE_FO|59137": {
+      "symbol": "TORNTPHARM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE849A01020": {
+      "symbol": "TRENT",
+      "kind": "cash"
+    },
+    "NSE_FO|59138": {
+      "symbol": "TRENT",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE494B01023": {
+      "symbol": "TVSMOTOR",
+      "kind": "cash"
+    },
+    "NSE_FO|59139": {
+      "symbol": "TVSMOTOR",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE551W01018": {
+      "symbol": "UJJIVANSFB",
+      "kind": "cash"
+    },
+    "NSE_FO|59142": {
+      "symbol": "UJJIVANSFB",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE481G01011": {
+      "symbol": "ULTRACEMCO",
+      "kind": "cash"
+    },
+    "NSE_FO|59144": {
+      "symbol": "ULTRACEMCO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE692A01016": {
+      "symbol": "UNIONBANK",
+      "kind": "cash"
+    },
+    "NSE_FO|59145": {
+      "symbol": "UNIONBANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE854D01024": {
+      "symbol": "UNITDSPR",
+      "kind": "cash"
+    },
+    "NSE_FO|59146": {
+      "symbol": "UNITDSPR",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE405E01023": {
+      "symbol": "UNOMINDA",
+      "kind": "cash"
+    },
+    "NSE_FO|59147": {
+      "symbol": "UNOMINDA",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE628A01036": {
+      "symbol": "UPL",
+      "kind": "cash"
+    },
+    "NSE_FO|59148": {
+      "symbol": "UPL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE200M01039": {
+      "symbol": "VBL",
+      "kind": "cash"
+    },
+    "NSE_FO|59149": {
+      "symbol": "VBL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE205A01025": {
+      "symbol": "VEDL",
+      "kind": "cash"
+    },
+    "NSE_FO|59150": {
+      "symbol": "VEDL",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE01EA01019": {
+      "symbol": "VMM",
+      "kind": "cash"
+    },
+    "NSE_FO|59151": {
+      "symbol": "VMM",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE226A01021": {
+      "symbol": "VOLTAS",
+      "kind": "cash"
+    },
+    "NSE_FO|59152": {
+      "symbol": "VOLTAS",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE377N01017": {
+      "symbol": "WAAREEENER",
+      "kind": "cash"
+    },
+    "NSE_FO|59153": {
+      "symbol": "WAAREEENER",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE075A01022": {
+      "symbol": "WIPRO",
+      "kind": "cash"
+    },
+    "NSE_FO|59154": {
+      "symbol": "WIPRO",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE528G01035": {
+      "symbol": "YESBANK",
+      "kind": "cash"
+    },
+    "NSE_FO|59155": {
+      "symbol": "YESBANK",
+      "kind": "fut"
+    },
+    "NSE_EQ|INE010B01027": {
+      "symbol": "ZYDUSLIFE",
+      "kind": "cash"
+    },
+    "NSE_FO|59156": {
+      "symbol": "ZYDUSLIFE",
+      "kind": "fut"
+    }
+  },
+  "subscribe_keys": [
+    "NSE_EQ|INE466L01038",
+    "NSE_FO|58878",
+    "NSE_EQ|INE117A01022",
+    "NSE_FO|58879",
+    "NSE_EQ|INE674K01013",
+    "NSE_FO|58880",
+    "NSE_EQ|INE00FF01025",
+    "NSE_FO|67131",
+    "NSE_EQ|INE931S01010",
+    "NSE_FO|58881",
+    "NSE_EQ|INE423A01024",
+    "NSE_FO|58882",
+    "NSE_EQ|INE364U01010",
+    "NSE_FO|58883",
+    "NSE_EQ|INE742F01042",
+    "NSE_FO|58884",
+    "NSE_EQ|INE814H01029",
+    "NSE_FO|58885",
+    "NSE_EQ|INE540L01014",
+    "NSE_FO|58886",
+    "NSE_EQ|INE371P01015",
+    "NSE_FO|58887",
+    "NSE_EQ|INE079A01024",
+    "NSE_FO|58888",
+    "NSE_EQ|INE463V01026",
+    "NSE_FO|58891",
+    "NSE_EQ|INE732I01021",
+    "NSE_FO|58892",
+    "NSE_EQ|INE372A01015",
+    "NSE_FO|67144",
+    "NSE_EQ|INE702C01027",
+    "NSE_FO|58893",
+    "NSE_EQ|INE437A01024",
+    "NSE_FO|58894",
+    "NSE_EQ|INE208A01029",
+    "NSE_FO|58895",
+    "NSE_EQ|INE021A01026",
+    "NSE_FO|58896",
+    "NSE_EQ|INE006I01046",
+    "NSE_FO|58897",
+    "NSE_EQ|INE0LEZ01016",
+    "NSE_FO|58906",
+    "NSE_EQ|INE949L01017",
+    "NSE_FO|58907",
+    "NSE_EQ|INE406A01037",
+    "NSE_FO|58908",
+    "NSE_EQ|INE238A01034",
+    "NSE_FO|58909",
+    "NSE_EQ|INE917I01010",
+    "NSE_FO|58910",
+    "NSE_EQ|INE918I01026",
+    "NSE_FO|58911",
+    "NSE_EQ|INE296A01032",
+    "NSE_FO|58916",
+    "NSE_EQ|INE545U01014",
+    "NSE_FO|58917",
+    "NSE_EQ|INE028A01039",
+    "NSE_FO|58918",
+    "NSE_EQ|INE084A01016",
+    "NSE_FO|58919",
+    "NSE_EQ|INE171Z01026",
+    "NSE_FO|58920",
+    "NSE_EQ|INE263A01024",
+    "NSE_FO|58921",
+    "NSE_EQ|INE465A01025",
+    "NSE_FO|58922",
+    "NSE_EQ|INE397D01024",
+    "NSE_FO|58923",
+    "NSE_EQ|INE257A01026",
+    "NSE_FO|58924",
+    "NSE_EQ|INE376G01013",
+    "NSE_FO|58925",
+    "NSE_EQ|INE472A01039",
+    "NSE_FO|58926",
+    "NSE_EQ|INE323A01026",
+    "NSE_FO|58927",
+    "NSE_EQ|INE029A01011",
+    "NSE_FO|58928",
+    "NSE_EQ|INE216A01030",
+    "NSE_FO|58929",
+    "NSE_EQ|INE118H01025",
+    "NSE_FO|58930",
+    "NSE_EQ|INE596I01020",
+    "NSE_FO|58931",
+    "NSE_EQ|INE476A01022",
+    "NSE_FO|58932",
+    "NSE_EQ|INE736A01011",
+    "NSE_FO|58933",
+    "NSE_EQ|INE067A01029",
+    "NSE_FO|58934",
+    "NSE_EQ|INE121A01024",
+    "NSE_FO|58935",
+    "NSE_EQ|INE059A01026",
+    "NSE_FO|58936",
+    "NSE_EQ|INE522F01014",
+    "NSE_FO|58937",
+    "NSE_EQ|INE704P01025",
+    "NSE_FO|58938",
+    "NSE_EQ|INE591G01025",
+    "NSE_FO|58940",
+    "NSE_EQ|INE259A01022",
+    "NSE_FO|58941",
+    "NSE_EQ|INE111A01025",
+    "NSE_FO|58942",
+    "NSE_EQ|INE169A01031",
+    "NSE_FO|54914",
+    "NSE_EQ|INE299U01018",
+    "NSE_FO|58944",
+    "NSE_EQ|INE491A01021",
+    "NSE_FO|54920",
+    "NSE_EQ|INE298A01020",
+    "NSE_FO|58945",
+    "NSE_EQ|INE016A01026",
+    "NSE_FO|58946",
+    "NSE_EQ|INE0IX101010",
+    "NSE_FO|54925",
+    "NSE_EQ|INE148O01028",
+    "NSE_FO|58947",
+    "NSE_EQ|INE361B01024",
+    "NSE_FO|58948",
+    "NSE_EQ|INE935N01020",
+    "NSE_FO|58949",
+    "NSE_EQ|INE271C01023",
+    "NSE_FO|58950",
+    "NSE_EQ|INE192R01011",
+    "NSE_FO|58951",
+    "NSE_EQ|INE089A01031",
+    "NSE_FO|58952",
+    "NSE_EQ|INE066A01021",
+    "NSE_FO|58953",
+    "NSE_EQ|INE1NPP01017",
+    "NSE_FO|58958",
+    "NSE_EQ|INE758T01015",
+    "NSE_FO|58959",
+    "NSE_EQ|INE171A01029",
+    "NSE_FO|58960",
+    "NSE_EQ|INE451A01017",
+    "NSE_FO|58961",
+    "NSE_EQ|INE061F01013",
+    "NSE_FO|58962",
+    "NSE_EQ|INE129A01019",
+    "NSE_FO|58963",
+    "NSE_EQ|INE935A01035",
+    "NSE_FO|58965",
+    "NSE_EQ|INE776C01039",
+    "NSE_FO|58969",
+    "NSE_EQ|INE260B01028",
+    "NSE_FO|58970",
+    "NSE_EQ|INE102D01028",
+    "NSE_FO|58971",
+    "NSE_EQ|INE484J01027",
+    "NSE_FO|58972",
+    "NSE_EQ|INE047A01021",
+    "NSE_FO|58973",
+    "NSE_EQ|INE200A01026",
+    "NSE_FO|58974",
+    "NSE_EQ|INE066F01020",
+    "NSE_FO|58975",
+    "NSE_EQ|INE176B01034",
+    "NSE_FO|58976",
+    "NSE_EQ|INE860A01027",
+    "NSE_FO|58977",
+    "NSE_EQ|INE127D01025",
+    "NSE_FO|58978",
+    "NSE_EQ|INE040A01034",
+    "NSE_FO|58979",
+    "NSE_EQ|INE795G01014",
+    "NSE_FO|58980",
+    "NSE_EQ|INE158A01026",
+    "NSE_FO|58981",
+    "NSE_EQ|INE038A01020",
+    "NSE_FO|58982",
+    "NSE_EQ|INE094A01015",
+    "NSE_FO|58983",
+    "NSE_EQ|INE030A01027",
+    "NSE_FO|58984",
+    "NSE_EQ|INE267A01025",
+    "NSE_FO|58987",
+    "NSE_EQ|INE0V6F01027",
+    "NSE_FO|58988",
+    "NSE_EQ|INE090A01021",
+    "NSE_FO|58989",
+    "NSE_EQ|INE765G01017",
+    "NSE_FO|58990",
+    "NSE_EQ|INE726G01019",
+    "NSE_FO|58991",
+    "NSE_EQ|INE669E01016",
+    "NSE_FO|58992",
+    "NSE_EQ|INE092T01019",
+    "NSE_FO|58993",
+    "NSE_EQ|INE053A01029",
+    "NSE_FO|58994",
+    "NSE_EQ|INE562A01011",
+    "NSE_FO|58997",
+    "NSE_EQ|INE646L01027",
+    "NSE_FO|58998",
+    "NSE_EQ|INE095A01012",
+    "NSE_FO|58999",
+    "NSE_EQ|INE121J01017",
+    "NSE_FO|59000",
+    "NSE_EQ|INE009A01021",
+    "NSE_FO|59001",
+    "NSE_EQ|INE066P01011",
+    "NSE_FO|59002",
+    "NSE_EQ|INE242A01010",
+    "NSE_FO|59003",
+    "NSE_EQ|INE053F01010",
+    "NSE_FO|59004",
+    "NSE_EQ|INE154A01025",
+    "NSE_FO|59005",
+    "NSE_EQ|INE749A01030",
+    "NSE_FO|59006",
+    "NSE_EQ|INE758E01017",
+    "NSE_FO|59007",
+    "NSE_EQ|INE121E01018",
+    "NSE_FO|59008",
+    "NSE_EQ|INE019A01038",
+    "NSE_FO|59009",
+    "NSE_EQ|INE797F01020",
+    "NSE_FO|59010",
+    "NSE_EQ|INE303R01014",
+    "NSE_FO|59011",
+    "NSE_EQ|INE036D01028",
+    "NSE_FO|55041",
+    "NSE_EQ|INE918Z01012",
+    "NSE_FO|59012",
+    "NSE_EQ|INE878B01027",
+    "NSE_FO|59013",
+    "NSE_EQ|INE138Y01010",
+    "NSE_FO|59014",
+    "NSE_EQ|INE237A01036",
+    "NSE_FO|59015",
+    "NSE_EQ|INE04I401011",
+    "NSE_FO|59016",
+    "NSE_EQ|INE947Q01028",
+    "NSE_FO|59017",
+    "NSE_EQ|INE115A01026",
+    "NSE_FO|59018",
+    "NSE_EQ|INE0J1Y01017",
+    "NSE_FO|59021",
+    "NSE_EQ|INE670K01029",
+    "NSE_FO|59022",
+    "NSE_EQ|INE018A01030",
+    "NSE_FO|59024",
+    "NSE_EQ|INE498L01015",
+    "NSE_FO|59025",
+    "NSE_EQ|INE214T01019",
+    "NSE_FO|59028",
+    "NSE_EQ|INE326A01037",
+    "NSE_FO|59029",
+    "NSE_EQ|INE101A01026",
+    "NSE_FO|59030",
+    "NSE_EQ|INE457A01014",
+    "NSE_FO|59031",
+    "NSE_EQ|INE522D01027",
+    "NSE_FO|59032",
+    "NSE_EQ|INE634S01028",
+    "NSE_FO|59033",
+    "NSE_EQ|INE196A01026",
+    "NSE_FO|59035",
+    "NSE_EQ|INE585B01010",
+    "NSE_FO|59036",
+    "NSE_EQ|INE027H01010",
+    "NSE_FO|59037",
+    "NSE_EQ|INE249Z01020",
+    "NSE_FO|59038",
+    "NSE_EQ|INE745G01043",
+    "NSE_FO|59039",
+    "NSE_EQ|INE180A01020",
+    "NSE_FO|59040",
+    "NSE_EQ|INE775A01035",
+    "NSE_FO|59041",
+    "NSE_EQ|INE338I01027",
+    "NSE_FO|59042",
+    "NSE_EQ|INE356A01018",
+    "NSE_FO|59043",
+    "NSE_EQ|INE414G01012",
+    "NSE_FO|59044",
+    "NSE_EQ|INE298J01013",
+    "NSE_FO|59046",
+    "NSE_EQ|INE139A01034",
+    "NSE_FO|59047",
+    "NSE_EQ|INE663F01032",
+    "NSE_FO|59048",
+    "NSE_EQ|INE048G01026",
+    "NSE_FO|55078",
+    "NSE_EQ|INE095N01031",
+    "NSE_FO|59049",
+    "NSE_EQ|INE239A01024",
+    "NSE_FO|59050",
+    "NSE_EQ|INE848E01016",
+    "NSE_FO|59051",
+    "NSE_EQ|INE584A01023",
+    "NSE_FO|59052",
+    "NSE_EQ|INE733E01010",
+    "NSE_FO|59055",
+    "NSE_EQ|INE388Y01029",
+    "NSE_FO|59056",
+    "NSE_EQ|INE093I01010",
+    "NSE_FO|59057",
+    "NSE_EQ|INE881D01027",
+    "NSE_FO|59058",
+    "NSE_EQ|INE274J01014",
+    "NSE_FO|59059",
+    "NSE_EQ|INE213A01029",
+    "NSE_FO|59060",
+    "NSE_EQ|INE761H01022",
+    "NSE_FO|59061",
+    "NSE_EQ|INE619A01035",
+    "NSE_FO|59074",
+    "NSE_EQ|INE982J01020",
+    "NSE_FO|59077",
+    "NSE_EQ|INE262H01021",
+    "NSE_FO|59078",
+    "NSE_EQ|INE347G01014",
+    "NSE_FO|59079",
+    "NSE_EQ|INE134E01011",
+    "NSE_FO|59080",
+    "NSE_EQ|INE457L01029",
+    "NSE_FO|59081",
+    "NSE_EQ|INE211B01039",
+    "NSE_FO|59082",
+    "NSE_EQ|INE318A01026",
+    "NSE_FO|59083",
+    "NSE_EQ|INE603J01030",
+    "NSE_FO|59084",
+    "NSE_EQ|INE160A01022",
+    "NSE_FO|59086",
+    "NSE_EQ|INE572E01012",
+    "NSE_FO|59087",
+    "NSE_EQ|INE417T01026",
+    "NSE_FO|59088",
+    "NSE_EQ|INE455K01017",
+    "NSE_FO|59089",
+    "NSE_EQ|INE752E01010",
+    "NSE_FO|59090",
+    "NSE_EQ|INE07Y701011",
+    "NSE_FO|59091",
+    "NSE_EQ|INE0BS701011",
+    "NSE_FO|59092",
+    "NSE_EQ|INE811K01011",
+    "NSE_FO|59093",
+    "NSE_EQ|INE944F01028",
+    "NSE_FO|59094",
+    "NSE_EQ|INE976G01028",
+    "NSE_FO|59095",
+    "NSE_EQ|INE020B01018",
+    "NSE_FO|59096",
+    "NSE_EQ|INE002A01018",
+    "NSE_FO|59097",
+    "NSE_EQ|INE415G01027",
+    "NSE_FO|59098",
+    "NSE_EQ|INE0W2G01015",
+    "NSE_FO|59099",
+    "NSE_EQ|INE114A01011",
+    "NSE_FO|59106",
+    "NSE_EQ|INE018E01016",
+    "NSE_FO|59107",
+    "NSE_EQ|INE123W01016",
+    "NSE_FO|59108",
+    "NSE_EQ|INE062A01020",
+    "NSE_FO|59109",
+    "NSE_EQ|INE070A01015",
+    "NSE_FO|59110",
+    "NSE_EQ|INE721A01047",
+    "NSE_FO|59111",
+    "NSE_EQ|INE003A01024",
+    "NSE_FO|59112",
+    "NSE_EQ|INE343H01029",
+    "NSE_FO|59113",
+    "NSE_EQ|INE073K01018",
+    "NSE_FO|59114",
+    "NSE_EQ|INE647A01010",
+    "NSE_FO|59115",
+    "NSE_EQ|INE044A01036",
+    "NSE_FO|59116",
+    "NSE_EQ|INE195A01028",
+    "NSE_FO|59118",
+    "NSE_EQ|INE040H01021",
+    "NSE_FO|59119",
+    "NSE_EQ|INE00H001014",
+    "NSE_FO|59123",
+    "NSE_EQ|INE0DYJ01015",
+    "NSE_FO|55145",
+    "NSE_EQ|INE192A01025",
+    "NSE_FO|59124",
+    "NSE_EQ|INE670A01012",
+    "NSE_FO|59125",
+    "NSE_EQ|INE245A01021",
+    "NSE_FO|59126",
+    "NSE_EQ|INE081A01020",
+    "NSE_FO|59131",
+    "NSE_EQ|INE467B01029",
+    "NSE_FO|59132",
+    "NSE_EQ|INE669C01036",
+    "NSE_FO|59133",
+    "NSE_EQ|INE974X01010",
+    "NSE_FO|59134",
+    "NSE_EQ|INE280A01028",
+    "NSE_FO|59135",
+    "NSE_EQ|INE155A01022",
+    "NSE_FO|59136",
+    "NSE_EQ|INE685A01028",
+    "NSE_FO|59137",
+    "NSE_EQ|INE849A01020",
+    "NSE_FO|59138",
+    "NSE_EQ|INE494B01023",
+    "NSE_FO|59139",
+    "NSE_EQ|INE551W01018",
+    "NSE_FO|59142",
+    "NSE_EQ|INE481G01011",
+    "NSE_FO|59144",
+    "NSE_EQ|INE692A01016",
+    "NSE_FO|59145",
+    "NSE_EQ|INE854D01024",
+    "NSE_FO|59146",
+    "NSE_EQ|INE405E01023",
+    "NSE_FO|59147",
+    "NSE_EQ|INE628A01036",
+    "NSE_FO|59148",
+    "NSE_EQ|INE200M01039",
+    "NSE_FO|59149",
+    "NSE_EQ|INE205A01025",
+    "NSE_FO|59150",
+    "NSE_EQ|INE01EA01019",
+    "NSE_FO|59151",
+    "NSE_EQ|INE226A01021",
+    "NSE_FO|59152",
+    "NSE_EQ|INE377N01017",
+    "NSE_FO|59153",
+    "NSE_EQ|INE075A01022",
+    "NSE_FO|59154",
+    "NSE_EQ|INE528G01035",
+    "NSE_FO|59155",
+    "NSE_EQ|INE010B01027",
+    "NSE_FO|59156"
+  ]
+}

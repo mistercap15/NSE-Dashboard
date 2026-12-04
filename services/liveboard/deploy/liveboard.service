@@ -1,0 +1,27 @@
+[Unit]
+Description=Dalal Live Board API (read-only FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dalal
+Group=dalal
+WorkingDirectory=/opt/liveboard
+Environment=LIVEFEED_ROOT=/opt/livefeed
+Environment=LIVEBOARD_DATA=/opt/liveboard/data
+Environment=LIVEBOARD_DEFAULT_REPLAY=2026-12-04
+Environment=TZ=Asia/Kolkata
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/liveboard/env
+ExecStart=/opt/liveboard/.venv/bin/uvicorn liveboard.app:app --host 127.0.0.1 --port 8088 --workers 1 --no-access-log --timeout-keep-alive 30
+Restart=always
+RestartSec=3
+MemoryMax=400M
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=full
+ReadOnlyPaths=/opt/livefeed
+ReadWritePaths=/opt/liveboard
+
+[Install]
+WantedBy=multi-user.target

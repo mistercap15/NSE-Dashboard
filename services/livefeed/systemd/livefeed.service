@@ -1,0 +1,35 @@
+[Unit]
+Description=NSE live-feed recorder (Upstox V3 websocket, read-only)
+After=network-online.target chrony.service
+Wants=network-online.target
+# give up restarting if it crash-loops: 10 failures within 30 min
+StartLimitIntervalSec=1800
+StartLimitBurst=10
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=dalal
+Group=dalal
+WorkingDirectory=/opt/livefeed
+Environment=LIVEFEED_ROOT=/opt/livefeed
+Environment=TZ=Asia/Kolkata
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/livefeed/env
+ExecStart=/opt/livefeed/.venv/bin/python /opt/livefeed/recorder.py run --session auto --start 09:00 --stop 15:40
+# crash mid-session -> restart; clean exit at 15:40 / holiday -> stay stopped
+Restart=on-failure
+RestartSec=3
+# systemd watchdog: the recorder pings every second; if the event loop hangs
+# for 3 min, systemd kills and restarts it
+WatchdogSec=180
+# stop handling
+KillSignal=SIGTERM
+TimeoutStopSec=30
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=full
+ReadWritePaths=/opt/livefeed
+
+[Install]
+WantedBy=multi-user.target
