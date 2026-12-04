@@ -1,0 +1,442 @@
+"""Load 1-minute bars, resample, cache a symbol until its bars change.
+
+Detectors rerun only when that symbol's completed 1-minute series grows
+(a new line in bars_1m, or a later replay minute). Distance and the entry
+flag are applied on each request from the cached zones plus the latest LTP,
+so the board can move between minutes without scanning every symbol again.
+"""
+
+from __future__ import annotations
+
+import threading
+
+from ..engine import r2, rank_rows, split_sides
+from ..sources import _aggregate_5m
+from .config import ZONE_CONFIG
+from .detect import analyze, evaluate_entry, nearest_zone
+
+_CACHE = None
+
+
+def get_cache() -> "ZoneCache":
+    global _CACHE
+    if _CACHE is None:
+        _CACHE = ZoneCache()
+    return _CACHE
+
+
+class ZoneCache:
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._items: dict[tuple, tuple] = {}
+        self.hits = 0
+        self.misses = 0
+
+    def get(self, session: str, sym: str, sig: tuple, build):
+        key = (session, sym)
+        with self._lock:
+            hit = self._items.get(key)
+            if hit and hit[0] == sig:
+                self.hits += 1
+                return hit[1]
+        payload = build()
+        with self._lock:
+            self.misses += 1
+            self._items[key] = (sig, payload)
+            if len(self._items) > 400:
+                self._items = {k: v for k, v in self._items.items() if k[0] == session}
+        return payload
+
+    def clear(self):
+        with self._lock:
+            self._items.clear()
+            self.hits = 0
+            self.misses = 0
+
+
+def bars_5m(minutes, o, h, l, c, v, fc) -> list[dict]:
+    """Cash 5m OHLC plus the futures close in the same bucket (fc may be close-only)."""
+    n = len(minutes)
+    if n == 0:
+        return []
+    cash = _aggregate_5m(minutes, o, h, l, c, v, [None] * n)
+    fut_by_t = {}
+    if fc and any(x is not None for x in fc):
+        # Futures are stored as a close (live bar slot 5, replay fc[]), not OHLC.
+        fut = _aggregate_5m(minutes, fc, fc, fc, fc, [0] * n, [None] * n)
+        fut_by_t = {b["t"]: b["c"] for b in fut}
+    out = []
+    for b in cash:
+        if None in (b["o"], b["h"], b["l"], b["c"]):
+            continue
+        hh = max(b["h"], b["o"], b["c"])
+        ll = min(b["l"], b["o"], b["c"])
+        out.append({
+            "t": b["t"],
+            "o": b["o"],
+            "h": hh,
+            "l": ll,
+            "c": b["c"],
+            "v": b["v"] or 0,
+            "fc": fut_by_t.get(b["t"]),
+        })
+    return out
+
+
+def _minute_volume(v):
+    """Live bars store cumulative vtt. A series that only rises is cumulative."""
+    if not v:
+        return []
+    nums = [x for x in v if x is not None]
+    if len(nums) >= 3 and all(nums[i] <= nums[i + 1] for i in range(len(nums) - 1)):
+        vv = []
+        prev = None
+        for x in v:
+            if x is None:
+                vv.append(0)
+            elif prev is None:
+                vv.append(x)
+                prev = x
+            else:
+                vv.append(max(0, x - prev))
+                prev = x
+        return vv
+    return [x or 0 for x in v]
+
+
+def load_1m(src, sym: str, t: str | None) -> dict | None:
+    """Return the 1-minute arrays visible at t, or None if the symbol is unknown."""
+    if getattr(src, "kind", None) == "replay":
+        v = src.symbols.get(sym)
+        if not v:
+            return None
+        minute = src.clamp(t)
+        i = src.minutes.index(minute)
+        sl = slice(0, i + 1)
+        return {
+            "minute": minute,
+            "minutes": src.minutes[sl],
+            "o": v["o"][sl],
+            "h": v["h"][sl],
+            "l": v["l"][sl],
+            "c": v["c"][sl],
+            "v": v["v"][sl],
+            "fc": v["fc"][sl],
+            "prev_close": v.get("prev_close"),
+            "volume_cumulative": False,
+        }
+    uni = getattr(src, "uni", None) or {}
+    known = {rec.get("symbol") for rec in uni.get("instruments") or []}
+    minutes, bars = src.bars()
+    if known and sym not in known and sym not in bars:
+        return None
+    if not known and sym not in bars and not minutes:
+        return None
+    sb = bars.get(sym) or {}
+    o, h, l, c, vol, fc = [], [], [], [], [], []
+    for m in minutes:
+        b = sb.get(m) or [None] * 7
+        o.append(b[0] if len(b) > 0 else None)
+        h.append(b[1] if len(b) > 1 else None)
+        l.append(b[2] if len(b) > 2 else None)
+        c.append(b[3] if len(b) > 3 else None)
+        vol.append(b[4] if len(b) > 4 else None)
+        fc.append(b[5] if len(b) > 5 else None)
+    last = minutes[-1] if minutes else None
+    return {
+        "minute": last,
+        "minutes": minutes,
+        "o": o, "h": h, "l": l, "c": c, "v": vol, "fc": fc,
+        "prev_close": None,
+        "volume_cumulative": True,
+    }
+
+
+def resolve_prev(prev_close, adr: dict | None, sym: str) -> dict:
+    """Previous-day OHLC from adr.json when its last close matches this session.
+
+    adr.json last_open/high/low/close is the baseline the recorder refreshes
+    to the previous trading day. A replay file often has only prev_close; if
+    that close disagrees with adr, high/low are left empty rather than borrowed
+    from the wrong session.
+    """
+    a = ((adr or {}).get("adr") or {}).get(sym) or {}
+    lc = a.get("last_close")
+    use_range = bool(a.get("last_high") and a.get("last_low"))
+    if prev_close is not None and lc is not None and prev_close:
+        if abs(float(lc) - float(prev_close)) / abs(float(prev_close)) > 0.002:
+            use_range = False
+    close = prev_close if prev_close is not None else lc
+    return {
+        "date": (adr or {}).get("asof") if use_range else None,
+        "open": a.get("last_open") if use_range else None,
+        "high": a.get("last_high") if use_range else None,
+        "low": a.get("last_low") if use_range else None,
+        "close": close,
+    }
+
+
+def _sig(minute: str | None, minutes: list[str]) -> tuple:
+    return (minute, len(minutes))
+
+
+def _detect_cached(cache: ZoneCache, session: str, sym: str, bars: list[dict], prev: dict, minute: str | None, minutes: list[str]) -> dict:
+    sig = _sig(minute, minutes)
+
+    def build():
+        return analyze(bars, prev)
+
+    return cache.get(session, sym, sig, build)
+
+
+def _status_ob(z: dict) -> str:
+    if z["invalidated"]:
+        return "invalidated"
+    if z["mitigated"]:
+        return "mitigated"
+    return "active"
+
+
+def _status_fvg(z: dict) -> str:
+    return "filled" if z["filled"] else "active"
+
+
+def _pub_candle(c: dict) -> dict:
+    return {"t": c["t"], "o": r2(c["o"]), "h": r2(c["h"]), "l": r2(c["l"]), "c": r2(c["c"]), "v": r2(c["v"], 0), "fc": r2(c.get("fc"))}
+
+
+def _pub_zone(z: dict, kind: str, n: int) -> dict:
+    base = {
+        "id": f"{'ob' if kind == 'order_block' else 'fvg'}{n}",
+        "kind": kind,
+        "side": z["side"],
+        "t": z["t"],
+        "top": r2(z["top"]),
+        "bottom": r2(z["bottom"]),
+        "mid": r2(z["mid"]),
+    }
+    if kind == "order_block":
+        base.update({
+            "basis": z["basis"],
+            "break_t": z["break_t"],
+            "status": _status_ob(z),
+            "mitigated": z["mitigated"],
+            "mitigated_at": z["mitigated_at"],
+            "invalidated": z["invalidated"],
+            "invalidated_at": z["invalidated_at"],
+            "futures_aligned": z.get("futures_aligned"),
+        })
+    else:
+        base.update({
+            "status": _status_fvg(z),
+            "filled": z["filled"],
+            "filled_at": z["filled_at"],
+        })
+    return base
+
+
+def _pub_level(lv: dict, n: int) -> dict:
+    return {
+        "id": f"lq{n}",
+        "kind": lv["kind"],
+        "side": lv["side"],
+        "price": r2(lv["price"]),
+        "t": lv["t"],
+        "count": lv.get("count") or 1,
+        "swept": lv["swept"],
+        "swept_at": lv["swept_at"],
+    }
+
+
+def _pub_event(e: dict, n: int) -> dict:
+    return {
+        "id": f"ms{n}",
+        "kind": e["kind"],
+        "side": e["side"],
+        "t": e["t"],
+        "price": r2(e["price"]),
+        "level": r2(e["level"]),
+        "level_t": e["level_t"],
+        "futures_aligned": e.get("futures_aligned"),
+    }
+
+
+def _pub_entry(plan: dict | None, zone_ids: dict) -> dict | None:
+    if not plan:
+        return None
+    zid = zone_ids.get((plan["zone_kind"], plan["zone_t"], plan["side"]))
+    return {
+        "flag": plan["flag"],
+        "side": plan["side"],
+        "zone_kind": plan["zone_kind"],
+        "zone_id": zid,
+        "entry": r2(plan["entry"]),
+        "stop": r2(plan["stop"]),
+        "target": r2(plan["target"]),
+        "target_kind": plan["target_kind"],
+        "target_t": plan["target_t"],
+        "rr": r2(plan["rr"], 2),
+        "sweep_kind": plan["sweep_kind"],
+        "sweep_t": plan["sweep_t"],
+        "structure_kind": plan["structure_kind"],
+        "structure_t": plan["structure_t"],
+    }
+
+
+def _pub_nearest(nz: dict | None, zone_ids: dict) -> dict | None:
+    if not nz:
+        return None
+    out = {
+        "kind": nz["kind"],
+        "side": nz["side"],
+        "t": nz["t"],
+        "top": r2(nz["top"]),
+        "bottom": r2(nz["bottom"]),
+        "distance_pct": r2(nz["distance_pct"], 3),
+        "zone_id": zone_ids.get((nz["kind"], nz["t"], nz["side"])),
+    }
+    return out
+
+
+def _public(det: dict, prev: dict, price: float | None, side: str | None) -> dict:
+    obs = [_pub_zone(z, "order_block", i) for i, z in enumerate(det["order_blocks"], 1)]
+    fvgs = [_pub_zone(z, "fvg", i) for i, z in enumerate(det["fvgs"], 1)]
+    levels = [_pub_level(lv, i) for i, lv in enumerate(det["liquidity"], 1)]
+    events = [_pub_event(e, i) for i, e in enumerate(det["structure"], 1)]
+    zone_ids = {}
+    for z in obs:
+        zone_ids[("order_block", z["t"], z["side"])] = z["id"]
+    for z in fvgs:
+        zone_ids[("fvg", z["t"], z["side"])] = z["id"]
+    # Raw entry uses unrounded prices. Ids match on side + time + kind.
+    plan = evaluate_entry(det, side, price)
+    nz = nearest_zone(det, price)
+    dr = det.get("dealing_range")
+    return {
+        "tf": "5m",
+        "ob_basis": ZONE_CONFIG["ob_basis"],
+        "prev_ohlc": {
+            "date": prev.get("date"),
+            "open": r2(prev.get("open")),
+            "high": r2(prev.get("high")),
+            "low": r2(prev.get("low")),
+            "close": r2(prev.get("close")),
+        },
+        "dealing_range": None if not dr else {
+            "high": r2(dr["high"]),
+            "high_t": dr["high_t"],
+            "low": r2(dr["low"]),
+            "low_t": dr["low_t"],
+            "equilibrium": r2(dr["equilibrium"]),
+        },
+        "candles_5m": [_pub_candle(c) for c in det["candles"]],
+        "order_blocks": obs,
+        "fvgs": fvgs,
+        "liquidity": levels,
+        "structure": events,
+        "nearest_zone": _pub_nearest(nz, zone_ids),
+        "entry": _pub_entry(plan, zone_ids),
+        "entry_flag": bool(plan),
+    }
+
+
+def _frame_map(src, t):
+    if getattr(src, "kind", None) == "replay":
+        frame, _, minute = src.frame(t)
+        return frame, minute
+    frame, _, _ = src.frame()
+    return frame, None
+
+
+def _one(cache, src, session, sym, t, adr, side, ltp, prev_close_hint=None):
+    loaded = load_1m(src, sym, t)
+    if loaded is None:
+        return None
+    prev = resolve_prev(prev_close_hint if prev_close_hint is not None else loaded.get("prev_close"), adr, sym)
+    vol = _minute_volume(loaded["v"]) if loaded.get("volume_cumulative") else [x or 0 for x in loaded["v"]]
+    bars = bars_5m(loaded["minutes"], loaded["o"], loaded["h"], loaded["l"], loaded["c"], vol, loaded["fc"])
+    det = _detect_cached(cache, session, sym, bars, prev, loaded["minute"], loaded["minutes"])
+    pub = _public(det, prev, ltp, side)
+    pub["bar_time"] = loaded["minute"]
+    return pub
+
+
+def zone_symbol(src, mode: str, session: str, sym: str, t: str | None, sectors: dict, adr: dict | None, cache: ZoneCache | None = None) -> dict | None:
+    sym = sym.upper()
+    cache = cache or get_cache()
+    frame, minute = _frame_map(src, t)
+    if sym not in frame and load_1m(src, sym, t) is None:
+        return None
+    row = None
+    side = None
+    rank = None
+    if frame:
+        ranked, chopped, _ = rank_rows(frame, sectors or {})
+        bull, bear = split_sides(ranked, 20)
+        for i, r in enumerate(bull, 1):
+            if r["symbol"] == sym:
+                side, rank, row = "bullish", i, r
+        for i, r in enumerate(bear, 1):
+            if r["symbol"] == sym:
+                side, rank, row = "bearish", i, r
+        if row is None:
+            row = next((r for r in ranked + chopped if r["symbol"] == sym), None)
+    quote = frame.get(sym) or {}
+    ltp = quote.get("ltp")
+    pub = _one(cache, src, session, sym, t, adr, side, ltp, quote.get("prev_close"))
+    if pub is None:
+        return None
+    asof_minute = minute if mode == "replay" else pub.get("bar_time")
+    pub.update({
+        "symbol": sym,
+        "sector": (sectors or {}).get(sym),
+        "session": session,
+        "mode": mode,
+        "replay_time": minute if mode == "replay" else None,
+        "asof": f"{session}T{asof_minute}:00+05:30" if asof_minute else None,
+        "board_side": side,
+        "board_rank": rank,
+        "ltp": r2(ltp),
+        "strength": None if not row else row.get("strength"),
+    })
+    return pub
+
+
+def zone_board(src, mode: str, session: str, t: str | None, sectors: dict, adr: dict | None, cache: ZoneCache | None = None) -> dict:
+    cache = cache or get_cache()
+    frame, minute = _frame_map(src, t)
+    ranked, _, _ = rank_rows(frame, sectors or {})
+    bull, bear = split_sides(ranked, 20)
+    rows = []
+    for side, group in (("bullish", bull), ("bearish", bear)):
+        for rank, row in enumerate(group, 1):
+            sym = row["symbol"]
+            pub = _one(cache, src, session, sym, t, adr, side, row.get("ltp"), row.get("prev_close"))
+            if pub is None:
+                continue
+            rows.append({
+                "symbol": sym,
+                "side": side,
+                "rank": rank,
+                "ltp": row.get("ltp"),
+                "strength": row.get("strength"),
+                "bar_time": pub.get("bar_time"),
+                "nearest_zone": pub["nearest_zone"],
+                "entry_flag": pub["entry_flag"],
+                "entry": pub["entry"],
+            })
+    bar_time = next((r["bar_time"] for r in rows if r.get("bar_time")), None)
+    asof_minute = minute or bar_time
+    return {
+        "session": session,
+        "mode": mode,
+        "tf": "5m",
+        "replay_time": minute if mode == "replay" else None,
+        "asof": f"{session}T{asof_minute}:00+05:30" if asof_minute else None,
+        "counts": {
+            "bullish": len(bull),
+            "bearish": len(bear),
+            "entry_flags": sum(1 for r in rows if r["entry_flag"]),
+        },
+        "symbols": rows,
+    }

@@ -16,6 +16,14 @@ Reads the recorder output (read-only):
 - `/opt/livefeed/live/bars_1m_<session>.jsonl` — one line per completed minute
 - `/opt/livefeed/universe.json`, `/opt/livefeed/adr.json` (ADR + previous futures OI)
 
+## Zones
+`GET /api/zones/{sym}` and `GET /api/zones/board` (see `API.md`). Cash 5-minute order blocks (candle body), fair value gaps, liquidity and BOS/CHoCH. No new Python packages for the service. Tests and the chart script need the dev file:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
 ## Replay data
 `fetch_replay_candles.py <date>` downloads Upstox 1-min intraday candles (token from env,
 never printed); `build_replay.py <date>` builds `replay/<date>/replay.json`.

@@ -173,13 +173,102 @@ Not compressed. Production is open, so the browser `EventSource` API can connect
 If a key is configured, `EventSource` cannot set headers; use a streaming `fetch`
 (e.g. `react-native-sse` or `expo/fetch`) so `X-Board-Key` can be sent.
 
+### `GET /api/zones/{sym}?tf=5m`
+
+Order blocks, fair value gaps, liquidity and market structure for one symbol, plus the 5-minute candles to draw them. `tf` must be `5m` (anything else → `400`). `replay` and `t` work the same way as `/api/board`.
+
+Detection uses **cash** 5-minute candles resampled from the 1-minute bars. The recorder stores futures as a close (and OI), not a high/low, so each 5-minute candle carries `fc` and structure events set `futures_aligned` when that futures close moved with the break. Zones are not computed on the futures series.
+
+**Order block.** The zone is the **candle body** (`max(open, close)` to `min(open, close)`). A doji with no body uses the full high-low range and is marked `basis: "range"`. A bullish block is the last down candle before an up move that **closes above a prior swing high**; the rally from that candle's low to the break close must be at least `1.5×` the average 5-minute range. Bearish is the mirror (last up candle before a close through a swing low). Bodies thinner than `0.15×` the average range are dropped. **Mitigated** when a later candle trades through the 50% level (bullish: low ≤ mid). **Invalidated** when a later candle closes beyond the far side.
+
+**Fair value gap.** Bullish: `low[i] > high[i-2]`. The gap is filled when a later low reaches the far side. Bearish is the mirror. Gaps thinner than `0.25×` the average range are ignored.
+
+**Liquidity.** Swing highs (buy-side) and swing lows (sell-side), equal highs/lows within `0.15%`, previous-day high/low, and the opening-range high/low (09:15–09:30). A level is **swept** when a later candle wicks through it and closes back. A close beyond the level is a break, not a sweep. Previous-day high/low come from `adr.json` (`last_high` / `last_low`) when that file's last close matches this session's previous close; otherwise only `prev_close` is set.
+
+**Structure.** Swings need 3 bars on each side before they count, so the newest candles do not repaint older swings. The first break of the session is a **BOS**. A later break in the same direction is a BOS. The first break the other way is a **CHoCH**.
+
+**Entry flag** (`pullback into zone`), only for a name that is on the bullish or bearish top 20. Bullish requires a sell-side sweep, then a bullish BOS or CHoCH, then price back inside an unmitigated bullish order block or unfilled bullish gap whose midpoint is in the **discount** of that move (below the midpoint of the swept low and the high made after the sweep). Suggested entry is the zone top, stop is beyond the zone bottom by `0.15×` the average 5-minute range, target is the nearest unswept buy-side liquidity. The flag is set only when reward:risk is at least **1.2**. Bearish is the mirror (entry at the zone bottom, premium of the setup).
+
+A symbol's detectors rerun only when its 1-minute bars change. Distance and the entry flag are applied from the cached zones plus the latest LTP.
+
+```json
+{
+  "symbol": "POLYCAB",
+  "session": "2026-12-04",
+  "mode": "replay",
+  "tf": "5m",
+  "replay_time": "15:05",
+  "asof": "2026-12-04T15:05:00+05:30",
+  "ob_basis": "body",
+  "board_side": "bearish",
+  "board_rank": 12,
+  "ltp": 7335.5,
+  "prev_ohlc": {"date": null, "open": null, "high": null, "low": null, "close": 7513.0},
+  "dealing_range": {"high": 7354.5, "high_t": "13:40", "low": 7305.5, "low_t": "14:50", "equilibrium": 7330.0},
+  "candles_5m": [{"t": "15:05", "o": 7334.5, "h": 7335.5, "l": 7334.0, "c": 7335.5, "v": 2716, "fc": 7360.0}],
+  "order_blocks": [{
+    "id": "ob2", "kind": "order_block", "side": "bearish", "basis": "body",
+    "t": "14:35", "break_t": "14:45", "top": 7339.5, "bottom": 7333.5, "mid": 7336.5,
+    "status": "active", "mitigated": false, "mitigated_at": null,
+    "invalidated": false, "invalidated_at": null, "futures_aligned": true
+  }],
+  "fvgs": [{
+    "id": "fvg1", "kind": "fvg", "side": "bearish", "t": "11:35",
+    "top": 7431.0, "bottom": 7411.0, "mid": 7421.0,
+    "status": "active", "filled": false, "filled_at": null
+  }],
+  "liquidity": [{
+    "id": "lq8", "kind": "swing_low", "side": "sell", "price": 7386.0,
+    "t": "10:30", "count": 1, "swept": false, "swept_at": null
+  }],
+  "structure": [{
+    "id": "ms6", "kind": "BOS", "side": "bearish", "t": "14:45",
+    "price": 7311.0, "level": 7332.0, "level_t": "13:30", "futures_aligned": true
+  }],
+  "nearest_zone": {"kind": "order_block", "zone_id": "ob2", "side": "bearish", "t": "14:35", "top": 7339.5, "bottom": 7333.5, "distance_pct": 0.0},
+  "entry_flag": true,
+  "entry": {
+    "flag": "pullback into zone", "side": "bearish", "zone_kind": "order_block", "zone_id": "ob2",
+    "entry": 7333.5, "stop": 7341.91, "target": 7305.5, "target_kind": "swing_low", "target_t": "14:50",
+    "rr": 3.33, "sweep_kind": "swing_high", "sweep_t": "13:40", "structure_kind": "BOS", "structure_t": "14:45"
+  }
+}
+```
+
+`dealing_range` is the latest confirmed swing high and swing low (context for the chart). The entry's discount/premium uses the setup range described above, which can differ. `status` on a block is `active`, `mitigated` or `invalidated`. On a gap it is `active` or `filled`. `distance_pct` is 0 when the last price is inside the zone.
+
+### `GET /api/zones/board?tf=5m`
+
+Compact rows for the current top 20 bullish and top 20 bearish names. Same `replay` and `t` parameters.
+
+```json
+{
+  "session": "2026-12-04",
+  "mode": "replay",
+  "tf": "5m",
+  "replay_time": "15:05",
+  "asof": "2026-12-04T15:05:00+05:30",
+  "counts": {"bullish": 20, "bearish": 20, "entry_flags": 1},
+  "symbols": [{
+    "symbol": "POLYCAB", "side": "bearish", "rank": 12, "ltp": 7335.5, "strength": -0.42,
+    "bar_time": "15:05",
+    "nearest_zone": {"kind": "order_block", "zone_id": "ob2", "side": "bearish", "t": "14:35", "top": 7339.5, "bottom": 7333.5, "distance_pct": 0.0},
+    "entry_flag": true,
+    "entry": {"flag": "pullback into zone", "side": "bearish", "zone_kind": "order_block", "zone_id": "ob2", "entry": 7333.5, "stop": 7341.91, "target": 7305.5, "target_kind": "swing_low", "rr": 3.33}
+  }]
+}
+```
+`entry` is the same object as on `/api/zones/{sym}`. `nearest_zone.distance_pct` is the gap from the last price to the closest active block or gap, or 0 when price is inside it.
+
 ## Errors
 | code | body | when |
 |---|---|---|
+| 400 | `{"detail":"only tf=5m is supported"}` | `tf` is not `5m` |
 | 401 | `{"error":"unauthorized"}` | `LIVEBOARD_KEY` is set and the header is missing or wrong |
 | 404 | `{"detail":"no replay data for 2026-12-10"}` | unknown replay date |
 | 404 | `{"detail":"unknown symbol NOPE"}` | unknown symbol |
 | 503 | `{"detail":"no data yet"}` | no live and no replay data |
 
 ## Not in v1
-Order-block zones, alerts, sector filter endpoint. Planned for later stages.
+Alerts, sector filter endpoint. Planned for later.
+

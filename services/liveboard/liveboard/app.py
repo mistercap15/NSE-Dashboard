@@ -28,6 +28,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from .engine import IST, market_state, now_ist, r2, rank_rows, split_sides, with_rank
 from .sources import LiveSource, ReplaySource
+from .zones.service import zone_board, zone_symbol
 
 LIVEFEED_ROOT = Path(os.environ.get("LIVEFEED_ROOT", "/opt/livefeed"))
 DATA_ROOT = Path(os.environ.get("LIVEBOARD_DATA", Path(__file__).resolve().parent.parent / "data"))
@@ -324,6 +325,29 @@ def flow(replay: str | None = Query(None), t: str | None = Query(None), step: in
 @app.get("/api/symbol/{sym}")
 def symbol(sym: str, replay: str | None = Query(None), t: str | None = Query(None)):
     return build_symbol(sym, replay, t)
+
+
+def _check_tf(tf: str):
+    if tf != "5m":
+        raise HTTPException(status_code=400, detail="only tf=5m is supported")
+
+
+@app.get("/api/zones/board")
+def zones_board(replay: str | None = Query(None), t: str | None = Query(None), tf: str = Query("5m")):
+    _check_tf(tf)
+    src, mode, session = pick_source(replay)
+    return zone_board(src, mode, session, t, SECTORS, adr_data())
+
+
+@app.get("/api/zones/{sym}")
+def zones_for_symbol(sym: str, replay: str | None = Query(None), t: str | None = Query(None), tf: str = Query("5m")):
+    _check_tf(tf)
+    src, mode, session = pick_source(replay)
+    payload = zone_symbol(src, mode, session, sym, t, SECTORS, adr_data())
+    if payload is None:
+        raise HTTPException(status_code=404, detail=f"unknown symbol {sym.upper()}")
+    payload["market_state"] = state_for(src, mode)
+    return payload
 
 
 @app.get("/api/stream")

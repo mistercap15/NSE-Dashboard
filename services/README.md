@@ -15,6 +15,8 @@ Two Python services run on the droplet **nse-order-block** (`168.144.220.111`). 
 
 The key is optional. Production runs open: `LIVEBOARD_KEY` is unset, so clients do not send `X-Board-Key`. Set `LIVEBOARD_KEY` in `/etc/liveboard/env` only when that header should be required (`Authorization: Bearer` is accepted as well). `/api/health` stays open either way.
 
+`GET /api/zones/{sym}` and `GET /api/zones/board` add 5-minute order blocks, fair value gaps, liquidity and BOS/CHoCH for the top 20 names on each side. The contract is in `liveboard/API.md`. Restart `liveboard` after copying the tree. No new packages and no change to `livefeed`.
+
 ## Deploy
 
 From a checkout of this repo, sync the code directories. Leave `/etc/livefeed/env` and `/etc/liveboard/env` on the droplet. The excludes skip the local venv, recorder sessions, and the live jsonl files so a deploy does not wipe them (`--delete` is omitted for the same reason: the droplet keeps `holidays.json` and other local files).
