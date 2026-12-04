@@ -398,13 +398,22 @@ def pd_ts(v) -> str:
     return t.astimezone(IST).date().isoformat()
 
 
-def prepare_adr(uni: dict, asof: dt.date) -> dict:
+def prepare_adr(uni: dict, asof: dt.date, for_session: dt.date | None = None) -> dict:
+    """Download daily candles through `asof` and rewrite adr.json.
+
+    Cash history is stored at <root>/cache/daily/<SYM>_eq.json (created here;
+    it is not in the git tree). The same in-memory bars are written straight
+    to prev_ohlc.json for the board, so a missing cache directory cannot
+    leave that file empty after a successful fetch.
+    """
+    from prev_ohlc import symbols_for_day, write_prev_ohlc
     cache_dir = ROOT / "cache" / "daily"
     cache_dir.mkdir(parents=True, exist_ok=True)
     client = CandleClient()
     from_d = (asof - dt.timedelta(days=120)).isoformat()
     to_d = asof.isoformat()
     adr_map = {}
+    fetched: dict[str, list] = {}
     prev_oi = {}
     errors = []
     n = len(uni["instruments"])
@@ -413,8 +422,9 @@ def prepare_adr(uni: dict, asof: dt.date) -> dict:
         try:
             cash_rows = client.candles(rec["cash_key"], to_d, from_d)
             cash = bars_to_rows(cash_rows)
-            # persist compact
+            # persist compact under /opt/livefeed/cache/daily on the droplet
             atomic_json(cache_dir / f"{sym}_eq.json", cash)
+            fetched[sym] = cash
             completed = [r for r in cash if r["date"] <= to_d]
             window = completed[-ADR_BARS:]
             if len(window) < MIN_ADR_BARS:
@@ -473,11 +483,27 @@ def prepare_adr(uni: dict, asof: dt.date) -> dict:
     }
     atomic_json(ROOT / "adr.json", payload)
     log("ADR ready", len(adr_map), "of", n, "errors", len(errors))
+    ohlc = symbols_for_day(fetched, to_d)
+    if ohlc:
+        prev_payload = {
+            "date": to_d,
+            "for_session": for_session.isoformat() if for_session else None,
+            "source": "upstox_daily",
+            "symbols": ohlc,
+        }
+        write_prev_ohlc(ROOT / "prev_ohlc.json", prev_payload)
+        log("prev_ohlc", to_d, "for", prev_payload["for_session"], "n", len(ohlc), "source", "upstox_daily")
+    else:
+        log("prev_ohlc not written; no daily bar dated", to_d, "errors", len(errors))
     return payload
 
 
 def publish_prev_ohlc(session_day: dt.date) -> None:
-    """Write prev_ohlc.json for session_day from the daily cache (no token)."""
+    """Write prev_ohlc.json from cache/daily if that directory already exists.
+
+    Does not call Upstox. An empty result does not replace a file that already
+    has symbols. The morning fetch writes the file itself from the candles.
+    """
     from prev_ohlc import build_payload, write_prev_ohlc
     extra = set()
     hol = ROOT / "holidays.json"
@@ -487,8 +513,21 @@ def publish_prev_ohlc(session_day: dt.date) -> None:
         except Exception:
             extra = set()
     payload = build_payload(ROOT, session_day, extra)
+    if not payload.get("n"):
+        log("prev_ohlc unchanged; no cached daily bar for", payload.get("date"), "(cache/daily is absent until a fetch)")
+        return
     write_prev_ohlc(ROOT / "prev_ohlc.json", payload)
     log("prev_ohlc", payload.get("date"), "for", payload.get("for_session"), "n", payload.get("n"), "source", payload.get("source"))
+
+
+def _saved_prev_ohlc() -> dict:
+    path = ROOT / "prev_ohlc.json"
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text())
+    except Exception:
+        return {}
 
 
 def load_adr() -> dict:
@@ -1594,6 +1633,21 @@ def cmd_write_prev_ohlc(session: str) -> None:
     publish_prev_ohlc(dt.date.fromisoformat(session))
 
 
+def cmd_fetch_prev_ohlc(session: str) -> None:
+    """Download daily candles through the previous trading day and write prev_ohlc.json.
+
+    Uses UPSTOX_ANALYTICS_TOKEN from the environment. The value is never printed.
+    Also rewrites adr.json and creates cache/daily. Does not rewrite universe.json.
+    """
+    if session in ("", "auto", None):
+        session = now_ist().date().isoformat()
+    day = dt.date.fromisoformat(session)
+    prev = previous_trading_day(day)
+    uni = load_universe()
+    log("fetch-prev-ohlc session", day.isoformat(), "daily bars through", prev.isoformat(), "symbols", len(uni.get("instruments") or []))
+    prepare_adr(uni, prev, for_session=day)
+
+
 def cmd_prepare(session: str) -> None:
     day = dt.date.fromisoformat(session)
     # ADR as-of is the last completed session relative to *tomorrow* if we
@@ -1606,9 +1660,8 @@ def cmd_prepare(session: str) -> None:
         asof = now_ist().date()
     log("prepare session", session, "history asof", asof.isoformat())
     uni = build_universe(day)
-    adr = prepare_adr(uni, asof)
+    adr = prepare_adr(uni, asof, for_session=day)
     replay_last_session(uni, adr)
-    publish_prev_ohlc(day)
 
 
 def previous_trading_day(day: dt.date) -> dt.date:
@@ -1627,9 +1680,9 @@ def refresh_baseline(session_day: dt.date) -> None:
         adr = json.loads((ROOT / "adr.json").read_text()) if (ROOT / "adr.json").exists() else {}
     except Exception:
         adr = {}
-    if adr.get("asof") == prev.isoformat() and (ROOT / "universe.json").exists():
+    from prev_ohlc import baseline_is_current
+    if (ROOT / "universe.json").exists() and baseline_is_current(adr.get("asof"), prev.isoformat(), _saved_prev_ohlc()):
         log("baseline already current, asof", prev.isoformat())
-        publish_prev_ohlc(session_day)
         return
     log("refreshing baseline for", session_day.isoformat(), "using history up to", prev.isoformat())
     try:
@@ -1638,10 +1691,9 @@ def refresh_baseline(session_day: dt.date) -> None:
         log("universe refresh failed, keeping existing:", scrub(str(e)))
         uni = load_universe()
     try:
-        prepare_adr(uni, prev)
+        prepare_adr(uni, prev, for_session=session_day)
     except Exception as e:
         log("ADR refresh failed, keeping existing:", scrub(str(e)))
-    publish_prev_ohlc(session_day)
 
 
 def cmd_run(session: str, start: str, stop: str, refresh: bool = True) -> int:
@@ -1734,8 +1786,10 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare")
     p.add_argument("--session", default="auto")
-    w = sub.add_parser("write-prev-ohlc", help="write prev_ohlc.json from the daily cache; does not call Upstox")
+    w = sub.add_parser("write-prev-ohlc", help="write prev_ohlc.json from cache/daily; does not call Upstox")
     w.add_argument("--session", default="auto")
+    f = sub.add_parser("fetch-prev-ohlc", help="download daily candles and write prev_ohlc.json; token from the environment, never printed")
+    f.add_argument("--session", default="auto")
     r = sub.add_parser("run")
     r.add_argument("--session", default="auto", help="YYYY-MM-DD or auto (= today IST)")
     r.add_argument("--start", default=DEFAULT_START)
@@ -1748,6 +1802,8 @@ def main() -> None:
         cmd_prepare(args.session)
     elif args.cmd == "write-prev-ohlc":
         cmd_write_prev_ohlc(args.session)
+    elif args.cmd == "fetch-prev-ohlc":
+        cmd_fetch_prev_ohlc(args.session)
     elif args.cmd == "run":
         raise SystemExit(cmd_run(args.session, args.start, args.stop, refresh=not args.no_refresh))
     elif args.cmd == "selftest":

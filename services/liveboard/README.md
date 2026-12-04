@@ -15,7 +15,7 @@ Reads the recorder output (read-only):
 - `/opt/livefeed/live/state.json` — latest per-symbol state, written every ~3 s
 - `/opt/livefeed/live/bars_1m_<session>.jsonl` — one line per completed minute
 - `/opt/livefeed/universe.json`, `/opt/livefeed/adr.json` (ADR + previous futures OI)
-- `/opt/livefeed/prev_ohlc.json` — previous trading day's cash OHLC (PDH/PDL). The recorder rewrites it each morning. Rebuild without a new download: `python recorder.py write-prev-ohlc --session YYYY-MM-DD` (reads `cache/daily`, does not use the token). If that file is missing, the API uses `adr.json` for the same date, then `live/bars_1m_<previous-day>.jsonl`.
+- `/opt/livefeed/prev_ohlc.json` — previous trading day's cash OHLC (PDH/PDL). The morning refresh writes it from the daily candles it just downloaded (`cache/daily/<SYM>_eq.json` is the same history). `fetch-prev-ohlc --session YYYY-MM-DD` does that download now. `write-prev-ohlc` only reads a cache that already exists.
 
 ## Zones
 `GET /api/zones/{sym}` and `GET /api/zones/board` (see `API.md`). Cash 5-minute order blocks (candle body), fair value gaps, liquidity and BOS/CHoCH. No new Python packages for the service. Tests and the chart script need the dev file:

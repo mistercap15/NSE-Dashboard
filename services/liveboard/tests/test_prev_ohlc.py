@@ -112,6 +112,24 @@ def test_book_prefers_file_then_bars_and_feeds_pdh(tmp_path):
     assert pdh["price"] == 120 and pdh["swept"] is True
 
 
+def test_fetch_rows_keep_only_the_asof_day_and_skip_requires_both_files():
+    feed = _feed()
+    bars = {
+        "POLYCAB": [
+            {"date": "2026-12-02", "open": 7570, "high": 7598, "low": 7456, "close": 7545},
+            {"date": "2026-12-03", "open": 7510, "high": 7530, "low": 7400, "close": 7513},
+        ],
+        "STALE": [{"date": "2026-12-02", "open": 1, "high": 2, "low": 0.5, "close": 1.5}],
+    }
+    got = feed.symbols_for_day(bars, "2026-12-03")
+    assert set(got) == {"POLYCAB"}
+    assert got["POLYCAB"]["c"] == 7513 and got["POLYCAB"]["h"] == 7530
+    assert feed.baseline_is_current("2026-12-03", "2026-12-03", {"date": "2026-12-03", "n": 0}) is False
+    assert feed.baseline_is_current("2026-12-03", "2026-12-03", {"date": "2026-12-02", "n": 200}) is False
+    assert feed.baseline_is_current("2026-12-02", "2026-12-03", {"date": "2026-12-03", "n": 200}) is False
+    assert feed.baseline_is_current("2026-12-03", "2026-12-03", {"date": "2026-12-03", "n": 200}) is True
+
+
 def test_jsonl_aggregator_uses_first_open_and_last_close(tmp_path):
     path = tmp_path / "bars.jsonl"
     path.write_text(
