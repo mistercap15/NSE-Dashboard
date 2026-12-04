@@ -4,9 +4,11 @@ Read-only API that serves the intraday strength board for the 218 NSE F&O stocks
 Analysis data only; nothing places orders.
 
 - **Base URL:** `https://168-144-220-111.sslip.io`
-- **Auth:** every endpoint except `/api/health` needs the header `X-Board-Key: <key>`
-  (or `Authorization: Bearer <key>`). Missing/wrong key → `401 {"error":"unauthorized"}`.
-  The key lives on the droplet in `/etc/liveboard/env` (mode 600). It is not in this repo.
+- **Auth:** optional. Production (`https://168-144-220-111.sslip.io`) runs open:
+  `LIVEBOARD_KEY` is unset, so no header is required. If `LIVEBOARD_KEY` is set,
+  every endpoint except `/api/health` needs `X-Board-Key: <key>`
+  (or `Authorization: Bearer <key>`). Missing or wrong key → `401 {"error":"unauthorized"}`.
+  A configured key lives on the droplet in `/etc/liveboard/env` (mode 600). It is not in this repo.
 - **Compression:** responses are gzip/zstd when the client sends `Accept-Encoding`.
 - **CORS:** `Access-Control-Allow-Origin: *`, methods `GET, OPTIONS`, header `x-board-key` allowed.
 - **Times:** all timestamps are IST (`+05:30`). Minute labels are `HH:MM`, 24 h.
@@ -39,8 +41,9 @@ Example: `/api/board?replay=2026-12-04&t=11:30`
 {"ok": true, "time": "2026-12-04T22:40:17+05:30", "market_state": "closed",
  "live_state_present": false, "live_state_asof": null, "recorder_state": null,
  "recorder_connected": null, "replays": ["2026-12-04"], "default_replay": "2026-12-04",
- "auth_configured": true}
+ "auth_configured": false}
 ```
+`auth_configured` is false while the board is open. It is true only when `LIVEBOARD_KEY` is set.
 
 ### `GET /api/board`
 The ranked board: top 3 picks and top 20 per side.
@@ -166,13 +169,14 @@ data: {"asof":"2026-12-04T15:29:00+05:30", ...}
 
 : keepalive
 ```
-Not compressed. The browser `EventSource` API cannot set headers; in the app use a streaming
-`fetch` (e.g. `react-native-sse` or `expo/fetch`) so `X-Board-Key` can be sent.
+Not compressed. Production is open, so the browser `EventSource` API can connect directly.
+If a key is configured, `EventSource` cannot set headers; use a streaming `fetch`
+(e.g. `react-native-sse` or `expo/fetch`) so `X-Board-Key` can be sent.
 
 ## Errors
 | code | body | when |
 |---|---|---|
-| 401 | `{"error":"unauthorized"}` | missing/wrong key |
+| 401 | `{"error":"unauthorized"}` | `LIVEBOARD_KEY` is set and the header is missing or wrong |
 | 404 | `{"detail":"no replay data for 2026-12-10"}` | unknown replay date |
 | 404 | `{"detail":"unknown symbol NOPE"}` | unknown symbol |
 | 503 | `{"detail":"no data yet"}` | no live and no replay data |

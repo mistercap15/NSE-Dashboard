@@ -13,7 +13,7 @@ Two Python services run on the droplet **nse-order-block** (`168.144.220.111`). 
 
 **liveboard** is the Live Board API (FastAPI). It stays up (`Restart=always`) and listens on `127.0.0.1:8088`. Caddy terminates TLS and reverse-proxies **https://168-144-220-111.sslip.io**. The HTTP contract is in `liveboard/API.md`.
 
-Every endpoint except `/api/health` requires the header **`X-Board-Key`** (or `Authorization: Bearer` with the same value). The value is `LIVEBOARD_KEY` from `/etc/liveboard/env`.
+The key is optional. Production runs open: `LIVEBOARD_KEY` is unset, so clients do not send `X-Board-Key`. Set `LIVEBOARD_KEY` in `/etc/liveboard/env` only when that header should be required (`Authorization: Bearer` is accepted as well). `/api/health` stays open either way.
 
 ## Deploy
 

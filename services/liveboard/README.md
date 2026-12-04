@@ -7,7 +7,7 @@ FastAPI service on the droplet `nse-order-block` (127.0.0.1:8088), served over H
 - `/opt/liveboard/liveboard/` — this package
 - `/opt/liveboard/data/sectors.json`, `/opt/liveboard/data/replay/<date>/replay.json`
 - `/opt/liveboard/.venv` — Python venv
-- `/etc/liveboard/env` — `LIVEBOARD_KEY=...` (mode 600, owner dalal). Never commit it.
+- `/etc/liveboard/env` — optional. Production runs open, with `LIVEBOARD_KEY` unset. Set `LIVEBOARD_KEY` (mode 600, owner dalal) only to require the `X-Board-Key` header. Never commit a real key.
 - `/etc/systemd/system/liveboard.service` — always on, `Restart=always`, `MemoryMax=400M`
 - `/etc/caddy/Caddyfile` — TLS + reverse proxy (SSE unbuffered, compression skips `/api/stream`)
 

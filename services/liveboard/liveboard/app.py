@@ -6,7 +6,9 @@ GET /api/board/flow       [?replay=YYYY-MM-DD&t=HH:MM&step=1]
 GET /api/symbol/{sym}     [?replay=YYYY-MM-DD&t=HH:MM]
 GET /api/stream           [?replay=YYYY-MM-DD&t=HH:MM]   Server-Sent Events
 
-Auth: header X-Board-Key (or Authorization: Bearer <key>).
+Auth: optional. When LIVEBOARD_KEY is unset every request is allowed
+(production runs this way). When it is set, send header X-Board-Key
+(or Authorization: Bearer <key>).
 """
 from __future__ import annotations
 
@@ -98,13 +100,13 @@ OPEN_PATHS = {"/api/health"}
 
 @app.middleware("http")
 async def auth_middleware(request: Request, call_next):
-    if request.method == "OPTIONS" or request.url.path in OPEN_PATHS:
+    if not BOARD_KEY or request.method == "OPTIONS" or request.url.path in OPEN_PATHS:
         return await call_next(request)
     key = request.headers.get("x-board-key") or ""
     auth = request.headers.get("authorization") or ""
     if not key and auth.lower().startswith("bearer "):
         key = auth[7:].strip()
-    if not BOARD_KEY or not key or not hmac.compare_digest(key, BOARD_KEY):
+    if not key or not hmac.compare_digest(key, BOARD_KEY):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
     return await call_next(request)
 
