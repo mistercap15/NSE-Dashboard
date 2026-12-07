@@ -18,7 +18,7 @@ Reads the recorder output (read-only):
 - `/opt/livefeed/prev_ohlc.json` — previous trading day's cash OHLC (PDH/PDL). The morning refresh writes it from the daily candles it just downloaded (`cache/daily/<SYM>_eq.json` is the same history). `fetch-prev-ohlc --session YYYY-MM-DD` does that download now. `write-prev-ohlc` only reads a cache that already exists.
 
 ## Zones
-`GET /api/zones/{sym}` and `GET /api/zones/board` (see `API.md`). Cash 5-minute order blocks (candle body), fair value gaps, liquidity and BOS/CHoCH. No new Python packages for the service. Tests and the chart script need the dev file:
+`GET /api/zones/{sym}` and `GET /api/zones/board` (see `API.md`). Cash 5-minute order blocks (candle body), fair value gaps, liquidity and BOS/CHoCH. `GET /api/signals` keeps a setup after the bar that found it (pending, triggered, target hit, stop hit, expired) in `data/signals/<session>.json`. No new Python packages for the service. Tests and the chart script need the dev file:
 
 ```bash
 pip install -r requirements-dev.txt

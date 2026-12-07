@@ -30,6 +30,7 @@ from .engine import IST, market_state, now_ist, r2, rank_rows, split_sides, with
 from .sources import LiveSource, ReplaySource
 from .zones.prevday import load_prev_book
 from .zones.service import zone_board, zone_symbol
+from .zones.signals import feed as signal_feed
 
 LIVEFEED_ROOT = Path(os.environ.get("LIVEFEED_ROOT", "/opt/livefeed"))
 DATA_ROOT = Path(os.environ.get("LIVEBOARD_DATA", Path(__file__).resolve().parent.parent / "data"))
@@ -121,7 +122,14 @@ def pick_source(replay: str | None):
     """Return (source, mode, session_date)."""
     today = now_ist().date().isoformat()
     if replay:
-        return replay_source(replay), "replay", replay
+        replay_file = DATA_ROOT / "replay" / replay / "replay.json"
+        if replay_file.exists():
+            return replay_source(replay), "replay", replay
+        # Today (and any day the recorder has written) lives in bars_1m, not replay.json.
+        recorded = live_source(replay)
+        if recorded.bars_path().exists() or (replay == today and recorded.has_data()):
+            return recorded, "replay", replay
+        raise HTTPException(status_code=404, detail=f"no replay data for {replay}")
     live = live_source(today)
     if live.has_data():
         return live, "live", today
@@ -162,7 +170,7 @@ def asof_iso(session: str, minute: str | None, live_asof: str | None = None) -> 
 
 def build_board(replay: str | None, t: str | None) -> dict:
     src, mode, session = pick_source(replay)
-    if src.kind == "replay":
+    if mode == "replay":
         frame, idx, minute = src.frame(t)
         asof = asof_iso(session, minute)
     else:
@@ -199,7 +207,7 @@ def build_board(replay: str | None, t: str | None) -> dict:
 def build_flow(replay: str | None, t: str | None, step: int) -> dict:
     src, mode, session = pick_source(replay)
     step = max(1, min(int(step or 1), 15))
-    if src.kind == "replay":
+    if mode == "replay":
         frame, _, minute = src.frame(t)
         mins, paths = src.paths(t)
     else:
@@ -228,7 +236,7 @@ def build_flow(replay: str | None, t: str | None, step: int) -> dict:
             "strength": strength.get(sym),
         })
     return {
-        "asof": asof_iso(session, minute) if src.kind == "replay" else now_ist().isoformat(timespec="seconds"),
+        "asof": asof_iso(session, minute) if mode == "replay" else now_ist().isoformat(timespec="seconds"),
         "session": session,
         "mode": mode,
         "market_state": state_for(src, mode),
@@ -243,7 +251,7 @@ def build_flow(replay: str | None, t: str | None, step: int) -> dict:
 def build_symbol(sym: str, replay: str | None, t: str | None) -> dict:
     sym = sym.upper()
     src, mode, session = pick_source(replay)
-    if src.kind == "replay":
+    if mode == "replay":
         frame, _, minute = src.frame(t)
     else:
         frame, _, _ = src.frame()
@@ -261,16 +269,16 @@ def build_symbol(sym: str, replay: str | None, t: str | None) -> dict:
     for i, r in enumerate(bear, 1):
         if r["symbol"] == sym:
             side, rank = "bearish", i
-    candles = src.candles_5m(sym, t if src.kind == "replay" else None)
+    candles = src.candles_5m(sym, t if mode == "replay" else None)
     s = frame[sym]
     return {
         "symbol": sym,
         "sector": SECTORS.get(sym),
-        "asof": asof_iso(session, minute) if src.kind == "replay" else now_ist().isoformat(timespec="seconds"),
+        "asof": asof_iso(session, minute) if mode == "replay" else now_ist().isoformat(timespec="seconds"),
         "session": session,
         "mode": mode,
         "market_state": state_for(src, mode),
-        "replay_time": minute,
+        "replay_time": minute if mode == "replay" else None,
         "quote": row,
         "board_side": side,
         "board_rank": rank,
@@ -337,18 +345,27 @@ def _check_tf(tf: str):
 def zones_board(replay: str | None = Query(None), t: str | None = Query(None), tf: str = Query("5m")):
     _check_tf(tf)
     src, mode, session = pick_source(replay)
-    return zone_board(src, mode, session, t, SECTORS, adr_data(), book=load_prev_book(LIVEFEED_ROOT, session))
+    clock = t if mode == "replay" else None
+    return zone_board(src, mode, session, clock, SECTORS, adr_data(), book=load_prev_book(LIVEFEED_ROOT, session))
 
 
 @app.get("/api/zones/{sym}")
 def zones_for_symbol(sym: str, replay: str | None = Query(None), t: str | None = Query(None), tf: str = Query("5m")):
     _check_tf(tf)
     src, mode, session = pick_source(replay)
-    payload = zone_symbol(src, mode, session, sym, t, SECTORS, adr_data(), book=load_prev_book(LIVEFEED_ROOT, session))
+    clock = t if mode == "replay" else None
+    payload = zone_symbol(src, mode, session, sym, clock, SECTORS, adr_data(), book=load_prev_book(LIVEFEED_ROOT, session))
     if payload is None:
         raise HTTPException(status_code=404, detail=f"unknown symbol {sym.upper()}")
     payload["market_state"] = state_for(src, mode)
     return payload
+
+
+@app.get("/api/signals")
+def signals(replay: str | None = Query(None), t: str | None = Query(None)):
+    src, mode, session = pick_source(replay)
+    clock = t if mode == "replay" else None
+    return signal_feed(src, mode, session, clock, load_prev_book(LIVEFEED_ROOT, session), DATA_ROOT)
 
 
 @app.get("/api/stream")

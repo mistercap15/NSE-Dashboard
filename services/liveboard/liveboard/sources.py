@@ -127,6 +127,15 @@ class ReplaySource:
                              v["c"][: i + 1], v["v"][: i + 1], v["oi"][: i + 1])
 
 
+def _norm_hhmm(t: str | None) -> str | None:
+    if not t:
+        return None
+    t = str(t).strip()
+    if len(t) == 4 and t.isdigit():
+        t = t[:2] + ":" + t[2:]
+    return t[:5]
+
+
 def _bucket_5m(minute: str) -> str:
     h, m = map(int, minute.split(":"))
     total = h * 60 + m
@@ -240,8 +249,57 @@ class LiveSource:
                     pass
             return self._bar_minutes, self._bars
 
+    def _minutes_to(self, t: str | None) -> tuple[list[str], dict]:
+        minutes, bars = self.bars()
+        nt = _norm_hhmm(t)
+        if nt:
+            minutes = [m for m in minutes if m <= nt]
+        return minutes, bars
+
     # -- frames --
     def frame(self, t: str | None = None) -> tuple[dict, dict, str]:
+        # No clock: the live state file, same as before.
+        if not t:
+            return self._frame_now()
+        # Replay of a recorded session (today has bars, not a replay.json).
+        minutes, bars = self._minutes_to(t)
+        minute = minutes[-1] if minutes else _norm_hhmm(t)
+        frame = {}
+        for rec in self.uni.get("instruments") or []:
+            sym = rec["symbol"]
+            sb = bars.get(sym) or {}
+            seq = []
+            for m in minutes:
+                b = sb.get(m)
+                if b and len(b) > 3 and b[3] is not None:
+                    seq.append(b)
+            a = (self.adr.get("adr") or {}).get(sym) or {}
+            f = (self.adr.get("fut") or {}).get(sym) or {}
+            if not seq:
+                frame[sym] = {
+                    "ltp": None, "open": None, "high": None, "low": None, "atp": None,
+                    "fut_ltp": None, "oi": None, "prev_oi": f.get("oi"),
+                    "prev_close": a.get("last_close"), "adr": a.get("adr"),
+                }
+                continue
+            last = seq[-1]
+            hs = [b[1] for b in seq if b[1] is not None]
+            ls = [b[2] for b in seq if len(b) > 2 and b[2] is not None]
+            frame[sym] = {
+                "ltp": last[3],
+                "open": seq[0][0] if seq[0][0] is not None else last[3],
+                "high": max(hs) if hs else last[3],
+                "low": min(ls) if ls else last[3],
+                "atp": None,
+                "fut_ltp": last[5] if len(last) > 5 else None,
+                "oi": last[6] if len(last) > 6 else None,
+                "prev_oi": f.get("oi"),
+                "prev_close": a.get("last_close"),
+                "adr": a.get("adr"),
+            }
+        return frame, {}, minute or ""
+
+    def _frame_now(self) -> tuple[dict, dict, str]:
         st = self.state()
         syms = st.get("symbols") or {}
         frame = {}
@@ -265,7 +323,7 @@ class LiveSource:
         return frame, st.get("indices") or {}, st.get("asof")
 
     def paths(self, t: str | None = None):
-        minutes, bars = self.bars()
+        minutes, bars = self._minutes_to(t)
         frame, _, _ = self.frame()
         out = {}
         for sym in frame:
@@ -282,7 +340,7 @@ class LiveSource:
         return minutes, out
 
     def candles_5m(self, sym: str, t: str | None = None) -> list[dict]:
-        minutes, bars = self.bars()
+        minutes, bars = self._minutes_to(t)
         sb = bars.get(sym) or {}
         o = [sb.get(m, [None] * 7)[0] for m in minutes]
         h = [sb.get(m, [None] * 7)[1] for m in minutes]
