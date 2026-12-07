@@ -262,11 +262,13 @@ Compact rows for the current top 20 bullish and top 20 bearish names. Same `repl
 
 The zone `entry_flag` is only true on a bar where price is inside the zone. It is not a trade list. Use `/api/signals` for signals that stay on the book after that bar.
 
+`buy_zone` is the base of the day's up-move, not the gap nearest the last price. Active bullish order blocks and fair value gaps whose own top is at or below the 50% level of the session's low-to-high range so far are merged when they overlap or the gap between them is at most 10% of the stock's ADR. The lowest of those bands is `buy_zone`. `sell_zone` is the mirror above the 50% level, the highest band. `kind` is `order_block`, `fvg`, or `merged`. `members` lists the pieces. Either value is null when no band qualifies. Both are computed only from candles up to the requested bar. `nearest_zone` is unchanged.
+
 ### `GET /api/signals`
 
 The day's trade signals. `replay` and `t` match the other routes. A replay of **today** uses the recorder's `bars_1m_<date>.jsonl` when there is no `replay.json` yet, and `t` cuts that session at the requested minute. With no `replay` parameter the feed is the live session.
 
-A signal is written once, when a top-10 name on that side pulls back into the order block of a BOS/CHoCH (or a fair value gap on that same impulse). **Grade A** also had a liquidity sweep before the break. **Grade B** did not. The stop is 5% of that symbol's ADR beyond the far side of the zone. The target is the nearest unswept opposing level (previous day, swing, equal highs/lows, opening range, or the day's high/low). Reward:risk below 1.2 is skipped.
+A signal is written once for a top-10 name, using that side's `buy_zone` or `sell_zone` after a BOS/CHoCH. **Grade A** also had a liquidity sweep before the break. **Grade B** did not. The stop is 5% of that symbol's ADR beyond the far side of the zone. The target is the nearest unswept opposing level (previous day, swing, equal highs/lows, opening range, or the day's high/low). Reward:risk below 1.2 is skipped. The 60-minute pending clock starts when price first trades within 0.3 ADR of the zone, not when the zone is recorded.
 
 `pending` waits for a 5-minute candle that trades to the entry and closes back in the trade's direction. That close makes it `triggered`. After the trigger, trading the target is `target hit` and trading the stop is `stop hit`. It `expired` if it is still pending 60 minutes later, the zone is invalidated, or the clock reaches 15:15. The book is stored at `data/signals/<session>.json`.
 

@@ -315,6 +315,91 @@ def _pub_entry(plan: dict | None, zone_ids: dict) -> dict | None:
     }
 
 
+def _merge_gap(zones: list[dict], tol: float) -> list[dict]:
+    """Cluster zones that overlap or sit within `tol` of each other."""
+    if not zones:
+        return []
+    ordered = sorted(zones, key=lambda z: (z["bottom"], z["top"], z["t"]))
+    groups = [[ordered[0]]]
+    for z in ordered[1:]:
+        top = max(x["top"] for x in groups[-1])
+        if z["bottom"] <= top + tol:
+            groups[-1].append(z)
+        else:
+            groups.append([z])
+    bands = []
+    for group in groups:
+        kind = group[0]["kind"] if len(group) == 1 else "merged"
+        bottom = min(x["bottom"] for x in group)
+        top = max(x["top"] for x in group)
+        bands.append({
+            "kind": kind,
+            "t": min(x["t"] for x in group),
+            "top": top,
+            "bottom": bottom,
+            "mid": (top + bottom) / 2.0,
+            "members": [
+                {"kind": x["kind"], "t": x["t"], "top": x["top"], "bottom": x["bottom"]}
+                for x in sorted(group, key=lambda x: (x["t"], x["bottom"]))
+            ],
+        })
+    return bands
+
+
+def base_zones(det: dict, adr: float | None) -> tuple[dict | None, dict | None]:
+    """Deepest buy band and highest sell band, using only candles already in `det`.
+
+    A bullish zone qualifies only when its own top is at or below the session's
+    50% level so far. Qualifying zones that overlap, or sit within 10% of ADR,
+    merge. The deepest of those bands is the buy zone. The sell zone is the
+    mirror: bottoms at or above the 50% level, highest band.
+    """
+    candles = [c for c in (det.get("candles") or []) if c.get("h") is not None and c.get("l") is not None]
+    if not candles:
+        return None, None
+    lo = min(c["l"] for c in candles)
+    hi = max(c["h"] for c in candles)
+    if hi < lo:
+        return None, None
+    half = (lo + hi) / 2.0
+    tol = 0.1 * float(adr) if adr and adr > 0 else 0.0
+    buys, sells = [], []
+    for z in det.get("order_blocks") or []:
+        if z.get("invalidated") or z.get("mitigated"):
+            continue
+        item = {"kind": "order_block", "side": z.get("side"), "t": z["t"], "top": z["top"], "bottom": z["bottom"]}
+        (buys if z.get("side") == "bullish" else sells).append(item)
+    for z in det.get("fvgs") or []:
+        if z.get("filled"):
+            continue
+        item = {"kind": "fvg", "side": z.get("side"), "t": z["t"], "top": z["top"], "bottom": z["bottom"]}
+        (buys if z.get("side") == "bullish" else sells).append(item)
+    # A zone qualifies on its own side of the session midpoint first. Merging
+    # after that cannot let a shallow gap above the line glue onto the base
+    # and drag the base out of the book.
+    buy_bands = _merge_gap([z for z in buys if z["top"] <= half], tol)
+    sell_bands = _merge_gap([z for z in sells if z["bottom"] >= half], tol)
+    buy = min(buy_bands, key=lambda b: (b["bottom"], b["top"])) if buy_bands else None
+    sell = max(sell_bands, key=lambda b: (b["top"], b["bottom"])) if sell_bands else None
+    return buy, sell
+
+
+def _pub_band(band: dict | None) -> dict | None:
+    if not band:
+        return None
+    return {
+        "kind": band["kind"],
+        "t": band["t"],
+        "top": r2(band["top"]),
+        "bottom": r2(band["bottom"]),
+        "mid": r2(band["mid"]),
+        "members": [
+            {"kind": m["kind"], "t": m["t"], "top": r2(m["top"]), "bottom": r2(m["bottom"])}
+            for m in band["members"]
+        ],
+    }
+
+
 def _pub_nearest(nz: dict | None, zone_ids: dict) -> dict | None:
     if not nz:
         return None
@@ -330,7 +415,7 @@ def _pub_nearest(nz: dict | None, zone_ids: dict) -> dict | None:
     return out
 
 
-def _public(det: dict, prev: dict, price: float | None, side: str | None) -> dict:
+def _public(det: dict, prev: dict, price: float | None, side: str | None, adr: float | None = None) -> dict:
     obs = [_pub_zone(z, "order_block", i) for i, z in enumerate(det["order_blocks"], 1)]
     fvgs = [_pub_zone(z, "fvg", i) for i, z in enumerate(det["fvgs"], 1)]
     levels = [_pub_level(lv, i) for i, lv in enumerate(det["liquidity"], 1)]
@@ -343,6 +428,7 @@ def _public(det: dict, prev: dict, price: float | None, side: str | None) -> dic
     # Raw entry uses unrounded prices. Ids match on side + time + kind.
     plan = evaluate_entry(det, side, price)
     nz = nearest_zone(det, price)
+    buy, sell = base_zones(det, adr)
     dr = det.get("dealing_range")
     return {
         "tf": "5m",
@@ -368,6 +454,8 @@ def _public(det: dict, prev: dict, price: float | None, side: str | None) -> dic
         "liquidity": levels,
         "structure": events,
         "nearest_zone": _pub_nearest(nz, zone_ids),
+        "buy_zone": _pub_band(buy),
+        "sell_zone": _pub_band(sell),
         "entry": _pub_entry(plan, zone_ids),
         "entry_flag": bool(plan),
     }
@@ -383,7 +471,7 @@ def _frame_map(src, t):
     return frame, None
 
 
-def _one(cache, src, session, sym, t, adr, side, ltp, prev_close_hint=None, book=None):
+def _one(cache, src, session, sym, t, adr, side, ltp, prev_close_hint=None, book=None, adr_value=None):
     loaded = load_1m(src, sym, t)
     if loaded is None:
         return None
@@ -394,7 +482,7 @@ def _one(cache, src, session, sym, t, adr, side, ltp, prev_close_hint=None, book
     vol = _minute_volume(loaded["v"]) if loaded.get("volume_cumulative") else [x or 0 for x in loaded["v"]]
     bars = bars_5m(loaded["minutes"], loaded["o"], loaded["h"], loaded["l"], loaded["c"], vol, loaded["fc"])
     det = _detect_cached(cache, session, sym, bars, prev, loaded["minute"], loaded["minutes"])
-    pub = _public(det, prev, ltp, side)
+    pub = _public(det, prev, ltp, side, adr=adr_value)
     pub["bar_time"] = loaded["minute"]
     return pub
 
@@ -421,7 +509,7 @@ def zone_symbol(src, mode: str, session: str, sym: str, t: str | None, sectors: 
             row = next((r for r in ranked + chopped if r["symbol"] == sym), None)
     quote = frame.get(sym) or {}
     ltp = quote.get("ltp")
-    pub = _one(cache, src, session, sym, t, adr, side, ltp, quote.get("prev_close"), book=book)
+    pub = _one(cache, src, session, sym, t, adr, side, ltp, quote.get("prev_close"), book=book, adr_value=quote.get("adr"))
     if pub is None:
         return None
     asof_minute = minute if mode == "replay" else pub.get("bar_time")
@@ -449,7 +537,8 @@ def zone_board(src, mode: str, session: str, t: str | None, sectors: dict, adr: 
     for side, group in (("bullish", bull), ("bearish", bear)):
         for rank, row in enumerate(group, 1):
             sym = row["symbol"]
-            pub = _one(cache, src, session, sym, t, adr, side, row.get("ltp"), row.get("prev_close"), book=book)
+            px = (frame.get(sym) or {}).get("adr")
+            pub = _one(cache, src, session, sym, t, adr, side, row.get("ltp"), row.get("prev_close"), book=book, adr_value=px)
             if pub is None:
                 continue
             rows.append({
