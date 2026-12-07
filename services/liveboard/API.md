@@ -260,12 +260,42 @@ Compact rows for the current top 20 bullish and top 20 bearish names. Same `repl
 ```
 `entry` is the same object as on `/api/zones/{sym}`. `nearest_zone.distance_pct` is the gap from the last price to the closest active block or gap, or 0 when price is inside it.
 
+The zone `entry_flag` is only true on a bar where price is inside the zone. It is not a trade list. Use `/api/signals` for signals that stay on the book after that bar.
+
+### `GET /api/signals`
+
+The day's trade signals. `replay` and `t` match the other routes. A replay of **today** uses the recorder's `bars_1m_<date>.jsonl` when there is no `replay.json` yet, and `t` cuts that session at the requested minute. With no `replay` parameter the feed is the live session.
+
+A signal is written once, when a top-10 name on that side pulls back into the order block of a BOS/CHoCH (or a fair value gap on that same impulse). **Grade A** also had a liquidity sweep before the break. **Grade B** did not. The stop is 5% of that symbol's ADR beyond the far side of the zone. The target is the nearest unswept opposing level (previous day, swing, equal highs/lows, opening range, or the day's high/low). Reward:risk below 1.2 is skipped.
+
+`pending` waits for a 5-minute candle that trades to the entry and closes back in the trade's direction. That close makes it `triggered`. After the trigger, trading the target is `target hit` and trading the stop is `stop hit`. It `expired` if it is still pending 60 minutes later, the zone is invalidated, or the clock reaches 15:15. The book is stored at `data/signals/<session>.json`.
+
+```json
+{
+  "session": "2026-12-04",
+  "mode": "replay",
+  "replay_time": "15:15",
+  "through": "15:15",
+  "summary": {"count": 4, "wins": 1, "losses": 1, "open": 0, "expired": 2},
+  "signals": [{
+    "id": "2026-12-04:POLYCAB:14:35:bearish",
+    "symbol": "POLYCAB", "side": "bearish", "grade": "A", "rank": 4, "time": "14:35",
+    "zone": {"kind": "order_block", "t": "14:20", "top": 7340.0, "bottom": 7333.0},
+    "entry": 7333.0, "stop": 7351.0, "target": 7305.5, "target_kind": "day_low", "rr": 1.53,
+    "structure_kind": "BOS", "structure_t": "14:25", "sweep_kind": "swing_high", "sweep_t": "13:40",
+    "status": "target hit", "status_time": "14:55", "trigger_time": "14:40"
+  }]
+}
+```
+
+`summary.wins` is target hits, `losses` is stop hits, `open` is pending plus triggered.
+
 ## Errors
 | code | body | when |
 |---|---|---|
 | 400 | `{"detail":"only tf=5m is supported"}` | `tf` is not `5m` |
 | 401 | `{"error":"unauthorized"}` | `LIVEBOARD_KEY` is set and the header is missing or wrong |
-| 404 | `{"detail":"no replay data for 2026-12-10"}` | unknown replay date |
+| 404 | `{"detail":"no replay data for 2026-12-10"}` | no replay file and no `bars_1m` for that date |
 | 404 | `{"detail":"unknown symbol NOPE"}` | unknown symbol |
 | 503 | `{"detail":"no data yet"}` | no live and no replay data |
 

@@ -12,7 +12,7 @@ import datetime as dt
 import threading
 
 from ..engine import r2, rank_rows, split_sides
-from ..sources import _aggregate_5m
+from ..sources import _aggregate_5m, _norm_hhmm
 from .config import ZONE_CONFIG
 from .detect import analyze, evaluate_entry, nearest_zone
 from .prevday import load_prev_book, previous_trading_day
@@ -134,6 +134,9 @@ def load_1m(src, sym: str, t: str | None) -> dict | None:
         return None
     if not known and sym not in bars and not minutes:
         return None
+    nt = _norm_hhmm(t)
+    if nt:
+        minutes = [m for m in minutes if m <= nt]
     sb = bars.get(sym) or {}
     o, h, l, c, vol, fc = [], [], [], [], [], []
     for m in minutes:
@@ -371,7 +374,9 @@ def _public(det: dict, prev: dict, price: float | None, side: str | None) -> dic
 
 
 def _frame_map(src, t):
-    if getattr(src, "kind", None) == "replay":
+    # t is only passed by the route when the caller asked for a replay clock,
+    # including today's recorded bars. A live board with no t stays on state.json.
+    if getattr(src, "kind", None) == "replay" or t:
         frame, _, minute = src.frame(t)
         return frame, minute
     frame, _, _ = src.frame()
