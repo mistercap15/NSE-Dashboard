@@ -9,9 +9,11 @@ A setup is recorded once, then kept for the session:
   expired     still pending 60 minutes later, the zone was invalidated,
               or the clock reached 15:15
 
-Grade A is sweep, then BOS/CHoCH, then a pullback into the impulse zone
-in discount (premium for shorts). Grade B is the same without the sweep.
-Only the top 10 names on the matching side of the strength board qualify.
+Grade A is sweep, then BOS/CHoCH, then the deep buy or sell zone
+(the base of the day's range, not the gap nearest price). Grade B is the
+same without the sweep. Only the top 10 names on the matching side qualify.
+The 60-minute pending clock starts when price trades within 0.3 ADR of that
+zone, not when the zone is first recorded.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from pathlib import Path
 
 from ..engine import r2, rank_rows, split_sides
 from .detect import analyze
+from .service import base_zones
 
 SIGNAL_CONFIG = {
     "top_n": 10,
@@ -91,30 +94,12 @@ def _targets(det: dict, candles: list[dict], side: str, entry: float) -> dict | 
     return max(pool, key=lambda lv: lv["price"])
 
 
-def _discount_ok(candles: list[dict], bos: dict, zone: dict, side: str) -> bool:
-    times = [c["t"] for c in candles]
-    if bos["t"] not in times:
-        return False
-    i = times.index(bos["t"])
-    leg = candles[max(0, i - 6) : len(candles)]
-    if len(leg) < 2:
-        return False
-    lo = min(c["l"] for c in leg)
-    hi = max(c["h"] for c in leg)
-    if hi <= lo:
-        return False
-    eq = (hi + lo) / 2.0
-    if side == "bullish":
-        return zone["mid"] < eq
-    return zone["mid"] > eq
-
-
 def propose(det: dict, side: str, candle: dict, adr: float | None, config: dict | None = None) -> dict | None:
-    """One setup on the latest candle, or nothing.
+    """Arm a setup on the deep buy or sell zone, if one exists for this side.
 
-    The zone has to be the order block of this BOS/CHoCH, or a fair value gap
-    on that same impulse. Price must have traded into the near side and not
-    closed through the midpoint.
+    The zone is the session's base band (see base_zones), not the gap nearest
+    the last price. Price does not have to be there yet. Grade A requires a
+    liquidity sweep at or before the latest BOS/CHoCH.
     """
     cfg = dict(SIGNAL_CONFIG)
     if config:
@@ -126,38 +111,15 @@ def propose(det: dict, side: str, candle: dict, adr: float | None, config: dict 
     if not structs:
         return None
     bos = structs[-1]
-    times = [c["t"] for c in candles]
-    if bos["t"] not in times:
-        return None
-    bos_i = times.index(bos["t"])
     sweeps = [
         lv for lv in det.get("liquidity") or []
         if lv.get("swept") and lv.get("side") == ("sell" if side == "bullish" else "buy")
         and (lv.get("swept_at") or "") <= bos["t"]
     ]
     grade = "A" if sweeps else "B"
-    def fresh(z, kind):
-        # The pullback candle often ticks the 50% line. That bar is the setup,
-        # not a zone that was already used up on an earlier bar.
-        if kind == "order_block":
-            if z.get("invalidated"):
-                return False
-            return (not z.get("mitigated")) or z.get("mitigated_at") == candle["t"]
-        if z.get("filled") and z.get("filled_at") != candle["t"]:
-            return False
-        return True
-
-    zones = []
-    for z in det.get("order_blocks") or []:
-        if z.get("side") == side and fresh(z, "order_block") and z.get("break_t") == bos["t"]:
-            zones.append(("order_block", z))
-    for z in det.get("fvgs") or []:
-        if z.get("side") != side or not fresh(z, "fvg") or z.get("t") not in times:
-            continue
-        zi = times.index(z["t"])
-        if bos_i - 3 <= zi <= bos_i:
-            zones.append(("fvg", z))
-    if not zones:
+    buy, sell = base_zones(det, adr)
+    zone = buy if side == "bullish" else sell
+    if not zone:
         return None
     buf = None
     if adr and adr > 0:
@@ -165,65 +127,58 @@ def propose(det: dict, side: str, candle: dict, adr: float | None, config: dict 
     if not buf or buf <= 0:
         avg = det.get("avg_range") or 0.0
         buf = 0.15 * avg if avg > 0 else abs(candle["c"]) * 0.001
-    best = None
-    for kind, z in zones:
-        if not _discount_ok(candles, bos, z, side):
-            continue
-        if side == "bullish":
-            if candle["l"] > z["top"] or candle["c"] < z["mid"]:
-                continue
-            entry = z["top"]
-            stop = z["bottom"] - buf
-            risk = entry - stop
-        else:
-            if candle["h"] < z["bottom"] or candle["c"] > z["mid"]:
-                continue
-            entry = z["bottom"]
-            stop = z["top"] + buf
-            risk = stop - entry
-        if risk <= 0:
-            continue
-        # The touch candle already ran the stop: the zone did not hold.
-        if side == "bullish" and candle["l"] <= stop:
-            continue
-        if side == "bearish" and candle["h"] >= stop:
-            continue
-        target = _targets(det, candles, side, entry)
-        if not target:
-            continue
-        reward = (target["price"] - entry) if side == "bullish" else (entry - target["price"])
-        if reward <= 0:
-            continue
-        rr = reward / risk
-        if rr < float(cfg["min_rr"]):
-            continue
-        sweep = max(sweeps, key=lambda lv: lv.get("swept_at") or "") if sweeps else None
-        plan = {
-            "side": side,
-            "grade": grade,
-            "zone_kind": kind,
-            "zone_t": z["t"],
-            "zone_top": z["top"],
-            "zone_bottom": z["bottom"],
-            "zone_mid": z["mid"],
-            "entry": entry,
-            "stop": stop,
-            "target": target["price"],
-            "target_kind": target.get("kind"),
-            "rr": rr,
-            "structure_kind": bos.get("kind"),
-            "structure_t": bos.get("t"),
-            "sweep_kind": None if not sweep else sweep.get("kind"),
-            "sweep_t": None if not sweep else sweep.get("swept_at"),
-        }
-        if best is None:
-            best = plan
-        elif plan["grade"] != best["grade"]:
-            if plan["grade"] == "A":
-                best = plan
-        elif plan["rr"] > best["rr"]:
-            best = plan
-    return best
+    if side == "bullish":
+        entry = zone["top"]
+        stop = zone["bottom"] - buf
+        risk = entry - stop
+    else:
+        entry = zone["bottom"]
+        stop = zone["top"] + buf
+        risk = stop - entry
+    if risk <= 0:
+        return None
+    # Already through the stop on this bar: the base did not hold.
+    if side == "bullish" and candle["c"] < zone["bottom"]:
+        return None
+    if side == "bearish" and candle["c"] > zone["top"]:
+        return None
+    target = _targets(det, candles, side, entry)
+    if not target:
+        return None
+    reward = (target["price"] - entry) if side == "bullish" else (entry - target["price"])
+    if reward <= 0:
+        return None
+    rr = reward / risk
+    if rr < float(cfg["min_rr"]):
+        return None
+    sweep = max(sweeps, key=lambda lv: lv.get("swept_at") or "") if sweeps else None
+    return {
+        "side": side,
+        "grade": grade,
+        "zone_kind": zone["kind"],
+        "zone_t": zone["t"],
+        "zone_top": zone["top"],
+        "zone_bottom": zone["bottom"],
+        "zone_mid": zone["mid"],
+        "entry": entry,
+        "stop": stop,
+        "target": target["price"],
+        "target_kind": target.get("kind"),
+        "rr": rr,
+        "approach": (0.3 * float(adr)) if adr and adr > 0 else 0.0,
+        "structure_kind": bos.get("kind"),
+        "structure_t": bos.get("t"),
+        "sweep_kind": None if not sweep else sweep.get("kind"),
+        "sweep_t": None if not sweep else sweep.get("swept_at"),
+    }
+
+
+def _near_zone(sig: dict, candle: dict) -> bool:
+    reach = sig.get("approach") or 0.0
+    zone = sig["zone"]
+    if sig["side"] == "bullish":
+        return candle["l"] <= zone["top"] + reach
+    return candle["h"] >= zone["bottom"] - reach
 
 
 def _confirm(side: str, candle: dict, entry: float) -> bool:
@@ -251,7 +206,12 @@ def advance(sig: dict, candle: dict | None, t: str, config: dict | None = None) 
     entry, stop, target = sig["entry"], sig["stop"], sig["target"]
     zone = sig["zone"]
     if sig["status"] == "pending":
-        if t >= sig["expire_at"] and t != sig["time"]:
+        # Deep zones sit at the base. The hour starts when price first trades
+        # within 0.3 ADR of the band, not when the band is first spotted.
+        if not sig.get("expire_at") and _near_zone(sig, candle):
+            sig["expire_at"] = _plus(t, int(cfg["expire_minutes"]))
+            sig["clock_started"] = t
+        elif sig.get("expire_at") and t >= sig["expire_at"] and t != sig.get("clock_started"):
             sig["status"] = "expired"
             sig["status_time"] = t
             return
@@ -317,7 +277,9 @@ def _new_signal(session: str, sym: str, rank: int, t: str, plan: dict, cfg: dict
         "status": "pending",
         "status_time": t,
         "trigger_time": None,
-        "expire_at": _plus(t, int(cfg["expire_minutes"])),
+        "approach": plan.get("approach") or 0.0,
+        "clock_started": None,
+        "expire_at": None,
     }
 
 

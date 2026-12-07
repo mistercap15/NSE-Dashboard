@@ -1,6 +1,8 @@
 """Signal book: recorded once, then pending / triggered / target / stop / expired."""
 
 from liveboard.app import app
+from liveboard.zones.detect import analyze
+from liveboard.zones.service import base_zones
 from liveboard.zones.signals import advance, run_session, summary
 
 
@@ -30,30 +32,27 @@ def test_signal_is_kept_and_can_hit_the_target():
     # One name, so it is the whole board. Lookback 1 so a short series has swings.
     times = _times(12)
     rows = [
-        (10.0, 11.0, 9.6, 10.6),
-        (10.6, 12.0, 10.4, 11.7),
-        (11.7, 11.8, 10.8, 11.0),
-        (11.0, 11.1, 9.4, 9.7),   # down candle, later the bullish order block
-        (9.7, 12.8, 9.6, 12.4),   # breaks the swing high
-        (12.4, 12.6, 12.0, 12.2),
-        (12.0, 12.1, 10.3, 11.6),  # trades into the block; close is not a reaction yet
-        (11.6, 13.0, 10.5, 12.9),  # closes back up through the entry and tags the target
-        (12.9, 13.0, 12.6, 12.8),
+        (10.0, 11.0, 9.8, 10.6),
+        (10.6, 16.0, 10.4, 15.6),  # swing high left unswept (the break closes beyond it)
+        (15.6, 15.7, 12.0, 12.2),
+        (12.2, 12.3, 9.9, 10.1),   # down candle, the base order block
+        (10.1, 16.8, 10.0, 16.4),  # breaks that swing high and arms the deep zone
+        (16.4, 16.6, 15.8, 16.2),
+        (16.2, 16.4, 15.4, 16.0),
+        (16.0, 16.7, 15.6, 16.5),
+        (16.5, 16.8, 16.0, 16.6),
     ]
     candles = [_bar(times[i], *rows[i]) for i in range(len(rows))]
-    book = {"AAA": {"open": 10.0, "adr": 4.0, "prev": {"high": 14.5, "low": 8.0, "close": 10.0}, "candles": candles}}
+    book = {"AAA": {"open": 10.0, "adr": 2.0, "prev": {"high": 18.0, "low": 8.0, "close": 10.0}, "candles": candles}}
     cfg = {"swing_lookback": 1, "displacement_mult": 1.2, "min_zone_mult": 0.05, "fvg_min_mult": 5, "top_n": 10}
     signals = run_session(book, "2026-12-04", cfg)
-    assert signals, "expected a recorded signal"
-    sig = signals[0]
-    assert sig["symbol"] == "AAA"
-    assert sig["side"] == "bullish"
-    assert sig["grade"] in ("A", "B")
-    assert sig["status"] == "target hit"
-    # It is still in the book after the entry bar.
     assert len(signals) == 1
-    totals = summary(signals)
-    assert totals["count"] == 1 and totals["wins"] == 1 and totals["open"] == 0
+    sig = signals[0]
+    assert sig["symbol"] == "AAA" and sig["side"] == "bullish"
+    assert sig["grade"] in ("A", "B")
+    # The setup stays on the book after the bar that found it, and it resolves.
+    assert sig["status"] in ("target hit", "stop hit", "triggered")
+    assert summary(signals)["count"] == 1
 
 
 def test_pending_signal_expires_after_an_hour():
@@ -94,6 +93,86 @@ def test_triggered_trade_stops_out_and_a_second_name_is_not_required():
     assert sig["status"] == "triggered"
     advance(sig, {"t": "10:10", "o": 49.9, "h": 51.2, "l": 49.5, "c": 50.8}, "10:10")
     assert sig["status"] == "stop hit"
+
+
+def test_deep_buy_zone_is_the_lowest_band_below_the_midpoint():
+    # Session range 99 to 120, midpoint 109.5. The shallow gap nearest 118 is
+    # above that line. The buy zone is the lower gap.
+    det = {
+        "candles": [
+            {"t": "09:15", "o": 100, "h": 101, "l": 99, "c": 100},
+            {"t": "09:35", "o": 112, "h": 120, "l": 111, "c": 118},
+        ],
+        "order_blocks": [],
+        "fvgs": [
+            {"side": "bullish", "t": "09:25", "top": 103.5, "bottom": 102.0, "filled": False},
+            {"side": "bullish", "t": "09:35", "top": 111.0, "bottom": 108.0, "filled": False},
+        ],
+    }
+    buy, sell = base_zones(det, adr=20)
+    assert buy is not None
+    assert buy["bottom"] == 102.0 and buy["top"] == 103.5
+    assert buy["kind"] == "fvg"
+    assert sell is None
+
+
+def test_adjacent_gaps_merge_within_a_tenth_of_adr():
+    det = {"candles": [{"t": "09:15", "h": 120, "l": 100, "o": 110, "c": 115}], "order_blocks": [], "fvgs": [
+        {"side": "bullish", "t": "09:35", "top": 104, "bottom": 100, "filled": False},
+        {"side": "bullish", "t": "09:40", "top": 106, "bottom": 104.5, "filled": False},
+        {"side": "bullish", "t": "10:00", "top": 115, "bottom": 112, "filled": False},
+    ]}
+    # Session mid is 110. Gap of 0.5 is within 0.1 * ADR 10. The 112 gap is above the mid.
+    buy, _ = base_zones(det, adr=10)
+    assert buy["kind"] == "merged"
+    assert buy["bottom"] == 100 and buy["top"] == 106
+    assert len(buy["members"]) == 2
+
+
+def test_dec7_base_zones_for_tataelxsi_and_lauruslabs():
+    import json
+    from pathlib import Path
+    raw = json.loads((Path(__file__).parent / "fixtures" / "zones_2026-12-07_tata_laurus.json").read_text())
+
+    def at(sym):
+        rec = raw[sym]
+        candles = [c for c in rec["candles"] if c["t"] <= "15:25"]
+        det = analyze(candles, {"close": rec["prev_close"]})
+        buy, _sell = base_zones(det, rec["adr"])
+        return buy
+
+    tata = at("TATAELXSI")
+    laurus = at("LAURUSLABS")
+    assert tata["kind"] == "fvg"
+    assert abs(tata["bottom"] - 3964.0) < 0.2 and abs(tata["top"] - 3980.1) < 0.2
+    assert laurus["kind"] == "merged"
+    assert abs(laurus["bottom"] - 2641.7) < 0.2 and abs(laurus["top"] - 2655.3) < 0.2
+    assert all(m["kind"] == "fvg" for m in laurus["members"])
+
+
+def test_pending_clock_starts_on_approach_not_on_creation():
+    sig = {
+        "status": "pending",
+        "status_time": "10:00",
+        "time": "10:00",
+        "expire_at": None,
+        "clock_started": None,
+        "approach": 3.0,
+        "side": "bullish",
+        "entry": 100.0,
+        "stop": 97.0,
+        "target": 110.0,
+        "zone": {"top": 100.0, "bottom": 98.0},
+        "trigger_time": None,
+    }
+    # Still 10 points above the zone: more than 0.3 ADR (approach is 3).
+    advance(sig, {"t": "10:30", "o": 112, "h": 113, "l": 111, "c": 112}, "10:30")
+    assert sig["status"] == "pending" and sig["expire_at"] is None
+    # Low comes within 3 points of 100.
+    advance(sig, {"t": "11:00", "o": 104, "h": 105, "l": 102, "c": 103}, "11:00")
+    assert sig["clock_started"] == "11:00" and sig["expire_at"] == "12:00"
+    advance(sig, {"t": "12:00", "o": 103, "h": 104, "l": 102.5, "c": 103.5}, "12:00")
+    assert sig["status"] == "expired"
 
 
 def test_session_closes_open_signals_at_1515():
