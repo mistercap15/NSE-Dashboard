@@ -30,6 +30,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from .engine import IST, market_state, now_ist, r2, rank_rows, split_sides, with_rank
 from .sources import LiveSource, ReplaySource
 from .zones.prevday import load_prev_book
+from .papertest import load_scorecard
 from .zones.actions import actions_feed
 from .zones.service import zone_board, zone_symbol
 from .zones.signals import feed as signal_feed
@@ -376,6 +377,11 @@ def actions(replay: str | None = Query(None), t: str | None = Query(None)):
     src, mode, session = pick_source(replay)
     clock = t if mode == "replay" else None
     return actions_feed(src, mode, session, clock, load_prev_book(LIVEFEED_ROOT, session), DATA_ROOT)
+
+
+@app.get("/api/papertest")
+def papertest():
+    return load_scorecard(DATA_ROOT)
 
 
 @app.get("/api/stream")

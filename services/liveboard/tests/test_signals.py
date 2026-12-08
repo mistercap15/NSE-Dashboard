@@ -25,6 +25,7 @@ def test_routes_include_signals():
     paths = [getattr(r, "path", None) for r in app.routes]
     assert "/api/signals" in paths
     assert "/api/actions" in paths
+    assert "/api/papertest" in paths
     # zones board stays registered ahead of the symbol route
     assert paths.index("/api/zones/board") < paths.index("/api/zones/{sym}")
 
