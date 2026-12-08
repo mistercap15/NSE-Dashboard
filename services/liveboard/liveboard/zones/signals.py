@@ -1,18 +1,21 @@
-"""Persistent intraday signals from the zone engine.
+"""Persistent intraday signals from the same plan as /api/actions.
 
-A setup is recorded once, then kept for the session. A result counts only
+An idea is recorded when a top-10 name's action first becomes WATCH or ENTER.
+The plan is that pullback zone (entry, stop, target, reward:risk). The deep
+zone is stored beside it as the better-price reference. A result counts only
 after the signal was knowable (the 5-minute candle close):
 
   waiting_fill  limit not touched yet
   filled        a later bar touched the entry and did not also hit target or stop
   win / loss    filled, then a later bar hit the target or the stop
   missed        entry and target or stop printed in the same candle
-  expired       never filled in time, the zone broke, or the clock reached 15:15
+  expired       zone broke, the plan died, price left and the hour elapsed,
+                or the clock reached 15:15. `reason` says which.
 
-Grade A is sweep, then BOS/CHoCH, then the deep buy or sell zone
-(the base of the day's range, not the gap nearest price). Grade B is the
-same without the sweep. Only the top 10 names on the matching side qualify.
-The 60-minute clock starts when price trades within 0.3 ADR of that zone.
+Grade A had a liquidity sweep before the latest BOS/CHoCH. Grade B did not.
+The 60-minute clock starts at the first approach (the WATCH/ENTER close).
+It does not expire the idea while price is still within 0.3 ADR and the plan
+is valid. No new idea at or after 14:30. Open ideas expire at 15:15.
 """
 
 from __future__ import annotations
@@ -20,8 +23,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ..engine import r2, rank_rows, split_sides
-from .detect import analyze
+from ..engine import r2
 from .service import base_zones
 
 SIGNAL_CONFIG = {
@@ -99,7 +101,10 @@ def _targets(det: dict, candles: list[dict], side: str, entry: float) -> dict | 
 
 
 def propose(det: dict, side: str, candle: dict, adr: float | None, config: dict | None = None) -> dict | None:
-    """Arm a setup on the deep buy or sell zone, if one exists for this side.
+    """Deep-zone plan. The session walk does not call this.
+
+    Ideas are recorded by walk_session when the action is WATCH or ENTER.
+    Arm a setup on the deep buy or sell zone, if one exists for this side.
 
     The zone is the session's base band (see base_zones), not the gap nearest
     the last price. Price does not have to be there yet. Grade A requires a
@@ -177,12 +182,25 @@ def propose(det: dict, side: str, candle: dict, adr: float | None, config: dict 
     }
 
 
-def _near_zone(sig: dict, candle: dict) -> bool:
-    reach = sig.get("approach") or 0.0
-    zone = sig["zone"]
-    if sig["side"] == "bullish":
-        return candle["l"] <= zone["top"] + reach
-    return candle["h"] >= zone["bottom"] - reach
+def _close_gap(candle: dict, zone: dict) -> float:
+    """Distance from the candle close to the band. 0 when the close is inside."""
+    c = candle.get("c")
+    if c is None:
+        return float("inf")
+    if zone["bottom"] <= c <= zone["top"]:
+        return 0.0
+    return min(abs(c - zone["top"]), abs(c - zone["bottom"]))
+
+
+def _still_near(sig: dict, candle: dict) -> bool:
+    """Close is within the approach distance. A wick alone does not count."""
+    return _close_gap(candle, sig["zone"]) <= (sig.get("approach") or 0.0)
+
+
+def _expire(sig: dict, when: str, reason: str) -> None:
+    sig["status"] = "expired"
+    sig["status_time"] = when
+    sig["reason"] = reason
 
 
 def _touched_entry(side: str, candle: dict, entry: float) -> bool:
@@ -210,13 +228,11 @@ def advance(sig: dict, candle: dict | None, t: str, config: dict | None = None) 
         cfg.update(config)
     if sig["status"] in TERMINAL or candle is None:
         if sig["status"] not in TERMINAL and _hhmm(t) >= cfg["session_close"]:
-            sig["status"] = "expired"
-            sig["status_time"] = _hhmm(t)
+            _expire(sig, _hhmm(t), "Session closed")
         return
     t = _hhmm(t)
     if t >= cfg["session_close"]:
-        sig["status"] = "expired"
-        sig["status_time"] = t
+        _expire(sig, t, "Session closed")
         return
     side = sig["side"]
     entry, stop, target = sig["entry"], sig["stop"], sig["target"]
@@ -230,31 +246,34 @@ def advance(sig: dict, candle: dict | None, t: str, config: dict | None = None) 
         ):
             sig["status"] = "missed"
             sig["status_time"] = knowable
-        elif not sig.get("expire_at") and _near_zone(sig, candle):
+            sig["reason"] = "Entry and target or stop on the signal candle"
+        elif not sig.get("expire_at") and _still_near(sig, candle):
+            # First approach is this close, not the candle's wick and not
+            # the moment a far zone was first noticed.
             sig["clock_started"] = knowable
             sig["expire_at"] = _plus(knowable, int(cfg["expire_minutes"]))
         return
     if sig["status"] == "waiting_fill":
-        if not sig.get("expire_at") and _near_zone(sig, candle):
+        if not sig.get("expire_at") and _still_near(sig, candle):
             sig["clock_started"] = _plus(t, 5)
             sig["expire_at"] = _plus(sig["clock_started"], int(cfg["expire_minutes"]))
-        # A limit that trades on this bar is a fill even if the hour also ends here.
-        # A close through the zone without a fill, or a clock that runs out, expires it.
         if _touched_entry(side, candle, entry):
             if _hit_stop(side, candle, stop) or _hit_target(side, candle, target):
                 sig["status"] = "missed"
+                sig["reason"] = "Entry and target or stop on the same candle"
             else:
                 sig["status"] = "filled"
                 sig["fill_time"] = _plus(t, 5)
             sig["status_time"] = _plus(t, 5)
             return
         if (side == "bullish" and candle["c"] < zone["bottom"]) or (side == "bearish" and candle["c"] > zone["top"]):
-            sig["status"] = "expired"
-            sig["status_time"] = _plus(t, 5)
+            _expire(sig, _plus(t, 5), "Zone broken")
+            return
+        # Still at the zone: the hour does not cancel a live, valid plan.
+        if _still_near(sig, candle):
             return
         if sig.get("expire_at") and _plus(t, 5) >= sig["expire_at"] and _plus(t, 5) != sig.get("clock_started"):
-            sig["status"] = "expired"
-            sig["status_time"] = _plus(t, 5)
+            _expire(sig, _plus(t, 5), "Left the zone")
         return
     if sig["status"] == "filled":
         if _hit_stop(side, candle, stop):
@@ -293,81 +312,18 @@ def _new_signal(session: str, sym: str, rank: int, t: str, plan: dict, cfg: dict
         "status_time": _plus(t, 5),
         "shown_at": _plus(t, 5),
         "fill_time": None,
+        "deep_zone": plan.get("deep_zone"),
         "approach": plan.get("approach") or 0.0,
-        "clock_started": None,
-        "expire_at": None,
+        "clock_started": plan.get("clock_started"),
+        "expire_at": plan.get("expire_at"),
+        "reason": None,
     }
 
 
 def run_session(book: dict[str, dict], session: str, config: dict | None = None, through: str | None = None) -> list[dict]:
-    """Walk one session in time order. `book` maps symbol to open/adr/prev/candles.
-
-    Candles are 5-minute bars. `through` stops the walk at that HH:MM (inclusive).
-    """
-    cfg = dict(SIGNAL_CONFIG)
-    if config:
-        cfg.update(config)
-    zcfg = _zone_cfg(cfg)
-    times = sorted({c["t"] for s in book.values() for c in (s.get("candles") or [])})
-    if through:
-        cap = _hhmm(through)
-        times = [t for t in times if t <= cap]
-    prefix: dict[str, list] = {sym: [] for sym in book}
-    cursor = {sym: 0 for sym in book}
-    ordered = {sym: list(s.get("candles") or []) for sym, s in book.items()}
-    by_t = {sym: {c["t"]: c for c in ordered[sym]} for sym in book}
-    signals: list[dict] = []
-    seen: set[str] = set()
-    for t in times:
-        for sym, candles in ordered.items():
-            i = cursor[sym]
-            while i < len(candles) and candles[i]["t"] <= t:
-                prefix[sym].append(candles[i])
-                i += 1
-            cursor[sym] = i
-        for sig in signals:
-            if sig["status"] in TERMINAL:
-                continue
-            advance(sig, by_t.get(sig["symbol"], {}).get(t), t, cfg)
-        if t < cfg["earliest"] or t >= cfg["session_close"]:
-            continue
-        frame = {}
-        for sym, s in book.items():
-            bars = prefix[sym]
-            if not bars:
-                continue
-            last = bars[-1]
-            if last["t"] != t:
-                # No print this bucket; rank off the last close we do have.
-                pass
-            op = s.get("open")
-            if op is None:
-                op = bars[0]["o"]
-            frame[sym] = {
-                "ltp": last["c"],
-                "open": op,
-                "high": max(c["h"] for c in bars),
-                "low": min(c["l"] for c in bars),
-                "adr": s.get("adr"),
-            }
-        ranked, _, _ = rank_rows(frame, {})
-        bull, bear = split_sides(ranked, int(cfg["top_n"]))
-        for side, group in (("bullish", bull), ("bearish", bear)):
-            for rank, row in enumerate(group, 1):
-                sym = row["symbol"]
-                if sym in seen:
-                    continue
-                bars = prefix.get(sym) or []
-                if len(bars) < 5 or bars[-1]["t"] != t:
-                    continue
-                det = analyze(bars, book[sym].get("prev") or {}, zcfg)
-                plan = propose(det, side, bars[-1], book[sym].get("adr"), cfg)
-                if not plan:
-                    continue
-                sig = _new_signal(session, sym, rank, t, plan, cfg)
-                signals.append(sig)
-                seen.add(sym)
-                advance(sig, bars[-1], t, cfg)
+    """Walk one session. Ideas come from the same plan as /api/actions."""
+    from .actions import walk_session
+    signals, _rows = walk_session(book, session, config=config, through=through)
     return signals
 
 
@@ -414,6 +370,11 @@ def _pub(sig: dict) -> dict:
         "status": sig["status"],
         "status_time": sig.get("status_time"),
         "fill_time": sig.get("fill_time"),
+        "reason": sig.get("reason"),
+        "deep_zone": None if not sig.get("deep_zone") else {
+            "top": r2(sig["deep_zone"].get("top")),
+            "bottom": r2(sig["deep_zone"].get("bottom")),
+        },
     }
 
 
@@ -539,17 +500,21 @@ def load_pack(src, mode: str, session: str, t: str | None, book_prev: dict | Non
     through = minute or end
     if through and end and through > end:
         through = end
-    signals = run_session(book, session, through=through or end)
+    from .actions import walk_session
+    signals, rows = walk_session(book, session, through=through or end)
+    stamp = through or end
+    for row in rows:
+        row["updated_at"] = stamp
     payload = {
         "session": session,
         "mode": mode,
         "replay_time": through if mode == "replay" else None,
         "through": through or end,
-        "updated_at": through or end,
+        "updated_at": stamp,
         "summary": summary(signals),
         "signals": [_pub(s) for s in signals],
     }
-    slot = {"book": book, "raw": signals, "signals": payload, "through": through or end}
+    slot = {"book": book, "raw": signals, "signals": payload, "actions": rows, "through": stamp}
     _PACK[key] = slot
     _trim_pack(session, key)
     if data_root is not None and session:

@@ -20,9 +20,6 @@ TOUCH_ADR = 0.05
 NEW_ENTRY_FROM = "09:45"
 NEW_ENTRY_UNTIL = "14:30"
 
-_CACHE: dict[tuple, dict] = {}
-
-
 def _px(n) -> str:
     if n is None:
         return "—"
@@ -63,6 +60,7 @@ def _plan_for(det: dict, side: str, zone: dict | None, adr: float | None) -> dic
         "entry": entry,
         "stop": stop,
         "target": target["price"],
+        "target_kind": target.get("kind"),
         "rr": reward / risk,
         "valid_until": "14:30",
     }
@@ -335,25 +333,212 @@ def build_actions(book: dict, session: str, now: str, open_trades: list[dict] | 
     return rows
 
 
+# A fresh RR reading is not a reason to kill an idea. The order was accepted
+# at >= 1.2. It dies when that zone breaks or price trades through the stop.
+_CANCEL = {"Zone broken", "Price is through the stop"}
+
+
+def _structure_bits(det: dict, engine_side: str) -> dict:
+    structs = [e for e in det.get("structure") or [] if e.get("side") == engine_side]
+    bos = structs[-1] if structs else None
+    sweeps = []
+    if bos:
+        want = "sell" if engine_side == "bullish" else "buy"
+        sweeps = [
+            lv for lv in det.get("liquidity") or []
+            if lv.get("swept") and lv.get("side") == want and (lv.get("swept_at") or "") <= bos["t"]
+        ]
+    sweep = max(sweeps, key=lambda lv: lv.get("swept_at") or "") if sweeps else None
+    return {
+        "structure_kind": None if not bos else bos.get("kind"),
+        "structure_t": None if not bos else bos.get("t"),
+        "sweep_kind": None if not sweep else sweep.get("kind"),
+        "sweep_t": None if not sweep else sweep.get("swept_at"),
+    }
+
+
+def _idea_plan(sig: dict) -> dict:
+    return {
+        "entry": sig["entry"], "stop": sig["stop"], "target": sig["target"],
+        "target_kind": sig.get("target_kind"), "rr": sig["rr"], "valid_until": "14:30",
+        "zone": sig["zone"],
+    }
+
+
+def walk_session(book: dict, session: str, config: dict | None = None, through: str | None = None):
+    """One pass that records ideas and the action rows at `through`.
+
+    An idea is born the first time a top-10 name is WATCH or ENTER. Its entry,
+    stop, target and reward:risk are that plan. While it is waiting, the action
+    row quotes the same plan, so ENTER cannot appear without the idea.
+    """
+    from .signals import (
+        SIGNAL_CONFIG, _expire, _new_signal, _plus, _zone_cfg, advance,
+    )
+
+    cfg = dict(SIGNAL_CONFIG)
+    if config:
+        cfg.update(config)
+    zcfg = _zone_cfg(cfg)
+    cap = _hhmm(through) if through else None
+    times = sorted({c["t"] for s in book.values() for c in (s.get("candles") or [])})
+    if cap:
+        times = [t for t in times if t <= cap]
+    ordered = {sym: list(s.get("candles") or []) for sym, s in book.items()}
+    by_t = {sym: {c["t"]: c for c in ordered[sym]} for sym in book}
+    prefix = {sym: [] for sym in book}
+    cursor = {sym: 0 for sym in book}
+    signals: list[dict] = []
+    rows: list[dict] = []
+
+    def live(sym, side):
+        for sig in reversed(signals):
+            if sig["symbol"] == sym and sig["side"] == side and sig["status"] in ("waiting_fill", "filled"):
+                return sig
+        return None
+
+    def blocked(sym, side):
+        return any(
+            s["symbol"] == sym and s["side"] == side and s["status"] in ("win", "loss")
+            for s in signals
+        )
+
+    for t in times:
+        for sym, candles in ordered.items():
+            i = cursor[sym]
+            while i < len(candles) and candles[i]["t"] <= t:
+                prefix[sym].append(candles[i])
+                i += 1
+            cursor[sym] = i
+        for sig in signals:
+            if sig["status"] in ("win", "loss", "missed", "expired"):
+                continue
+            advance(sig, by_t.get(sig["symbol"], {}).get(t), t, cfg)
+        close = _plus(t, 5)
+        clock = close if cap is None or close <= cap else cap
+        if clock >= cfg["session_close"]:
+            for sig in signals:
+                if sig["status"] == "waiting_fill":
+                    _expire(sig, clock, "Session closed")
+        frame = {}
+        for sym, s in book.items():
+            bars = prefix[sym]
+            if not bars:
+                continue
+            op = s.get("open")
+            if op is None:
+                op = bars[0]["o"]
+            frame[sym] = {
+                "ltp": bars[-1]["c"],
+                "open": op,
+                "high": max(c["h"] for c in bars),
+                "low": min(c["l"] for c in bars),
+                "adr": s.get("adr"),
+            }
+        ranked, _, _ = rank_rows(frame, {})
+        bull, bear = split_sides(ranked, int(cfg["top_n"]))
+        rows = []
+        for trade_side, group, engine_side in (
+            ("long", bull, "bullish"),
+            ("short", bear, "bearish"),
+        ):
+            for rank, row in enumerate(group, 1):
+                sym = row["symbol"]
+                bars = prefix.get(sym) or []
+                s = book.get(sym) or {}
+                det = analyze(bars, s.get("prev") or {}, zcfg) if len(bars) >= 3 else {
+                    "candles": bars, "order_blocks": [], "fvgs": [], "liquidity": [], "structure": [],
+                }
+                ltp = row.get("ltp")
+                adr = s.get("adr")
+                buy, sell = base_zones(det, adr)
+                deep = buy if trade_side == "long" else sell
+                pull = _nearest_side(_active_side_zones(det, engine_side), ltp)
+                plan, grade = choose_plan(det, trade_side, ltp, adr, pull, deep)
+                fresh_state, fresh_reason, fresh_used = decide(
+                    clock, trade_side, ltp, adr, pull, deep, plan,
+                    _broken(det, engine_side, ltp), None,
+                )
+                sig = live(sym, engine_side)
+                if (
+                    sig and sig["status"] == "waiting_fill"
+                    and fresh_state == "AVOID" and fresh_reason in _CANCEL
+                    and clock < cfg["session_close"]
+                ):
+                    _expire(sig, clock, fresh_reason)
+                    sig = None
+                born = None
+                if (
+                    sig is None and not blocked(sym, engine_side)
+                    and fresh_state in ("WATCH", "ENTER")
+                    and fresh_used and bars and bars[-1]["t"] == t
+                    and "09:45" <= clock < "14:30"
+                ):
+                    zone = fresh_used.get("zone") or {}
+                    shown = _plus(t, 5)
+                    born_plan = {
+                        "side": engine_side,
+                        "grade": grade or "B",
+                        "zone_kind": zone.get("kind") or "zone",
+                        "zone_t": zone.get("t") or t,
+                        "zone_top": zone.get("top", fresh_used["entry"]),
+                        "zone_bottom": zone.get("bottom", fresh_used["stop"]),
+                        "entry": fresh_used["entry"],
+                        "stop": fresh_used["stop"],
+                        "target": fresh_used["target"],
+                        "target_kind": fresh_used.get("target_kind"),
+                        "rr": fresh_used["rr"],
+                        "approach": (APPROACH_ADR * float(adr)) if adr else 0.0,
+                        "deep_zone": None if not deep else {"top": deep["top"], "bottom": deep["bottom"]},
+                        "clock_started": shown,
+                        "expire_at": _plus(shown, int(cfg["expire_minutes"])),
+                    }
+                    born_plan.update(_structure_bits(det, engine_side))
+                    born = _new_signal(session, sym, rank, t, born_plan, cfg)
+                    signals.append(born)
+                    advance(born, bars[-1], t, cfg)
+                    sig = born if born["status"] in ("waiting_fill", "filled") else None
+                if sig and sig["status"] == "filled":
+                    state, reason, used = decide(clock, trade_side, ltp, adr, pull, deep, plan, False, sig)
+                    pull = sig["zone"]
+                    grade = sig.get("grade") or grade
+                elif sig and sig["status"] == "waiting_fill":
+                    gate = clock if clock < "14:30" else "14:20"
+                    state, reason, used = decide(
+                        gate, trade_side, ltp, adr, sig["zone"], None, _idea_plan(sig), False, None,
+                    )
+                    pull = sig["zone"]
+                    grade = sig.get("grade") or grade
+                else:
+                    state, reason, used = fresh_state, fresh_reason, fresh_used
+                    if state == "ENTER":
+                        state, reason, used = "AVOID", (born or {}).get("reason") or "No working idea", None
+                entry = None if not used else used.get("entry")
+                dist_pct, dist_adr = _distances(ltp, adr, entry)
+                rows.append({
+                    "symbol": sym,
+                    "side": trade_side,
+                    "state": state,
+                    "reason": reason,
+                    "ltp": r2(ltp),
+                    "pullback_zone": _band(pull),
+                    "deep_zone": _band(deep),
+                    "plan": _public_plan(used),
+                    "distance_to_entry_pct": dist_pct,
+                    "distance_adr": dist_adr,
+                    "grade": grade,
+                    "updated_at": clock,
+                })
+    return signals, rows
+
+
 def actions_feed(src, mode: str, session: str, t: str | None, book_prev: dict | None, data_root) -> dict:
     slot = load_pack(src, mode, session, t, book_prev, data_root)
     through = slot.get("through") or ""
-    cached = _CACHE.get((mode, session, through))
-    if cached is not None:
-        out = dict(cached)
-        out["mode"] = mode
-        return out
-    rows = build_actions(slot["book"], session, through or "15:29", slot.get("raw") or [])
-    payload = {
+    return {
         "session": session,
         "mode": mode,
         "replay_time": through if mode == "replay" else None,
         "updated_at": through,
-        "symbols": rows,
+        "symbols": slot.get("actions") or [],
     }
-    _CACHE[(mode, session, through)] = payload
-    if len(_CACHE) > 8:
-        for old in list(_CACHE):
-            if old[1] == session and old != (mode, session, through):
-                _CACHE.pop(old, None)
-    return payload
