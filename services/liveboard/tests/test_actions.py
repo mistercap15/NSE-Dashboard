@@ -31,6 +31,7 @@ def test_before_0945_every_row_waits():
 
 def test_states_follow_distance_and_the_clock():
     zone, plan = _zone(), _plan()
+    plan["zone"] = zone
     state, reason, published = decide("09:20", "long", 100.0, 10.0, zone, None, plan, False, None)
     assert state == "WAIT" and reason == "Zones still forming" and published is None
 
@@ -44,7 +45,9 @@ def test_states_follow_distance_and_the_clock():
     state, reason, _ = decide("10:30", "long", 100.2, 10.0, zone, None, plan, False, None)
     assert state == "ENTER" and reason.startswith("Price is at the limit")
 
-    state, reason, _ = decide("10:30", "long", 102.0, 10.0, zone, None, _plan(1.0), False, None)
+    bad = _plan(1.0)
+    bad["zone"] = zone
+    state, reason, _ = decide("10:30", "long", 102.0, 10.0, zone, None, bad, False, None)
     assert state == "AVOID" and "1.2" in reason
 
     state, reason, _ = decide("10:30", "long", 96.0, 10.0, zone, None, plan, False, None)
@@ -55,6 +58,11 @@ def test_states_follow_distance_and_the_clock():
 
     state, reason, _ = decide("14:30", "long", 102.0, 10.0, zone, None, plan, False, None)
     assert state == "AVOID" and reason == "No new entries after 14:30"
+
+    far = {"top": 80.0, "bottom": 78.0}
+    far_plan = {"entry": 80.0, "stop": 77.0, "target": 90.0, "rr": 3.0, "valid_until": "14:30", "zone": far}
+    state, reason, _ = decide("10:30", "long", 102.0, 10.0, zone, far, far_plan, False, None)
+    assert state == "AVOID" and reason == "No valid plan"
 
     trade = {"status": "filled", "entry": 100.0, "stop": 97.0, "target": 106.0, "rr": 2.0, "side": "bullish"}
     state, reason, published = decide("14:45", "long", 103.0, 10.0, zone, None, plan, False, trade)

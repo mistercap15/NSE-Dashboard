@@ -166,11 +166,17 @@ def decide(now: str, trade_side: str, ltp: float | None, adr: float | None,
     zones = [z for z in (pullback, deep) if z]
     if not zones:
         return "WAIT", "No active zone in the trade direction", None
-    nearest = min(_zone_gap(trade_side, ltp, z) for z in zones)
     reach = APPROACH_ADR * adr
-    if nearest > reach:
+    nearest = min(_zone_gap(trade_side, ltp, z) for z in zones)
+    planned = None if not plan else plan.get("zone")
+    planned_gap = _zone_gap(trade_side, ltp, planned) if planned is not None else None
+    # No tag: the tests (and a plan built for the nearest zone) judge distance to entry's zone via `nearest`.
+    close_to_plan = (planned_gap is None and nearest <= reach) or (planned_gap is not None and planned_gap <= reach)
+    if nearest > reach and not close_to_plan:
         shown = plan if plan and plan.get("rr", 0) >= 1.2 else None
         return "WAIT", f"Price is {nearest / adr:.1f} ADR from the zones", shown
+    if planned_gap is not None and planned_gap > reach:
+        return "AVOID", "No valid plan", None
     if plan is None or plan.get("rr") is None or plan["rr"] < 1.2:
         why = "Reward:risk below 1.2" if plan and plan.get("rr") is not None else "No valid plan"
         return "AVOID", why, None
@@ -205,12 +211,24 @@ def _nearest_side(zones: list[dict], ltp: float | None) -> dict | None:
     return min(zones, key=dist)
 
 
+def _tag(plan: dict | None, zone: dict | None) -> dict | None:
+    if not plan:
+        return None
+    out = dict(plan)
+    out["zone"] = zone
+    return out
+
+
 def choose_plan(det: dict, trade_side: str, ltp: float | None, adr: float | None,
                 pullback: dict | None, deep: dict | None) -> tuple[dict | None, str | None]:
-    """Plan off the pullback zone when price can reach it. Otherwise the deep zone."""
+    """Plan off the pullback zone when price can reach it. Otherwise the deep zone.
+
+    A plan is only actionable when its own zone is within 0.3 ADR. A far deep
+    zone is not a WATCH just because a nearer zone happens to be close.
+    """
     engine_side = "bullish" if trade_side == "long" else "bearish"
-    pull_plan = _plan_for(det, engine_side, pullback, adr)
-    deep_plan = _plan_for(det, engine_side, deep, adr)
+    pull_plan = _tag(_plan_for(det, engine_side, pullback, adr), pullback)
+    deep_plan = _tag(_plan_for(det, engine_side, deep, adr), deep)
     grade = _grade(det, engine_side)
     reach = (APPROACH_ADR * adr) if adr and adr > 0 else None
 
@@ -221,20 +239,23 @@ def choose_plan(det: dict, trade_side: str, ltp: float | None, adr: float | None
             return True
         return _zone_gap(trade_side, ltp, zone) <= reach
 
+    # Same band can be both the nearest zone and the deep zone.
+    if pullback and deep and pullback["top"] == deep["top"] and pullback["bottom"] == deep["bottom"]:
+        deep_plan = None
+
     if reachable(pullback) and pull_plan and pull_plan["rr"] >= 1.2:
         return pull_plan, grade
-    if deep_plan and deep_plan["rr"] >= 1.2:
+    if reachable(deep) and deep_plan and deep_plan["rr"] >= 1.2:
         return deep_plan, grade
-    if reachable(pullback) and pull_plan:
+    # Close to a zone that does not qualify: say so, don't fall through to a far plan.
+    if reachable(pullback):
         return pull_plan, grade
-    if reachable(deep) and deep_plan:
+    if reachable(deep):
         return deep_plan, grade
-    best = None
     for candidate in (pull_plan, deep_plan):
         if candidate and candidate["rr"] >= 1.2:
-            best = candidate
-            break
-    return best or pull_plan or deep_plan, grade
+            return candidate, grade
+    return pull_plan or deep_plan, grade
 
 
 def _open_trade(raw_signals: list[dict], symbol: str, trade_side: str) -> dict | None:
