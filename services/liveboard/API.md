@@ -55,6 +55,7 @@ The ranked board: top 3 picks and top 20 per side.
   "mode": "replay",
   "market_state": "closed",
   "replay_time": "15:29",
+  "updated_at": "15:29",
   "indices": {
     "nifty":     {"ltp": 25698.9,  "prev_close": 25648.5, "change": 50.4,   "change_pct": 0.197},
     "banknifty": {"ltp": 64118.75, "prev_close": 63275.7, "change": 843.05, "change_pct": 1.332}
@@ -102,6 +103,8 @@ Row fields:
 | `fut_ltp` | current-month futures last price |
 | `fut_premium` | fut_ltp − ltp |
 | `rank` | 1-based position within its side |
+
+`updated_at` is the `HH:MM` IST label of the latest 1-minute bar in the response (the replay clock, or the live state's minute).
 
 `indices.nifty` / `indices.banknifty` can be null if the recorder has no index ticks yet.
 Index `change` is vs previous close.
@@ -198,6 +201,7 @@ A symbol's detectors rerun only when its 1-minute bars change. Distance and the 
   "mode": "replay",
   "tf": "5m",
   "replay_time": "15:05",
+  "updated_at": "15:05",
   "asof": "2026-12-04T15:05:00+05:30",
   "ob_basis": "body",
   "board_side": "bearish",
@@ -247,12 +251,15 @@ Compact rows for the current top 20 bullish and top 20 bearish names. Same `repl
   "mode": "replay",
   "tf": "5m",
   "replay_time": "15:05",
+  "updated_at": "15:05",
   "asof": "2026-12-04T15:05:00+05:30",
   "counts": {"bullish": 20, "bearish": 20, "entry_flags": 1},
   "symbols": [{
     "symbol": "POLYCAB", "side": "bearish", "rank": 12, "ltp": 7335.5, "strength": -0.42,
     "bar_time": "15:05",
-    "nearest_zone": {"kind": "order_block", "zone_id": "ob2", "side": "bearish", "t": "14:35", "top": 7339.5, "bottom": 7333.5, "distance_pct": 0.0},
+    "nearest_zone": {"kind": "order_block", "zone_id": "ob2", "side": "bearish", "t": "14:35", "first_seen": "14:40", "top": 7339.5, "bottom": 7333.5, "distance_pct": 0.0},
+    "buy_zone": null,
+    "sell_zone": {"kind": "order_block", "t": "14:35", "first_seen": "14:40", "top": 7339.5, "bottom": 7333.5, "mid": 7336.5, "members": [{"kind": "order_block", "t": "14:35", "top": 7339.5, "bottom": 7333.5}]},
     "entry_flag": true,
     "entry": {"flag": "pullback into zone", "side": "bearish", "zone_kind": "order_block", "zone_id": "ob2", "entry": 7333.5, "stop": 7341.91, "target": 7305.5, "target_kind": "swing_low", "rr": 3.33}
   }]
@@ -262,15 +269,30 @@ Compact rows for the current top 20 bullish and top 20 bearish names. Same `repl
 
 The zone `entry_flag` is only true on a bar where price is inside the zone. It is not a trade list. Use `/api/signals` for signals that stay on the book after that bar.
 
-`buy_zone` is the base of the day's up-move, not the gap nearest the last price. Active bullish order blocks and fair value gaps whose own top is at or below the 50% level of the session's low-to-high range so far are merged when they overlap or the gap between them is at most 10% of the stock's ADR. The lowest of those bands is `buy_zone`. `sell_zone` is the mirror above the 50% level, the highest band. `kind` is `order_block`, `fvg`, or `merged`. `members` lists the pieces. Either value is null when no band qualifies. Both are computed only from candles up to the requested bar. `nearest_zone` is unchanged.
+`buy_zone` and `sell_zone` are on each `/api/zones/board` row as well as on `/api/zones/{sym}`. `buy_zone` is the base of the day's up-move, not the gap nearest the last price. Active bullish order blocks and fair value gaps whose own top is at or below the 50% level of the session's low-to-high range so far are merged when they overlap or the gap between them is at most 10% of the stock's ADR. The lowest of those bands is `buy_zone`. `sell_zone` is the mirror above the 50% level, the highest band. `kind` is `order_block`, `fvg`, or `merged`. `members` lists the pieces. Either value is null when no band qualifies. Both are computed only from candles up to the requested bar. `nearest_zone` is unchanged.
+
+`updated_at` on `/api/zones/{sym}` and `/api/zones/board` is the `HH:MM` of the latest bar. `first_seen` on an order block, a gap, `nearest_zone`, `buy_zone` and `sell_zone` is the close of the 5-minute candle that formed it (`t` plus 5 minutes). A bar labeled 09:35 is knowable at 09:40.
 
 ### `GET /api/signals`
 
 The day's trade signals. `replay` and `t` match the other routes. A replay of **today** uses the recorder's `bars_1m_<date>.jsonl` when there is no `replay.json` yet, and `t` cuts that session at the requested minute. With no `replay` parameter the feed is the live session.
 
-A signal is written once for a top-10 name, using that side's `buy_zone` or `sell_zone` after a BOS/CHoCH. **Grade A** also had a liquidity sweep before the break. **Grade B** did not. The stop is 5% of that symbol's ADR beyond the far side of the zone. The target is the nearest unswept opposing level (previous day, swing, equal highs/lows, opening range, or the day's high/low). Reward:risk below 1.2 is skipped. The 60-minute pending clock starts when price first trades within 0.3 ADR of the zone, not when the zone is recorded.
+The book is walked once per new 1-minute bar. The cache key is `(mode, session, latest bar minute)`. `/api/signals` and `/api/actions` share that walk, so a poll every few seconds does not recompute the session. The first request of a new minute still walks the symbols once.
 
-`pending` waits for a 5-minute candle that trades to the entry and closes back in the trade's direction. That close makes it `triggered`. After the trigger, trading the target is `target hit` and trading the stop is `stop hit`. It `expired` if it is still pending 60 minutes later, the zone is invalidated, or the clock reaches 15:15. The book is stored at `data/signals/<session>.json`.
+A signal is written once for a top-10 name, using that side's `buy_zone` or `sell_zone` after a BOS/CHoCH. **Grade A** also had a liquidity sweep before the break. **Grade B** did not. The stop is 5% of that symbol's ADR beyond the far side of the zone. The target is the nearest unswept opposing level (previous day, swing, equal highs/lows, opening range, or the day's high/low). Reward:risk below 1.2 is skipped. The 60-minute clock starts when price first trades within 0.3 ADR of the zone, measured from the candle close, not from the minute the zone was first spotted.
+
+`time` is the 5-minute candle open that armed the signal. `shown_at` is when it was knowable: that candle's close, five minutes later. Nothing before `shown_at` can be a fill.
+
+| `status` | meaning |
+|---|---|
+| `waiting_fill` | Knowable, and the limit has not been touched on a later bar. |
+| `filled` | A bar after `shown_at` traded the entry and did not also trade the target or the stop. The trade is open. |
+| `win` | Filled, then a later bar traded the target (the stop is checked first if both print). |
+| `loss` | Filled, then a later bar traded the stop. |
+| `missed` | The entry and the target or the stop printed in the same candle, including the candle that armed the signal. Not a fill. |
+| `expired` | Still `waiting_fill` when the 60-minute clock or 15:15 arrived, the zone closed broken, or a `filled` trade was still open at 15:15. |
+
+`summary.wins` and `summary.losses` count only `win` and `loss`. `summary.filled` is wins + losses + trades still `filled`. `summary.open` is `waiting_fill` plus `filled`. `summary.missed` and `summary.expired` are separate. The book is stored at `data/signals/<session>.json` (not in git).
 
 ```json
 {
@@ -278,19 +300,77 @@ A signal is written once for a top-10 name, using that side's `buy_zone` or `sel
   "mode": "replay",
   "replay_time": "15:15",
   "through": "15:15",
-  "summary": {"count": 4, "wins": 1, "losses": 1, "open": 0, "expired": 2},
+  "updated_at": "15:15",
+  "summary": {"count": 4, "wins": 1, "losses": 1, "open": 0, "filled": 2, "missed": 0, "expired": 2},
   "signals": [{
     "id": "2026-12-04:POLYCAB:14:35:bearish",
-    "symbol": "POLYCAB", "side": "bearish", "grade": "A", "rank": 4, "time": "14:35",
+    "symbol": "POLYCAB", "side": "bearish", "grade": "A", "rank": 4,
+    "time": "14:35", "shown_at": "14:40",
     "zone": {"kind": "order_block", "t": "14:20", "top": 7340.0, "bottom": 7333.0},
     "entry": 7333.0, "stop": 7351.0, "target": 7305.5, "target_kind": "day_low", "rr": 1.53,
     "structure_kind": "BOS", "structure_t": "14:25", "sweep_kind": "swing_high", "sweep_t": "13:40",
-    "status": "target hit", "status_time": "14:55", "trigger_time": "14:40"
+    "status": "win", "status_time": "15:00", "fill_time": "14:45"
   }]
 }
 ```
 
-`summary.wins` is target hits, `losses` is stop hits, `open` is pending plus triggered.
+`side` on a signal stays `bullish` or `bearish`. `fill_time` is null until status is `filled`, `win` or `loss`.
+
+### `GET /api/actions`
+
+One row for each of the top 10 bullish names (`side: "long"`) and the top 10 bearish names (`side: "short"`). Same `replay` and `t` as the other routes. Computed in the same once-per-minute walk as `/api/signals`.
+
+`updated_at` on the payload and on each row is the latest bar's `HH:MM`.
+
+| field | meaning |
+|---|---|
+| `symbol` | NSE symbol |
+| `side` | `long` or `short` |
+| `state` | `WAIT`, `WATCH`, `ENTER`, `IN_TRADE`, or `AVOID` |
+| `reason` | one plain-English line |
+| `ltp` | last price |
+| `pullback_zone` | `{top, bottom}` of the nearest active zone in the trade direction, or null |
+| `deep_zone` | `{top, bottom}` of `buy_zone` (long) or `sell_zone` (short), or null |
+| `plan` | `{entry, stop, target, rr, valid_until}` for the plan below, or null |
+| `distance_to_entry_pct` | \|ltp − entry\| / ltp × 100, or null |
+| `distance_adr` | \|ltp − entry\| / ADR, or null |
+| `grade` | `A` if a sweep preceded the latest BOS/CHoCH, `B` if the break had no sweep, otherwise null |
+| `updated_at` | `HH:MM` |
+
+The plan uses the pullback zone when price is within 0.3 ADR of it and that zone's reward:risk is at least 1.2. Otherwise it uses the deep zone when that plan's reward:risk is at least 1.2. The deep zone is still reported on the row either way. Entry is the near edge (long: zone top, short: zone bottom). Stop is 5% of ADR beyond the far edge. Target is the nearest unswept opposing level. `valid_until` is `14:30` for a new entry and `15:15` while a trade is open.
+
+| state | when |
+|---|---|
+| `WAIT` | Before 09:45, reason exactly `Zones still forming`. Also when price is more than 0.3 ADR from both zones. |
+| `WATCH` | Within 0.3 ADR of a zone whose plan has reward:risk ≥ 1.2, and price is not yet at the entry. Reason tells you to place the limit. |
+| `ENTER` | Price is within 0.05 ADR of the entry and not through the stop. |
+| `IN_TRADE` | This symbol's signal is `filled` and still open. `reason` includes the live P&L in R, for example `In trade: +0.4R`. |
+| `AVOID` | The zone is broken, reward:risk is under 1.2, price is through the stop, or it is 14:30 or later and the name is not in a trade (`No new entries after 14:30`). |
+
+```json
+{
+  "session": "2026-12-08",
+  "mode": "replay",
+  "replay_time": "11:30",
+  "updated_at": "11:30",
+  "symbols": [{
+    "symbol": "TATAELXSI",
+    "side": "long",
+    "state": "WATCH",
+    "reason": "Place a limit at 3972, stop 3955, target 4030 (1.9R)",
+    "ltp": 4010.0,
+    "pullback_zone": {"top": 3980.1, "bottom": 3964.0},
+    "deep_zone": {"top": 3980.1, "bottom": 3964.0},
+    "plan": {"entry": 3972.0, "stop": 3955.0, "target": 4030.0, "rr": 1.9, "valid_until": "14:30"},
+    "distance_to_entry_pct": 0.95,
+    "distance_adr": 0.34,
+    "grade": "B",
+    "updated_at": "11:30"
+  }]
+}
+```
+
+The numbers in that example are the shape of the payload, not a live print.
 
 ## Errors
 | code | body | when |
@@ -302,5 +382,5 @@ A signal is written once for a top-10 name, using that side's `buy_zone` or `sel
 | 503 | `{"detail":"no data yet"}` | no live and no replay data |
 
 ## Not in v1
-Alerts, sector filter endpoint. Planned for later.
+Push alerts and a sector filter endpoint. Planned for later. Nothing in this API places an order.
 

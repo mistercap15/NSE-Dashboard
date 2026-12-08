@@ -1,19 +1,18 @@
 """Persistent intraday signals from the zone engine.
 
-A setup is recorded once, then kept for the session:
+A setup is recorded once, then kept for the session. A result counts only
+after the signal was knowable (the 5-minute candle close):
 
-  pending     waiting for a 5-minute close that reacts off the entry
-  triggered   that close happened; the trade is on
-  target hit  price traded the target after the trigger
-  stop hit    price traded the stop after the trigger
-  expired     still pending 60 minutes later, the zone was invalidated,
-              or the clock reached 15:15
+  waiting_fill  limit not touched yet
+  filled        a later bar touched the entry and did not also hit target or stop
+  win / loss    filled, then a later bar hit the target or the stop
+  missed        entry and target or stop printed in the same candle
+  expired       never filled in time, the zone broke, or the clock reached 15:15
 
 Grade A is sweep, then BOS/CHoCH, then the deep buy or sell zone
 (the base of the day's range, not the gap nearest price). Grade B is the
 same without the sweep. Only the top 10 names on the matching side qualify.
-The 60-minute pending clock starts when price trades within 0.3 ADR of that
-zone, not when the zone is first recorded.
+The 60-minute clock starts when price trades within 0.3 ADR of that zone.
 """
 
 from __future__ import annotations
@@ -41,7 +40,12 @@ SIGNAL_CONFIG = {
     "min_zone_mult": 0.15,
 }
 
-TERMINAL = ("target hit", "stop hit", "expired")
+# waiting_fill: known, limit not touched yet
+# filled: limit touched on a later bar, trade still open
+# win / loss: filled, then target or stop on a bar after the fill
+# missed: entry and target or stop printed inside the same candle (not a real fill)
+# expired: never filled in time, zone broke, or the session closed
+TERMINAL = ("win", "loss", "missed", "expired")
 
 
 def _hhmm(t: str) -> str:
@@ -181,10 +185,22 @@ def _near_zone(sig: dict, candle: dict) -> bool:
     return candle["h"] >= zone["bottom"] - reach
 
 
-def _confirm(side: str, candle: dict, entry: float) -> bool:
+def _touched_entry(side: str, candle: dict, entry: float) -> bool:
     if side == "bullish":
-        return candle["l"] <= entry and candle["c"] > candle["o"] and candle["c"] >= entry
-    return candle["h"] >= entry and candle["c"] < candle["o"] and candle["c"] <= entry
+        return candle["l"] <= entry
+    return candle["h"] >= entry
+
+
+def _hit_stop(side: str, candle: dict, stop: float) -> bool:
+    if side == "bullish":
+        return candle["l"] <= stop
+    return candle["h"] >= stop
+
+
+def _hit_target(side: str, candle: dict, target: float) -> bool:
+    if side == "bullish":
+        return candle["h"] >= target
+    return candle["l"] <= target
 
 
 def advance(sig: dict, candle: dict | None, t: str, config: dict | None = None) -> None:
@@ -205,49 +221,48 @@ def advance(sig: dict, candle: dict | None, t: str, config: dict | None = None) 
     side = sig["side"]
     entry, stop, target = sig["entry"], sig["stop"], sig["target"]
     zone = sig["zone"]
-    if sig["status"] == "pending":
-        # Deep zones sit at the base. The hour starts when price first trades
-        # within 0.3 ADR of the band, not when the band is first spotted.
-        if not sig.get("expire_at") and _near_zone(sig, candle):
-            sig["expire_at"] = _plus(t, int(cfg["expire_minutes"]))
-            sig["clock_started"] = t
-        elif sig.get("expire_at") and t >= sig["expire_at"] and t != sig.get("clock_started"):
-            sig["status"] = "expired"
-            sig["status_time"] = t
-            return
-        if side == "bullish" and candle["c"] < zone["bottom"]:
-            sig["status"] = "expired"
-            sig["status_time"] = t
-            return
-        if side == "bearish" and candle["c"] > zone["top"]:
-            sig["status"] = "expired"
-            sig["status_time"] = t
-            return
-        if not _confirm(side, candle, entry):
-            return
-        # A confirming close that also runs the stop never gets on.
-        failed = (side == "bullish" and candle["l"] <= stop) or (side == "bearish" and candle["h"] >= stop)
-        sig["status"] = "stop hit" if failed else "triggered"
-        sig["status_time"] = t
-        if sig["status"] == "triggered":
-            sig["trigger_time"] = t
-            hit = (side == "bullish" and candle["h"] >= target) or (side == "bearish" and candle["l"] <= target)
-            if hit:
-                sig["status"] = "target hit"
+    knowable = sig.get("shown_at") or _plus(sig.get("time") or t, 5)
+    # The signal candle itself is not a fill. If it already ran entry and
+    # the target or the stop, the move was over before it could be traded.
+    if t == sig.get("time"):
+        if _touched_entry(side, candle, entry) and (
+            _hit_stop(side, candle, stop) or _hit_target(side, candle, target)
+        ):
+            sig["status"] = "missed"
+            sig["status_time"] = knowable
+        elif not sig.get("expire_at") and _near_zone(sig, candle):
+            sig["clock_started"] = knowable
+            sig["expire_at"] = _plus(knowable, int(cfg["expire_minutes"]))
         return
-    if sig["status"] == "triggered":
-        if side == "bullish":
-            if candle["l"] <= stop:
-                sig["status"] = "stop hit"
-            elif candle["h"] >= target:
-                sig["status"] = "target hit"
-        else:
-            if candle["h"] >= stop:
-                sig["status"] = "stop hit"
-            elif candle["l"] <= target:
-                sig["status"] = "target hit"
-        if sig["status"] != "triggered":
-            sig["status_time"] = t
+    if sig["status"] == "waiting_fill":
+        if not sig.get("expire_at") and _near_zone(sig, candle):
+            sig["clock_started"] = _plus(t, 5)
+            sig["expire_at"] = _plus(sig["clock_started"], int(cfg["expire_minutes"]))
+        # A limit that trades on this bar is a fill even if the hour also ends here.
+        # A close through the zone without a fill, or a clock that runs out, expires it.
+        if _touched_entry(side, candle, entry):
+            if _hit_stop(side, candle, stop) or _hit_target(side, candle, target):
+                sig["status"] = "missed"
+            else:
+                sig["status"] = "filled"
+                sig["fill_time"] = _plus(t, 5)
+            sig["status_time"] = _plus(t, 5)
+            return
+        if (side == "bullish" and candle["c"] < zone["bottom"]) or (side == "bearish" and candle["c"] > zone["top"]):
+            sig["status"] = "expired"
+            sig["status_time"] = _plus(t, 5)
+            return
+        if sig.get("expire_at") and _plus(t, 5) >= sig["expire_at"] and _plus(t, 5) != sig.get("clock_started"):
+            sig["status"] = "expired"
+            sig["status_time"] = _plus(t, 5)
+        return
+    if sig["status"] == "filled":
+        if _hit_stop(side, candle, stop):
+            sig["status"] = "loss"
+        elif _hit_target(side, candle, target):
+            sig["status"] = "win"
+        if sig["status"] != "filled":
+            sig["status_time"] = _plus(t, 5)
 
 
 def _new_signal(session: str, sym: str, rank: int, t: str, plan: dict, cfg: dict) -> dict:
@@ -274,9 +289,10 @@ def _new_signal(session: str, sym: str, rank: int, t: str, plan: dict, cfg: dict
         "structure_t": plan["structure_t"],
         "sweep_kind": plan["sweep_kind"],
         "sweep_t": plan["sweep_t"],
-        "status": "pending",
-        "status_time": t,
-        "trigger_time": None,
+        "status": "waiting_fill",
+        "status_time": _plus(t, 5),
+        "shown_at": _plus(t, 5),
+        "fill_time": None,
         "approach": plan.get("approach") or 0.0,
         "clock_started": None,
         "expire_at": None,
@@ -356,14 +372,16 @@ def run_session(book: dict[str, dict], session: str, config: dict | None = None,
 
 
 def summary(signals: list[dict]) -> dict:
-    wins = sum(1 for s in signals if s["status"] == "target hit")
-    losses = sum(1 for s in signals if s["status"] == "stop hit")
-    open_ = sum(1 for s in signals if s["status"] in ("pending", "triggered"))
+    """Wins and losses count only trades that filled on a later bar."""
+    wins = sum(1 for s in signals if s["status"] == "win")
+    losses = sum(1 for s in signals if s["status"] == "loss")
     return {
         "count": len(signals),
         "wins": wins,
         "losses": losses,
-        "open": open_,
+        "open": sum(1 for s in signals if s["status"] in ("waiting_fill", "filled")),
+        "filled": wins + losses + sum(1 for s in signals if s["status"] == "filled"),
+        "missed": sum(1 for s in signals if s["status"] == "missed"),
         "expired": sum(1 for s in signals if s["status"] == "expired"),
     }
 
@@ -377,6 +395,7 @@ def _pub(sig: dict) -> dict:
         "grade": sig["grade"],
         "rank": sig["rank"],
         "time": sig["time"],
+        "shown_at": sig.get("shown_at") or _plus(sig["time"], 5),
         "zone": {
             "kind": zone["kind"],
             "t": zone["t"],
@@ -394,7 +413,7 @@ def _pub(sig: dict) -> dict:
         "sweep_t": sig.get("sweep_t"),
         "status": sig["status"],
         "status_time": sig.get("status_time"),
-        "trigger_time": sig.get("trigger_time"),
+        "fill_time": sig.get("fill_time"),
     }
 
 
@@ -476,22 +495,73 @@ def book_from_source(src, t: str | None, book_prev: dict | None) -> tuple[dict, 
     return out, end
 
 
-def feed(src, mode: str, session: str, t: str | None, book_prev: dict | None, data_root: Path | str | None) -> dict:
+_PACK: dict[tuple, dict] = {}
+
+
+def session_minute(src, t: str | None) -> str:
+    """Latest completed bar minute, without building 5-minute books."""
+    if getattr(src, "kind", None) == "replay":
+        minutes = getattr(src, "minutes", None) or []
+        if not minutes:
+            return _hhmm(t) if t else ""
+        return src.clamp(t) if t else minutes[-1]
+    minutes: list[str] = []
+    if hasattr(src, "bars"):
+        minutes, _ = src.bars()
+    nt = _hhmm(t) if t else None
+    if nt:
+        minutes = [m for m in minutes if m <= nt]
+    if minutes:
+        return minutes[-1]
+    if not t and hasattr(src, "state"):
+        asof = (src.state() or {}).get("asof") or ""
+        if isinstance(asof, str) and "T" in asof:
+            return asof.split("T")[1][:5]
+    return _hhmm(t) if t else ""
+
+
+def _trim_pack(session: str, key: tuple) -> None:
+    if len(_PACK) <= 8:
+        return
+    for old in list(_PACK):
+        if old[1] == session and old != key:
+            _PACK.pop(old, None)
+
+
+def load_pack(src, mode: str, session: str, t: str | None, book_prev: dict | None, data_root: Path | str | None) -> dict:
+    """Walk the session once per (mode, session, minute). Later polls reuse it."""
+    minute = session_minute(src, t)
+    key = (mode, session, minute or "")
+    hit = _PACK.get(key)
+    if hit is not None and "signals" in hit:
+        return hit
     book, end = book_from_source(src, t, book_prev)
-    through = _hhmm(t) if t else end
+    through = minute or end
     if through and end and through > end:
         through = end
     signals = run_session(book, session, through=through or end)
+    payload = {
+        "session": session,
+        "mode": mode,
+        "replay_time": through if mode == "replay" else None,
+        "through": through or end,
+        "updated_at": through or end,
+        "summary": summary(signals),
+        "signals": [_pub(s) for s in signals],
+    }
+    slot = {"book": book, "raw": signals, "signals": payload, "through": through or end}
+    _PACK[key] = slot
+    _trim_pack(session, key)
     if data_root is not None and session:
         try:
             save_signals(data_root, session, through or end, signals)
         except Exception:
             pass
-    return {
-        "session": session,
-        "mode": mode,
-        "replay_time": through if mode == "replay" else None,
-        "through": through or end,
-        "summary": summary(signals),
-        "signals": [_pub(s) for s in signals],
-    }
+    return slot
+
+
+def feed(src, mode: str, session: str, t: str | None, book_prev: dict | None, data_root: Path | str | None) -> dict:
+    slot = load_pack(src, mode, session, t, book_prev, data_root)
+    out = dict(slot["signals"])
+    out["mode"] = mode
+    return out
