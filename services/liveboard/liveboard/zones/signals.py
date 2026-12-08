@@ -371,6 +371,12 @@ def _pub(sig: dict) -> dict:
         "status_time": sig.get("status_time"),
         "fill_time": sig.get("fill_time"),
         "reason": sig.get("reason"),
+        "confirm_time": sig.get("confirm_time"),
+        "entry_time": sig.get("entry_time"),
+        "exit_time": sig.get("exit_time"),
+        "exit_price": r2(sig.get("exit_price")),
+        "r": sig.get("r"),
+        "result": sig.get("result"),
         "deep_zone": None if not sig.get("deep_zone") else {
             "top": r2(sig["deep_zone"].get("top")),
             "bottom": r2(sig["deep_zone"].get("bottom")),
@@ -511,6 +517,8 @@ def load_pack(src, mode: str, session: str, t: str | None, book_prev: dict | Non
         "replay_time": through if mode == "replay" else None,
         "through": through or end,
         "updated_at": stamp,
+        "rule_version": "confirm-v1",
+        "paper_test": True,
         "summary": summary(signals),
         "signals": [_pub(s) for s in signals],
     }
@@ -520,6 +528,11 @@ def load_pack(src, mode: str, session: str, t: str | None, book_prev: dict | Non
     if data_root is not None and session:
         try:
             save_signals(data_root, session, through or end, signals)
+        except Exception:
+            pass
+        try:
+            from ..papertest import save_paper
+            save_paper(data_root, session, signals, stamp)
         except Exception:
             pass
     return slot

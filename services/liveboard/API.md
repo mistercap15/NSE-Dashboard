@@ -277,22 +277,25 @@ The zone `entry_flag` is only true on a bar where price is inside the zone. It i
 
 The day's trade signals. `replay` and `t` match the other routes. A replay of **today** uses the recorder's `bars_1m_<date>.jsonl` when there is no `replay.json` yet, and `t` cuts that session at the requested minute. With no `replay` parameter the feed is the live session.
 
-The book is walked once per new 1-minute bar. The cache key is `(mode, session, latest bar minute)`. `/api/signals` and `/api/actions` share that walk, so a poll every few seconds does not recompute the session. The first request of a new minute still walks the symbols once.
+The book is walked once per new 1-minute bar. The cache key is `(mode, session, latest bar minute)`. `/api/signals` and `/api/actions` share that walk. Both responses include `rule_version: "confirm-v1"` and `paper_test: true`. This is a paper test: nothing places an order.
 
-A signal is the same plan as `/api/actions`. It is written when a top-10 name's action **first** becomes `WATCH` or `ENTER`: the pullback zone (or the deep zone, when that is the zone price can actually reach) has reward:risk of at least 1.2. **Grade A** had a liquidity sweep before the latest BOS/CHoCH. **Grade B** did not. The stop is 5% of that symbol's ADR beyond the far side of the zone. The target is the nearest unswept opposing level (previous day, swing, equal highs/lows, opening range, or the day's high/low). No new idea before 09:45 or at/after 14:30. One finished winner or loser per symbol per day; an idea that expired or was missed can be replaced if price sets up again.
+**confirm-v1.** One idea per stock per side per day, the first only. It is created from 09:45, and not at or after 11:30, when a top-10 name is within 0.3 ADR of the nearest active zone in the trade direction (the pullback zone) and that zone's provisional plan has reward:risk of at least 1.2. **Grade A** had a liquidity sweep before the latest BOS/CHoCH. **Grade B** did not. The stop is 5% of ADR beyond the far side of the zone. `deep_zone` is the base of the day's range, kept as a reference, not the order.
 
-`zone` is the band the limit is planned from. `deep_zone` is the base of the day's range when that is a different, better price; otherwise null. `time` is the 5-minute candle open that armed the signal. `shown_at` is when it was knowable: that candle's close, five minutes later. Nothing before `shown_at` can be a fill.
+Ideas and plan changes use only 5-minute candles that have **closed** by `t` (the candle's end is `t` of the label plus 5 minutes, and that end is `<= t`). Last prices and distances still use the latest minute. A replay at `t` never returns an idea whose `shown_at` is after `t`.
 
-The 60-minute clock starts at that first approach (`shown_at`), not when a far zone was first spotted. The idea stays `waiting_fill` while the close is still within 0.3 ADR of its zone, even if the hour has passed. The accepted plan is not re-priced every bar. It expires, with `reason`, when the zone breaks, price closes through the stop, price leaves the zone after the hour (`Left the zone`), or the clock reaches 15:15 (`Session closed`). A `filled` trade still open at 15:15 expires the same way.
+After `shown_at`, price must trade into the zone (long: low ≤ zone top, short: high ≥ zone bottom). A 5-minute candle must then close back out in the trade direction (long: close > zone top, short: close < zone bottom). The same candle may do both. The fill is the **open of the next 5-minute candle**. The target is recomputed at that open: the nearest unswept opposing level, including the day's high or low. Reward:risk under 1.2 cancels the idea with reason `RR too low at entry`. A candle labelled 11:30 or later cannot fill. The last possible entry is the open of the candle labelled 11:25. An idea still waiting then expires with reason `Past entry window`.
+
+Before confirmation the idea also expires if the zone closes broken (`Zone broken`) or the close stays more than 0.3 ADR away from the zone for 60 minutes (`Left the zone`). After the fill, stop is checked before target on each closed bar, except a bar that closes through the target is a win. A trade still open at 15:15 expires with reason `Session closed` and a mark-to-market R.
 
 | `status` | meaning |
 |---|---|
-| `waiting_fill` | Knowable, and the limit has not been touched on a later bar. |
-| `filled` | A bar after `shown_at` traded the entry and did not also trade the target or the stop. The trade is open. |
-| `win` | Filled, then a later bar traded the target (the stop is checked first if both print). |
-| `loss` | Filled, then a later bar traded the stop. |
-| `missed` | The entry and the target or the stop printed in the same candle, including the candle that armed the signal. Not a fill. |
-| `expired` | See `reason`: `Zone broken`, `Price is through the stop`, `Left the zone`, or `Session closed`. |
+| `waiting_fill` | Idea is live and price has not yet closed back out of the zone. |
+| `confirming` | Price has traded into the zone. Waiting for a close back out. |
+| `filled` | Entered at the next candle's open. The trade is still open. |
+| `win` | Filled, then a later close reached the target. |
+| `loss` | Filled, then price traded the stop. |
+| `missed` | The next open was already through the stop. Reason `Zone already ran`. Not a fill. |
+| `expired` | See `reason`: `Zone broken`, `Left the zone`, `Past entry window`, `RR too low at entry`, or `Session closed`. |
 
 `summary.wins` and `summary.losses` count only `win` and `loss`. `summary.filled` is wins + losses + trades still `filled`. `summary.open` is `waiting_fill` plus `filled`. `summary.missed` and `summary.expired` are separate. The book is stored at `data/signals/<session>.json` (not in git).
 
@@ -303,6 +306,8 @@ The 60-minute clock starts at that first approach (`shown_at`), not when a far z
   "replay_time": "15:15",
   "through": "15:15",
   "updated_at": "15:15",
+  "rule_version": "confirm-v1",
+  "paper_test": true,
   "summary": {"count": 4, "wins": 1, "losses": 1, "open": 0, "filled": 2, "missed": 0, "expired": 2},
   "signals": [{
     "id": "2026-12-04:POLYCAB:14:35:bearish",
@@ -317,7 +322,7 @@ The 60-minute clock starts at that first approach (`shown_at`), not when a far z
 }
 ```
 
-`side` on a signal stays `bullish` or `bearish`. `fill_time` is null until status is `filled`, `win` or `loss`. `reason` is null unless the status is `expired` or `missed`. An `ENTER` row on `/api/actions` is the same plan as an idea that is `waiting_fill` or `filled` for that symbol.
+`side` on a signal stays `bullish` or `bearish`. `fill_time` is the label of the entry candle, and is null until the open is taken. `reason` is null unless the status is `expired` or `missed`. `confirm_time` is the close of the candle that closed back out of the zone.
 
 ### `GET /api/actions`
 
@@ -329,7 +334,7 @@ One row for each of the top 10 bullish names (`side: "long"`) and the top 10 bea
 |---|---|
 | `symbol` | NSE symbol |
 | `side` | `long` or `short` |
-| `state` | `WAIT`, `WATCH`, `ENTER`, `IN_TRADE`, or `AVOID` |
+| `state` | `WATCH`, `CONFIRMING`, `ENTER`, `IN_TRADE`, or `AVOID` |
 | `reason` | one plain-English line |
 | `ltp` | last price |
 | `pullback_zone` | `{top, bottom}` of the nearest active zone in the trade direction, or null |
@@ -340,15 +345,15 @@ One row for each of the top 10 bullish names (`side: "long"`) and the top 10 bea
 | `grade` | `A` if a sweep preceded the latest BOS/CHoCH, `B` if the break had no sweep, otherwise null |
 | `updated_at` | `HH:MM` |
 
-The plan uses the pullback zone when price is within 0.3 ADR of it and that zone's reward:risk is at least 1.2. Otherwise it uses the deep zone when that plan's reward:risk is at least 1.2. The deep zone is still reported on the row either way. Entry is the near edge (long: zone top, short: zone bottom). Stop is 5% of ADR beyond the far edge. Target is the nearest unswept opposing level. `valid_until` is `14:30` for a new entry and `15:15` while a trade is open.
+`pullback_zone` on a live idea is the zone the order is planned from. `deep_zone` is the better-price reference. A `WATCH`, `CONFIRMING`, or `ENTER` row always has a live idea behind it. `valid_until` on a new idea is `11:25`, the last entry candle.
 
 | state | when |
 |---|---|
-| `WAIT` | Before 09:45, reason exactly `Zones still forming`. Also when price is more than 0.3 ADR from both zones. |
-| `WATCH` | Within 0.3 ADR of a zone whose plan has reward:risk ≥ 1.2, and price is not yet at the entry. Reason tells you to place the limit. |
-| `ENTER` | Price is within 0.05 ADR of the entry and not through the stop. The same symbol has an idea on `/api/signals` in `waiting_fill` or `filled`, with this entry, stop and target. |
-| `IN_TRADE` | This symbol's signal is `filled` and still open. `reason` includes the live P&L in R, for example `In trade: +0.4R`. |
-| `AVOID` | The zone is broken, reward:risk is under 1.2, price is through the stop, or it is 14:30 or later and the name is not in a trade (`No new entries after 14:30`). |
+| `WATCH` | The idea is live and price has not traded into the zone. Reason: `Wait for a 5-min candle to close back out of the zone`. |
+| `CONFIRMING` | Price is in the zone and has not closed back out. Reason: `In the zone - wait for the close`. |
+| `ENTER` | A candle has closed back out. Entry is the next candle's open, or the latest price until that candle starts. Stop and the recomputed target are on the plan. |
+| `IN_TRADE` | Filled and still open. `reason` includes the live P&L in R, for example `In trade: +0.4R`. |
+| `AVOID` | No live idea. Before 09:45 the reason is `Zones still forming`. At or after 11:30 with nothing working it is `No new entries after 11:30`. A missed idea is `Zone already ran`. Any other finished idea for that side today is `Already traded today`. The plan is null. |
 
 ```json
 {
@@ -356,6 +361,8 @@ The plan uses the pullback zone when price is within 0.3 ADR of it and that zone
   "mode": "replay",
   "replay_time": "11:30",
   "updated_at": "11:30",
+  "rule_version": "confirm-v1",
+  "paper_test": true,
   "symbols": [{
     "symbol": "TATAELXSI",
     "side": "long",
@@ -375,6 +382,36 @@ The plan uses the pullback zone when price is within 0.3 ADR of it and that zone
 
 The numbers in that example are the shape of the payload, not a live print.
 
+### `GET /api/papertest`
+
+Running paper-test scorecard for `confirm-v1`. Reads `data/papertest/<session>.json` (not in git). The service rewrites today's file on each new minute. `backfilled: true` marks a day written by `backfill_papertest.py` from stored bars rather than from the live session.
+
+`net_r` sums R on fills only. A win's R is the reward:risk at the actual entry. A loss is −1. A trade still open at 15:15 is expired with its mark-to-market R and counts as a fill. An idea that never filled has R 0 and counts as expired, not as a fill. `net_r_after_costs` subtracts 0.1R per fill. `win_rate` is wins / fills. `target_trades` is 100.
+
+```json
+{
+  "rule_version": "confirm-v1",
+  "paper_test": true,
+  "target_trades": 100,
+  "sessions": 3,
+  "ideas": 78,
+  "fills": 28,
+  "wins": 12,
+  "losses": 12,
+  "expired": 54,
+  "net_r": 8.82,
+  "net_r_after_costs": 6.02,
+  "win_rate": 0.429,
+  "avg_r": 0.32,
+  "max_losing_streak": 4,
+  "days": [
+    {"session": "2026-12-04", "backfilled": true, "closed": true, "ideas": 27, "fills": 11, "wins": 6, "losses": 3, "expired": 18, "net_r": 5.64, "net_r_after_costs": 4.54}
+  ]
+}
+```
+
+The numbers above are the shape of the payload. The replay section of a change note has the exact run.
+
 ## Errors
 | code | body | when |
 |---|---|---|
@@ -385,5 +422,5 @@ The numbers in that example are the shape of the payload, not a live print.
 | 503 | `{"detail":"no data yet"}` | no live and no replay data |
 
 ## Not in v1
-Push alerts and a sector filter endpoint. Planned for later. Nothing in this API places an order.
+Push alerts and a sector filter endpoint. Planned for later. Nothing in this API places an order. confirm-v1 is a paper test only.
 

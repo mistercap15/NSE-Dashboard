@@ -18,7 +18,7 @@ Reads the recorder output (read-only):
 - `/opt/livefeed/prev_ohlc.json` — previous trading day's cash OHLC (PDH/PDL). The morning refresh writes it from the daily candles it just downloaded (`cache/daily/<SYM>_eq.json` is the same history). `fetch-prev-ohlc --session YYYY-MM-DD` does that download now. `write-prev-ohlc` only reads a cache that already exists.
 
 ## Zones
-`GET /api/zones/{sym}` and `GET /api/zones/board` (see `API.md`). Cash 5-minute order blocks (candle body), fair value gaps, liquidity and BOS/CHoCH. `GET /api/signals` records an idea when `/api/actions` first says WATCH or ENTER, with that same plan (`waiting_fill`, `filled`, `win`, `loss`, `missed`, `expired`) in `data/signals/<session>.json`. A repeat poll of the same minute is served from memory. `GET /api/actions` is one plain-English row per top-10 name. No new Python packages for the service. Tests and the chart script need the dev file:
+`GET /api/zones/{sym}` and `GET /api/zones/board` (see `API.md`). Cash 5-minute order blocks (candle body), fair value gaps, liquidity and BOS/CHoCH. `GET /api/signals` and `GET /api/actions` share the confirm-v1 paper-test rule (one idea per stock per side, entry on the next candle's open after a close back out of the zone, no fill from 11:30). Outcomes are written to `data/papertest/<session>.json` (not in git). `GET /api/papertest` is the running scorecard. Backfill the first three sessions with `python backfill_papertest.py`. A repeat poll of the same minute is served from memory. No new Python packages for the service. Tests and the chart script need the dev file:
 
 ```bash
 pip install -r requirements-dev.txt
