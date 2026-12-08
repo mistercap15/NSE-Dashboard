@@ -29,15 +29,15 @@ def test_routes_include_signals():
     assert paths.index("/api/zones/board") < paths.index("/api/zones/{sym}")
 
 
-def test_signal_is_kept_and_can_hit_the_target():
-    # One name, so it is the whole board. Lookback 1 so a short series has swings.
+def test_a_far_zone_is_not_an_idea_until_price_is_there():
+    # Price leaves the base and never comes back within 0.3 ADR. No idea.
     times = _times(12)
     rows = [
         (10.0, 11.0, 9.8, 10.6),
-        (10.6, 16.0, 10.4, 15.6),  # swing high left unswept (the break closes beyond it)
+        (10.6, 16.0, 10.4, 15.6),
         (15.6, 15.7, 12.0, 12.2),
-        (12.2, 12.3, 9.9, 10.1),   # down candle, the base order block
-        (10.1, 16.8, 10.0, 16.4),  # breaks that swing high and arms the deep zone
+        (12.2, 12.3, 9.9, 10.1),
+        (10.1, 16.8, 10.0, 16.4),
         (16.4, 16.6, 15.8, 16.2),
         (16.2, 16.4, 15.4, 16.0),
         (16.0, 16.7, 15.6, 16.5),
@@ -46,15 +46,7 @@ def test_signal_is_kept_and_can_hit_the_target():
     candles = [_bar(times[i], *rows[i]) for i in range(len(rows))]
     book = {"AAA": {"open": 10.0, "adr": 2.0, "prev": {"high": 18.0, "low": 8.0, "close": 10.0}, "candles": candles}}
     cfg = {"swing_lookback": 1, "displacement_mult": 1.2, "min_zone_mult": 0.05, "fvg_min_mult": 5, "top_n": 10}
-    signals = run_session(book, "2026-12-04", cfg)
-    assert len(signals) == 1
-    sig = signals[0]
-    assert sig["symbol"] == "AAA" and sig["side"] == "bullish"
-    assert sig["grade"] in ("A", "B")
-    # The setup stays on the book after the bar that found it, and it resolves.
-    assert sig["status"] in ("win", "loss", "filled", "missed", "waiting_fill")
-    assert sig.get("shown_at") and sig["shown_at"] != sig["time"]
-    assert summary(signals)["count"] == 1
+    assert run_session(book, "2026-12-04", cfg) == []
 
 
 def test_pending_signal_expires_after_an_hour():
@@ -177,7 +169,31 @@ def test_pending_clock_starts_on_approach_not_on_creation():
     advance(sig, {"t": "11:00", "o": 104, "h": 105, "l": 102, "c": 103}, "11:00")
     assert sig["clock_started"] == "11:05" and sig["expire_at"] == "12:05"
     advance(sig, {"t": "12:00", "o": 103, "h": 104, "l": 102.5, "c": 103.5}, "12:00")
-    assert sig["status"] == "expired"
+    assert sig["status"] == "expired" and sig["reason"] == "Left the zone"
+
+
+def test_clock_does_not_expire_while_price_stays_near_the_zone():
+    sig = {
+        "status": "waiting_fill",
+        "status_time": "10:05",
+        "time": "10:00",
+        "shown_at": "10:05",
+        "expire_at": "11:05",
+        "clock_started": "10:05",
+        "approach": 5.0,
+        "side": "bullish",
+        "entry": 100.0,
+        "stop": 97.0,
+        "target": 110.0,
+        "zone": {"top": 100.0, "bottom": 98.0},
+        "reason": None,
+    }
+    # An hour later the close is still 2 points from the zone. Keep the idea.
+    advance(sig, {"t": "11:00", "o": 102, "h": 103, "l": 101.5, "c": 102}, "11:00")
+    assert sig["status"] == "waiting_fill"
+    # Close leaves the approach band after the hour. Now it expires.
+    advance(sig, {"t": "11:10", "o": 108, "h": 112, "l": 107, "c": 110}, "11:10")
+    assert sig["status"] == "expired" and sig["reason"] == "Left the zone"
 
 
 def test_same_candle_target_is_missed_and_does_not_count_as_a_win():
