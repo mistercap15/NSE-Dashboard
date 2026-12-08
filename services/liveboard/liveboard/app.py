@@ -4,6 +4,7 @@ GET /api/health
 GET /api/board            [?replay=YYYY-MM-DD&t=HH:MM]
 GET /api/board/flow       [?replay=YYYY-MM-DD&t=HH:MM&step=1]
 GET /api/symbol/{sym}     [?replay=YYYY-MM-DD&t=HH:MM]
+GET /api/actions          [?replay=YYYY-MM-DD&t=HH:MM]
 GET /api/stream           [?replay=YYYY-MM-DD&t=HH:MM]   Server-Sent Events
 
 Auth: optional. When LIVEBOARD_KEY is unset every request is allowed
@@ -29,6 +30,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from .engine import IST, market_state, now_ist, r2, rank_rows, split_sides, with_rank
 from .sources import LiveSource, ReplaySource
 from .zones.prevday import load_prev_book
+from .zones.actions import actions_feed
 from .zones.service import zone_board, zone_symbol
 from .zones.signals import feed as signal_feed
 
@@ -185,6 +187,7 @@ def build_board(replay: str | None, t: str | None) -> dict:
         "mode": mode,
         "market_state": state_for(src, mode),
         "replay_time": minute,
+        "updated_at": minute if mode == "replay" else (asof.split("T")[1][:5] if isinstance(asof, str) and "T" in asof else None),
         "indices": {
             "nifty": idx.get("NIFTY"),
             "banknifty": idx.get("BANKNIFTY"),
@@ -366,6 +369,13 @@ def signals(replay: str | None = Query(None), t: str | None = Query(None)):
     src, mode, session = pick_source(replay)
     clock = t if mode == "replay" else None
     return signal_feed(src, mode, session, clock, load_prev_book(LIVEFEED_ROOT, session), DATA_ROOT)
+
+
+@app.get("/api/actions")
+def actions(replay: str | None = Query(None), t: str | None = Query(None)):
+    src, mode, session = pick_source(replay)
+    clock = t if mode == "replay" else None
+    return actions_feed(src, mode, session, clock, load_prev_book(LIVEFEED_ROOT, session), DATA_ROOT)
 
 
 @app.get("/api/stream")

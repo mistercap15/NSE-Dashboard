@@ -237,12 +237,22 @@ def _pub_candle(c: dict) -> dict:
     return {"t": c["t"], "o": r2(c["o"]), "h": r2(c["h"]), "l": r2(c["l"]), "c": r2(c["c"]), "v": r2(c["v"], 0), "fc": r2(c.get("fc"))}
 
 
+def _candle_close(t: str | None) -> str | None:
+    """A 5-minute candle labeled by its open is knowable at the close, five minutes later."""
+    if not t or len(str(t)) < 4:
+        return t
+    h, m = str(t)[:5].split(":")
+    total = int(h) * 60 + int(m) + 5
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
 def _pub_zone(z: dict, kind: str, n: int) -> dict:
     base = {
         "id": f"{'ob' if kind == 'order_block' else 'fvg'}{n}",
         "kind": kind,
         "side": z["side"],
         "t": z["t"],
+        "first_seen": _candle_close(z.get("t")),
         "top": r2(z["top"]),
         "bottom": r2(z["bottom"]),
         "mid": r2(z["mid"]),
@@ -390,6 +400,7 @@ def _pub_band(band: dict | None) -> dict | None:
     return {
         "kind": band["kind"],
         "t": band["t"],
+        "first_seen": _candle_close(band.get("t")),
         "top": r2(band["top"]),
         "bottom": r2(band["bottom"]),
         "mid": r2(band["mid"]),
@@ -407,6 +418,7 @@ def _pub_nearest(nz: dict | None, zone_ids: dict) -> dict | None:
         "kind": nz["kind"],
         "side": nz["side"],
         "t": nz["t"],
+        "first_seen": _candle_close(nz.get("t")),
         "top": r2(nz["top"]),
         "bottom": r2(nz["bottom"]),
         "distance_pct": r2(nz["distance_pct"], 3),
@@ -519,6 +531,7 @@ def zone_symbol(src, mode: str, session: str, sym: str, t: str | None, sectors: 
         "session": session,
         "mode": mode,
         "replay_time": minute if mode == "replay" else None,
+        "updated_at": asof_minute or pub.get("bar_time"),
         "asof": f"{session}T{asof_minute}:00+05:30" if asof_minute else None,
         "board_side": side,
         "board_rank": rank,
@@ -549,6 +562,8 @@ def zone_board(src, mode: str, session: str, t: str | None, sectors: dict, adr: 
                 "strength": row.get("strength"),
                 "bar_time": pub.get("bar_time"),
                 "nearest_zone": pub["nearest_zone"],
+                "buy_zone": pub.get("buy_zone"),
+                "sell_zone": pub.get("sell_zone"),
                 "entry_flag": pub["entry_flag"],
                 "entry": pub["entry"],
             })
@@ -559,6 +574,7 @@ def zone_board(src, mode: str, session: str, t: str | None, sectors: dict, adr: 
         "mode": mode,
         "tf": "5m",
         "replay_time": minute if mode == "replay" else None,
+        "updated_at": asof_minute,
         "asof": f"{session}T{asof_minute}:00+05:30" if asof_minute else None,
         "counts": {
             "bullish": len(bull),

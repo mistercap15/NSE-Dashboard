@@ -1,4 +1,4 @@
-"""Signal book: recorded once, then pending / triggered / target / stop / expired."""
+"""Signal book: recorded once, then waiting_fill / filled / win / loss / missed / expired."""
 
 from liveboard.app import app
 from liveboard.zones.detect import analyze
@@ -24,6 +24,7 @@ def _times(n, start_h=9, start_m=15):
 def test_routes_include_signals():
     paths = [getattr(r, "path", None) for r in app.routes]
     assert "/api/signals" in paths
+    assert "/api/actions" in paths
     # zones board stays registered ahead of the symbol route
     assert paths.index("/api/zones/board") < paths.index("/api/zones/{sym}")
 
@@ -51,48 +52,51 @@ def test_signal_is_kept_and_can_hit_the_target():
     assert sig["symbol"] == "AAA" and sig["side"] == "bullish"
     assert sig["grade"] in ("A", "B")
     # The setup stays on the book after the bar that found it, and it resolves.
-    assert sig["status"] in ("target hit", "stop hit", "triggered")
+    assert sig["status"] in ("win", "loss", "filled", "missed", "waiting_fill")
+    assert sig.get("shown_at") and sig["shown_at"] != sig["time"]
     assert summary(signals)["count"] == 1
 
 
 def test_pending_signal_expires_after_an_hour():
     sig = {
-        "status": "pending",
-        "status_time": "10:00",
+        "status": "waiting_fill",
+        "status_time": "10:05",
         "time": "10:00",
+        "shown_at": "10:05",
         "expire_at": "11:00",
         "side": "bullish",
         "entry": 100.0,
         "stop": 98.0,
         "target": 104.0,
         "zone": {"top": 100.0, "bottom": 99.0},
-        "trigger_time": None,
+        "approach": 0.0,
     }
-    # Still inside the zone, but the close is not a bullish reaction.
-    advance(sig, {"t": "10:05", "o": 100.2, "h": 100.4, "l": 99.6, "c": 99.8}, "10:05")
-    assert sig["status"] == "pending"
-    advance(sig, {"t": "11:00", "o": 100.2, "h": 100.4, "l": 99.7, "c": 99.9}, "11:00")
+    # Still above the limit.
+    advance(sig, {"t": "10:05", "o": 101.0, "h": 101.4, "l": 100.6, "c": 101.2}, "10:05")
+    assert sig["status"] == "waiting_fill"
+    advance(sig, {"t": "11:00", "o": 100.4, "h": 100.6, "l": 100.2, "c": 100.5}, "11:00")
     assert sig["status"] == "expired"
 
 
 def test_triggered_trade_stops_out_and_a_second_name_is_not_required():
     sig = {
-        "status": "pending",
-        "status_time": "10:00",
+        "status": "waiting_fill",
+        "status_time": "10:05",
         "time": "10:00",
+        "shown_at": "10:05",
         "expire_at": "11:00",
         "side": "bearish",
         "entry": 50.0,
         "stop": 51.0,
         "target": 47.0,
         "zone": {"top": 51.5, "bottom": 50.0},
-        "trigger_time": None,
+        "approach": 0.0,
     }
-    # Trades up to the entry and closes back down.
-    advance(sig, {"t": "10:05", "o": 50.4, "h": 50.6, "l": 49.8, "c": 49.9}, "10:05")
-    assert sig["status"] == "triggered"
+    # Later bar touches the limit and does not reach the stop.
+    advance(sig, {"t": "10:05", "o": 49.6, "h": 50.2, "l": 49.4, "c": 49.8}, "10:05")
+    assert sig["status"] == "filled"
     advance(sig, {"t": "10:10", "o": 49.9, "h": 51.2, "l": 49.5, "c": 50.8}, "10:10")
-    assert sig["status"] == "stop hit"
+    assert sig["status"] == "loss"
 
 
 def test_deep_buy_zone_is_the_lowest_band_below_the_midpoint():
@@ -152,9 +156,10 @@ def test_dec7_base_zones_for_tataelxsi_and_lauruslabs():
 
 def test_pending_clock_starts_on_approach_not_on_creation():
     sig = {
-        "status": "pending",
-        "status_time": "10:00",
+        "status": "waiting_fill",
+        "status_time": "10:05",
         "time": "10:00",
+        "shown_at": "10:05",
         "expire_at": None,
         "clock_started": None,
         "approach": 3.0,
@@ -167,26 +172,97 @@ def test_pending_clock_starts_on_approach_not_on_creation():
     }
     # Still 10 points above the zone: more than 0.3 ADR (approach is 3).
     advance(sig, {"t": "10:30", "o": 112, "h": 113, "l": 111, "c": 112}, "10:30")
-    assert sig["status"] == "pending" and sig["expire_at"] is None
+    assert sig["status"] == "waiting_fill" and sig["expire_at"] is None
     # Low comes within 3 points of 100.
     advance(sig, {"t": "11:00", "o": 104, "h": 105, "l": 102, "c": 103}, "11:00")
-    assert sig["clock_started"] == "11:00" and sig["expire_at"] == "12:00"
+    assert sig["clock_started"] == "11:05" and sig["expire_at"] == "12:05"
     advance(sig, {"t": "12:00", "o": 103, "h": 104, "l": 102.5, "c": 103.5}, "12:00")
     assert sig["status"] == "expired"
 
 
+def test_same_candle_target_is_missed_and_does_not_count_as_a_win():
+    sig = {
+        "status": "waiting_fill",
+        "time": "10:00",
+        "shown_at": "10:05",
+        "side": "bullish",
+        "entry": 100.0,
+        "stop": 98.0,
+        "target": 104.0,
+        "zone": {"top": 100.0, "bottom": 99.0},
+        "approach": 0.0,
+        "expire_at": None,
+    }
+    advance(sig, {"t": "10:00", "o": 101.0, "h": 105.0, "l": 99.5, "c": 104.2}, "10:00")
+    assert sig["status"] == "missed"
+    assert summary([sig])["wins"] == 0
+    assert summary([sig])["missed"] == 1
+
+
+def test_win_requires_a_fill_on_an_earlier_bar():
+    sig = {
+        "status": "waiting_fill",
+        "time": "10:00",
+        "shown_at": "10:05",
+        "side": "bullish",
+        "entry": 100.0,
+        "stop": 98.0,
+        "target": 104.0,
+        "zone": {"top": 100.0, "bottom": 99.0},
+        "approach": 0.0,
+        "expire_at": "12:00",
+    }
+    advance(sig, {"t": "10:00", "o": 101.0, "h": 102.0, "l": 100.4, "c": 101.2}, "10:00")
+    assert sig["status"] == "waiting_fill"
+    advance(sig, {"t": "10:05", "o": 101.0, "h": 101.4, "l": 99.8, "c": 100.6}, "10:05")
+    assert sig["status"] == "filled"
+    assert sig["fill_time"] == "10:10"
+    advance(sig, {"t": "10:10", "o": 100.6, "h": 104.4, "l": 100.4, "c": 104.1}, "10:10")
+    assert sig["status"] == "win"
+    assert summary([sig])["wins"] == 1
+    assert summary([sig])["filled"] == 1
+
+
+def test_signal_feed_walks_a_minute_once(monkeypatch):
+    from liveboard.zones import signals as mod
+    mod._PACK.clear()
+    calls = {"n": 0}
+    book = {"AAA": {"open": 10.0, "adr": 1.0, "prev": {}, "candles": []}}
+
+    def fake(src, t, prev):
+        calls["n"] += 1
+        return book, "10:05"
+
+    monkeypatch.setattr(mod, "book_from_source", fake)
+
+    class Src:
+        kind = "replay"
+        minutes = ["09:15", "10:05"]
+
+        def clamp(self, t):
+            return t or self.minutes[-1]
+
+    src = Src()
+    first = mod.feed(src, "replay", "2026-12-08", "10:05", None, None)
+    second = mod.feed(src, "replay", "2026-12-08", "10:05", None, None)
+    assert calls["n"] == 1
+    assert first["updated_at"] == "10:05"
+    assert second["summary"] == first["summary"]
+
+
 def test_session_closes_open_signals_at_1515():
     sig = {
-        "status": "triggered",
-        "status_time": "14:40",
+        "status": "filled",
+        "status_time": "14:45",
         "time": "14:40",
+        "shown_at": "14:45",
         "expire_at": "15:40",
         "side": "bullish",
         "entry": 10.0,
         "stop": 9.0,
         "target": 12.0,
         "zone": {"top": 10.0, "bottom": 9.5},
-        "trigger_time": "14:45",
+        "fill_time": "14:45",
     }
     advance(sig, {"t": "15:15", "o": 10.4, "h": 10.6, "l": 10.2, "c": 10.5}, "15:15")
     assert sig["status"] == "expired"
