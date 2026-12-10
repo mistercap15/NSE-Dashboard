@@ -21,6 +21,7 @@ is valid. No new idea at or after 14:30. Open ideas expire at 15:15.
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 from ..engine import r2
@@ -463,6 +464,11 @@ def book_from_source(src, t: str | None, book_prev: dict | None) -> tuple[dict, 
 
 
 _PACK: dict[tuple, dict] = {}
+log = logging.getLogger("liveboard.signals")
+
+
+def clear_pack_cache() -> None:
+    _PACK.clear()
 
 
 def session_minute(src, t: str | None) -> str:
@@ -495,12 +501,33 @@ def _trim_pack(session: str, key: tuple) -> None:
             _PACK.pop(old, None)
 
 
+def _persist(slot: dict, data_root, session: str, through, stamp) -> None:
+    """Write the signals and paper-test files. A failure is logged and retried on the next call."""
+    if data_root is None or not session:
+        return
+    slot["save_failed"] = False
+    signals = slot["raw"]
+    try:
+        save_signals(data_root, session, through, signals)
+    except Exception:
+        slot["save_failed"] = True
+        log.exception("could not save signals file for %s", session)
+    try:
+        from ..papertest import save_paper
+        save_paper(data_root, session, signals, stamp)
+    except Exception:
+        slot["save_failed"] = True
+        log.exception("could not save paper-test file for %s", session)
+
+
 def load_pack(src, mode: str, session: str, t: str | None, book_prev: dict | None, data_root: Path | str | None) -> dict:
     """Walk the session once per (mode, session, minute). Later polls reuse it."""
     minute = session_minute(src, t)
     key = (mode, session, minute or "")
     hit = _PACK.get(key)
     if hit is not None and "signals" in hit:
+        if hit.get("save_failed"):
+            _persist(hit, data_root, session, hit.get("through"), hit.get("through"))
         return hit
     book, end = book_from_source(src, t, book_prev)
     through = minute or end
@@ -525,16 +552,7 @@ def load_pack(src, mode: str, session: str, t: str | None, book_prev: dict | Non
     slot = {"book": book, "raw": signals, "signals": payload, "actions": rows, "through": stamp}
     _PACK[key] = slot
     _trim_pack(session, key)
-    if data_root is not None and session:
-        try:
-            save_signals(data_root, session, through or end, signals)
-        except Exception:
-            pass
-        try:
-            from ..papertest import save_paper
-            save_paper(data_root, session, signals, stamp)
-        except Exception:
-            pass
+    _persist(slot, data_root, session, through or end, stamp)
     return slot
 
 
