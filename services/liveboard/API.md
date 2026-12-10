@@ -382,6 +382,18 @@ One row for each of the top 10 bullish names (`side: "long"`) and the top 10 bea
 
 The numbers in that example are the shape of the payload, not a live print.
 
+### `GET /api/smc?tf=15m|1h|1d`
+
+Intraday SMC setups from the droplet scanner (`scan_intraday.py`), not the GitHub Action. The request only reads `data/scan/smc_<tf>.json`. `tf` defaults to `15m`. Anything else is `400`.
+
+The shape matches the app's `smc_setups.json`: `version`, `generated`, `universe`, `counts`, `setups[]` with `status` of `ready` or `watch`, zone, entry, stop, `t1`, `rr_t1`. Added fields: `asof`, `tf`, and `counter_edge` (true on shorts). Longs are a sweep of lows, then a bullish CHoCH or BOS, then a pullback into a bullish order block or gap in discount, with reward:risk at least 1.2. Swing length is 15, the SMC (Khilan) Clean preset.
+
+### `GET /api/patterns?tf=15m|1h|1d`
+
+Same timer, file `data/scan/patterns_<tf>.json`. The hit shape matches the daily pattern snapshot (`symbol`, `pattern`, `direction`, `stage`, `neckline`, `target`, `invalidation`, `last_close`, `rr`, `start`, `end`, `quality`, `notes`). `stage` and `direction` filter the same way as the Vercel route. `asof` and `tf` are always present.
+
+The GitHub Action that publishes the private `smc-data` branch is unchanged. These routes are the droplet copy.
+
 ### `GET /api/papertest`
 
 Running paper-test scorecard for `confirm-v1`. Reads `data/papertest/<session>.json` (not in git). The service rewrites today's file on each new minute. `backfilled: true` marks a day written by `backfill_papertest.py` from stored bars rather than from the live session.

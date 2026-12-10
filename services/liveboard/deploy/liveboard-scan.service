@@ -1,0 +1,20 @@
+[Unit]
+Description=Live Board intraday SMC and pattern scan
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=dalal
+Group=dalal
+WorkingDirectory=/opt/liveboard
+Environment=LIVEFEED_ROOT=/opt/livefeed
+Environment=LIVEBOARD_DATA=/opt/liveboard/data
+Environment=TZ=Asia/Kolkata
+Environment=PYTHONUNBUFFERED=1
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=500M
+ExecStart=/opt/liveboard/.venv/bin/python scan_intraday.py
+ReadOnlyPaths=/opt/livefeed
+ReadWritePaths=/opt/liveboard
+NoNewPrivileges=yes
