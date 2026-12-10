@@ -6,6 +6,8 @@ GET /api/board/flow       [?replay=YYYY-MM-DD&t=HH:MM&step=1]
 GET /api/symbol/{sym}     [?replay=YYYY-MM-DD&t=HH:MM]
 GET /api/actions          [?replay=YYYY-MM-DD&t=HH:MM]
 GET /api/stream           [?replay=YYYY-MM-DD&t=HH:MM]   Server-Sent Events
+GET /api/smc              [?tf=15m|1h|1d]                reads data/scan/smc_<tf>.json
+GET /api/patterns         [?tf=15m|1h|1d]                reads data/scan/patterns_<tf>.json
 
 Auth: optional. When LIVEBOARD_KEY is unset every request is allowed
 (production runs this way). When it is set, send header X-Board-Key
@@ -35,6 +37,7 @@ from .papertest import load_scorecard
 from .zones.actions import actions_feed
 from .zones.service import zone_board, zone_symbol
 from .zones.signals import feed as signal_feed, clear_pack_cache
+from .scan.job import TFS, read_scan
 from .tracker import Tracker
 
 LIVEFEED_ROOT = Path(os.environ.get("LIVEFEED_ROOT", "/opt/livefeed"))
@@ -370,6 +373,53 @@ def symbol(sym: str, replay: str | None = Query(None), t: str | None = Query(Non
 def _check_tf(tf: str):
     if tf != "5m":
         raise HTTPException(status_code=400, detail="only tf=5m is supported")
+
+
+def _scan_tf(tf: str) -> str:
+    tf = (tf or "15m").lower()
+    if tf not in TFS:
+        raise HTTPException(status_code=400, detail="tf must be 15m, 1h, or 1d")
+    return tf
+
+
+def _empty_smc(tf: str) -> dict:
+    return {
+        "version": 1, "asof": None, "tf": tf, "generated": None, "stale_after_min": 20,
+        "universe": None, "counts": {"ready": 0, "watch": 0, "active": 0, "closed": 0},
+        "setups": [], "reason": "No scan file yet. The timer writes data/scan/smc_<tf>.json.",
+    }
+
+
+def _empty_patterns(tf: str) -> dict:
+    return {
+        "asof": None, "tf": tf, "session_in_progress": None, "generated": None,
+        "universe": None, "n_hits": 0, "hits": [], "stale": True,
+        "reason": "No scan file yet. The timer writes data/scan/patterns_<tf>.json.",
+    }
+
+
+@app.get("/api/smc")
+def smc(tf: str = Query("15m")):
+    tf = _scan_tf(tf)
+    body = read_scan(DATA_ROOT, "smc", tf)
+    return body or _empty_smc(tf)
+
+
+@app.get("/api/patterns")
+def patterns(tf: str = Query("15m"), stage: str | None = Query(None), direction: str | None = Query(None)):
+    tf = _scan_tf(tf)
+    body = read_scan(DATA_ROOT, "patterns", tf) or _empty_patterns(tf)
+    hits = list(body.get("hits") or [])
+    if stage:
+        hits = [h for h in hits if str(h.get("stage") or "").lower() == stage.lower()]
+    if direction:
+        hits = [h for h in hits if str(h.get("direction") or "").lower() == direction.lower()]
+    if stage or direction:
+        body = dict(body)
+        body["hits"] = hits
+        body["n_hits"] = len(hits)
+        body["n_hits_total"] = len((read_scan(DATA_ROOT, "patterns", tf) or {}).get("hits") or [])
+    return body
 
 
 @app.get("/api/zones/board")
