@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the scan's candle history before the open on weekdays
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 08:30:00
+Persistent=true
+Unit=liveboard-scan-history.service
+
+[Install]
+WantedBy=timers.target

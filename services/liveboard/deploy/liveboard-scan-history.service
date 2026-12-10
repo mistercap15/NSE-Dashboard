@@ -1,0 +1,22 @@
+[Unit]
+Description=Live Board scan history (daily, hourly and 15-minute candles for the SMC scan)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=dalal
+Group=dalal
+WorkingDirectory=/opt/liveboard
+Environment=LIVEFEED_ROOT=/opt/livefeed
+Environment=LIVEBOARD_DATA=/opt/liveboard/data
+Environment=TZ=Asia/Kolkata
+Environment=PYTHONUNBUFFERED=1
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=300M
+TimeoutStartSec=1500
+ExecStart=/opt/liveboard/.venv/bin/python scan_history.py
+ReadOnlyPaths=/opt/livefeed
+ReadWritePaths=/opt/liveboard
+NoNewPrivileges=yes

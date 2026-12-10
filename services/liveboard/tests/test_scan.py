@@ -109,3 +109,64 @@ def test_replay_session_writes_asof_and_tf(tmp_path):
     assert "hits" in payload["patterns"]
     write_scan(tmp_path / "data", "15m", payload)
     assert read_scan(tmp_path / "data", "smc", "15m")["tf"] == "15m"
+
+
+def _long_shape():
+    rows = []
+    for _ in range(8):
+        _ohlc(110, 112, 108, 110, rows)
+    for bar in [(108, 109, 96, 100), (100, 114, 99, 112), (112, 118, 110, 116), (116, 130, 115, 124),
+                (124, 126, 118, 120), (120, 122, 116, 117), (110, 114, 90, 108), (104, 105, 101, 102),
+                (102, 120, 101.5, 118), (118, 150, 117, 148), (148, 149, 120, 122), (122, 123, 108, 110)]:
+        _ohlc(*bar, rows)
+    return rows
+
+
+def test_price_still_above_the_zone_is_a_watch_setup_not_nothing():
+    rows = _long_shape()
+    _ohlc(120, 126, 119, 125, rows)  # pulled back, but not into the zone yet
+    found = find_setups("TEST", rows, swing_len=2)
+    watch = [s for s in found if s["side"] == "long" and s["status"] == "watch"]
+    assert watch, found
+    assert all(s["rr_t1"] >= 1.2 and 0 < s["dist_atr"] <= 4 for s in watch)
+    assert all(s["sweep"] is True for s in watch)
+
+
+def test_a_bearish_last_break_gives_no_long():
+    rows = _long_shape()
+    _ohlc(110, 111, 60, 62, rows)  # closes under the last swing low: structure turns bearish
+    assert not [s for s in find_setups("TEST", rows, swing_len=2) if s["side"] == "long"]
+
+
+def test_stage_counts_show_where_a_scan_dies():
+    stats: dict = {}
+    short = [{"t": str(i), "o": 10, "h": 11, "l": 9, "c": 10} for i in range(10)]
+    assert find_setups("SHORT", short, swing_len=15, stats=stats) == []
+    assert stats == {"symbols": 1}
+    find_setups("TEST", _long_shape() + [{"t": "z", "o": 110, "h": 111, "l": 102, "c": 103}], swing_len=2, stats=stats)
+    for stage in ("enough_bars", "swings", "long:trend", "long:sweep_then_break", "long:rr_ok"):
+        assert stats[stage] == 1, stats
+
+
+def test_history_merge_keeps_recorder_rows_and_drops_today():
+    from liveboard.scan.history import merge_daily, merge_intraday, parse_chart
+
+    long_rows = [{"t": f"2026-12-0{d}", "o": 1, "h": 2, "l": 0.5, "c": d} for d in (1, 2, 3)]
+    rec = [{"t": "2026-12-03", "o": 9, "h": 9, "l": 9, "c": 9}, {"t": "2026-12-04", "o": 5, "h": 5, "l": 5, "c": 5}]
+    merged = merge_daily(long_rows, rec, "2026-12-05")
+    assert [r["t"] for r in merged] == ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]
+    assert merged[2]["c"] == 9
+    assert merge_daily(long_rows, [], "2026-12-03")[-1]["t"] == "2026-12-02"
+
+    yahoo = [{"t": f"2026-12-0{d} 09:15", "o": 1, "h": 1, "l": 1, "c": 1} for d in (1, 2, 3, 4)]
+    recorder = [{"t": "2026-12-03 09:15", "o": 7, "h": 7, "l": 7, "c": 7}]
+    rows = merge_intraday(yahoo, recorder, "2026-12-04")
+    assert [r["t"][:10] for r in rows] == ["2026-12-01", "2026-12-02", "2026-12-03"]
+    assert rows[-1]["c"] == 7
+
+    body = {"chart": {"result": [{
+        "timestamp": [1796874300, 1796874300 + 3600 * 6 + 900],  # 09:15 IST and the 15:30 auction print
+        "indicators": {"quote": [{"open": [1, 2], "high": [1, 2], "low": [1, 2], "close": [1, 2]}]},
+    }]}}
+    got = parse_chart(body, "15m")
+    assert [r["t"][11:] for r in got] == ["09:15"]
