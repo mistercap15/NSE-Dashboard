@@ -20,6 +20,7 @@ import hmac
 import json
 import os
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -33,7 +34,8 @@ from .zones.prevday import load_prev_book
 from .papertest import load_scorecard
 from .zones.actions import actions_feed
 from .zones.service import zone_board, zone_symbol
-from .zones.signals import feed as signal_feed
+from .zones.signals import feed as signal_feed, clear_pack_cache
+from .tracker import Tracker
 
 LIVEFEED_ROOT = Path(os.environ.get("LIVEFEED_ROOT", "/opt/livefeed"))
 DATA_ROOT = Path(os.environ.get("LIVEBOARD_DATA", Path(__file__).resolve().parent.parent / "data"))
@@ -42,7 +44,21 @@ DEFAULT_REPLAY = os.environ.get("LIVEBOARD_DEFAULT_REPLAY", "")  # e.g. 2026-12-
 CORS_ORIGINS = [o.strip() for o in os.environ.get("LIVEBOARD_CORS", "*").split(",") if o.strip()]
 STREAM_EVERY_S = 5
 
-app = FastAPI(title="Dalal Live Board API", version="1.0", docs_url=None, redoc_url=None, openapi_url=None)
+TRACKER_ENABLED = os.environ.get("LIVEBOARD_TRACKER", "1") != "0"
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    task = asyncio.create_task(tracker.loop()) if TRACKER_ENABLED else None
+    try:
+        yield
+    finally:
+        if task:
+            task.cancel()
+
+
+app = FastAPI(title="Dalal Live Board API", version="1.0", docs_url=None, redoc_url=None, openapi_url=None,
+              lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
@@ -301,6 +317,16 @@ def build_symbol(sym: str, replay: str | None, t: str | None) -> dict:
     }
 
 
+tracker = Tracker(
+    now=now_ist,
+    live_source=live_source,
+    feed=signal_feed,
+    prev_book=lambda session: load_prev_book(LIVEFEED_ROOT, session),
+    clear_cache=clear_pack_cache,
+    data_root=DATA_ROOT,
+)
+
+
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
@@ -322,6 +348,7 @@ def health():
         "replays": replays,
         "default_replay": DEFAULT_REPLAY or None,
         "auth_configured": bool(BOARD_KEY),
+        "papertest_tracker": dict(tracker.status, enabled=TRACKER_ENABLED),
     }
 
 
