@@ -10,9 +10,10 @@ import time
 from pathlib import Path
 
 from ..engine import now_ist, r2
+from . import history
 from .bars import daily_history, load_symbol_minutes, prior_intraday, series_for
 from .patterns import scan_patterns
-from .setups import find_setups
+from .setups import MAX_DIST_ATR, SWEEP_WINDOW, find_setups
 
 TFS = ("15m", "1h", "1d")
 STALE = {"15m": 20, "1h": 70, "1d": 480}
@@ -45,16 +46,29 @@ def scan_session(livefeed: Path, data_root: Path, session: str, tf: str, through
     prior = {} if tf == "1d" else prior_intraday(livefeed / "live", session, tf, data_root)
     setups = []
     hits = []
+    stages: dict = {}
+    with_history = 0
     for sym in names:
         today = by_sym.get(sym) or {}
-        hist = daily_history(cache, sym, session) if tf == "1d" else list(prior.get(sym) or [])
-        rows = series_for(sym, minutes, today, tf, hist, session)
+        recorder = daily_history(cache, sym, session) if tf == "1d" else list(prior.get(sym) or [])
+        long_rows = history.load(data_root, tf, sym)
+        if long_rows:
+            with_history += 1
+            if tf == "1d":
+                deep = history.merge_daily(long_rows, recorder, session)
+            else:
+                deep = history.merge_intraday(long_rows, recorder, session)
+        else:
+            deep = recorder
+        rows = series_for(sym, minutes, today, tf, deep, session)
         if len(rows) < 8:
             continue
-        for row in find_setups(sym, rows, swing_len=swing_len):
+        for row in find_setups(sym, rows, swing_len=swing_len, stats=stages):
             row["timeframe"] = tf
             setups.append(row)
-        for hit in scan_patterns(sym, rows):
+        # Patterns keep the recorder-only series they were tuned on.
+        short = series_for(sym, minutes, today, tf, recorder, session) if long_rows else rows
+        for hit in scan_patterns(sym, short):
             hits.append(hit)
     setups.sort(key=lambda r: (0 if r["status"] == "ready" else 1, 1 if r["counter_edge"] else 0, -(r.get("score") or 0)))
     generated = _ist()
@@ -70,8 +84,10 @@ def scan_session(livefeed: Path, data_root: Path, session: str, tf: str, through
         "stale_after_min": STALE[tf],
         "universe": len(names),
         "counts": counts,
-        "rules": {"swing_len": swing_len, "min_rr": 1.2, "source": "livefeed-1m"},
+        "rules": {"swing_len": swing_len, "min_rr": 1.2, "source": "livefeed-1m", "sweep_window_bars": SWEEP_WINDOW, "max_dist_atr": MAX_DIST_ATR},
         "runtime_s": r2(time.perf_counter() - t0, 2),
+        "stages": stages,
+        "history": {"symbols_with_long_history": with_history, "fetched": (history.meta(data_root, tf) or {}).get("fetched")},
         "setups": setups,
     }
     patterns = {
