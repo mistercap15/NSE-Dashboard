@@ -179,9 +179,12 @@ def _bullish_ob(candles: list[dict], break_i: int, origin_i: int, mult: float, m
         "t": candles[ob_i]["t"],
         "break_t": candles[break_i]["t"],
         "break_index": break_i,
+        "formed_t": candles[break_i]["t"],
         "top": top,
         "bottom": bottom,
         "mid": (top + bottom) / 2,
+        # Displacement that created the block, in average-range units at the break.
+        "impulse": (leg / avg) if avg else None,
         "mitigated": False,
         "mitigated_at": None,
         "invalidated": False,
@@ -214,9 +217,11 @@ def _bearish_ob(candles: list[dict], break_i: int, origin_i: int, mult: float, m
         "t": candles[ob_i]["t"],
         "break_t": candles[break_i]["t"],
         "break_index": break_i,
+        "formed_t": candles[break_i]["t"],
         "top": top,
         "bottom": bottom,
         "mid": (top + bottom) / 2,
+        "impulse": (leg / avg) if avg else None,
         "mitigated": False,
         "mitigated_at": None,
         "invalidated": False,
@@ -262,9 +267,12 @@ def _fvgs(candles: list[dict], cfg: dict) -> list[dict]:
             bottom = candles[i - 2]["h"]
             top = candles[i]["l"]
             if avg <= 0 or (top - bottom) >= mult * avg:
+                move = candles[i]["c"] - candles[i - 2]["l"]
                 gap = {
                     "side": "bullish", "t": candles[i]["t"], "index": i,
+                    "formed_t": candles[i]["t"],
                     "top": top, "bottom": bottom, "mid": (top + bottom) / 2,
+                    "impulse": (move / avg) if avg and move > 0 else None,
                     "filled": False, "filled_at": None,
                 }
                 for c in candles[i + 1 :]:
@@ -277,9 +285,12 @@ def _fvgs(candles: list[dict], cfg: dict) -> list[dict]:
             top = candles[i - 2]["l"]
             bottom = candles[i]["h"]
             if avg <= 0 or (top - bottom) >= mult * avg:
+                move = candles[i - 2]["h"] - candles[i]["c"]
                 gap = {
                     "side": "bearish", "t": candles[i]["t"], "index": i,
+                    "formed_t": candles[i]["t"],
                     "top": top, "bottom": bottom, "mid": (top + bottom) / 2,
+                    "impulse": (move / avg) if avg and move > 0 else None,
                     "filled": False, "filled_at": None,
                 }
                 for c in candles[i + 1 :]:
@@ -558,6 +569,8 @@ def nearest_zone(det: dict, price: float | None) -> dict | None:
                     "top": z["top"],
                     "bottom": z["bottom"],
                     "distance_pct": pct,
+                    "impulse": z.get("impulse"),
+                    "formed_t": z.get("formed_t") or z.get("break_t") or z["t"],
                 }
     return best
 

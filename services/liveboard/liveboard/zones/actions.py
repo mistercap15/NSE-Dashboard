@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from ..engine import r2, rank_rows, split_sides
 from .detect import analyze
+from .quality import public_quality, zone_quality
 from .service import base_zones
 from .signals import SIGNAL_CONFIG, _hhmm, _targets, load_pack
 
@@ -197,14 +198,25 @@ def decide(now: str, trade_side: str, ltp: float | None, adr: float | None,
     return "WATCH", f"Place a limit at {_levels(plan)}", plan
 
 
+def _zone_ref(z: dict, kind: str) -> dict:
+    return {
+        "kind": kind,
+        "t": z["t"],
+        "top": z["top"],
+        "bottom": z["bottom"],
+        "impulse": z.get("impulse"),
+        "formed_t": z.get("formed_t") or z.get("break_t") or z["t"],
+    }
+
+
 def _active_side_zones(det: dict, side: str) -> list[dict]:
     out = []
     for z in det.get("order_blocks") or []:
         if z.get("side") == side and not z.get("mitigated") and not z.get("invalidated"):
-            out.append({"kind": "order_block", "t": z["t"], "top": z["top"], "bottom": z["bottom"]})
+            out.append(_zone_ref(z, "order_block"))
     for z in det.get("fvgs") or []:
         if z.get("side") == side and not z.get("filled"):
-            out.append({"kind": "fvg", "t": z["t"], "top": z["top"], "bottom": z["bottom"]})
+            out.append(_zone_ref(z, "fvg"))
     return out
 
 
@@ -336,9 +348,10 @@ def build_actions(book: dict, session: str, now: str, open_trades: list[dict] | 
                 "plan": _public_plan(used),
                 "distance_to_entry_pct": dist_pct,
                 "distance_adr": dist_adr,
-                "grade": grade,
-                "updated_at": now,
-            })
+            "grade": grade,
+            "quality": _idea_quality(None, pull, candles, det.get("avg_range"), ltp, candles[-1]["t"] if candles else now, now),
+            "updated_at": now,
+        })
     return rows
 
 
@@ -471,10 +484,25 @@ def _try_fill(sig: dict, entry_candle: dict, det: dict, prior: list, adr: float 
     sig["reason"] = None
 
 
+def _idea_quality(sig, zone, candles, avg, price, asof_bar, clock):
+    """Frozen tags from when the idea was born, otherwise the zone in front of us now."""
+    if sig and sig.get("quality"):
+        return sig["quality"]
+    if not zone:
+        return None
+    return public_quality(zone_quality(zone, candles, avg, price, asof_bar, clock=clock))
+
+
 def advance_idea(sig: dict, candle: dict, nxt: dict | None, det: dict, prior: list,
-                 adr: float | None, nxt_closed: bool = False) -> None:
-    """Move one confirm-v1 idea forward on a fully closed 5-minute candle."""
+                 adr: float | None, nxt_closed: bool = False, entry_deadline: str | None = None) -> None:
+    """Move one confirm-v1 idea forward on a fully closed 5-minute candle.
+
+    `entry_deadline` defaults to 11:30. The edge report passes 12:00 for a
+    shadow book. The live rule does not.
+    """
     from .signals import _plus
+    deadline = entry_deadline or ENTRY_DEADLINE
+    last_label = _plus(deadline, -5)
     if sig.get("phase") == "done" or sig["status"] in ("win", "loss", "missed", "expired"):
         return
     label = candle["t"]
@@ -490,8 +518,8 @@ def advance_idea(sig: dict, candle: dict, nxt: dict | None, det: dict, prior: li
         return
     if label < sig.get("time") or label == sig.get("time"):
         return
-    if not sig.get("entry_label") and label >= LAST_ENTRY_LABEL:
-        # Next open would be 11:30 or later. That candle cannot fill.
+    if not sig.get("entry_label") and label >= last_label:
+        # Next open would be at or after the entry cutoff. That candle cannot fill.
         _finish(sig, "expired", "Past entry window", close_at, None, 0.0)
         return
     zone = sig["zone"]
@@ -506,7 +534,7 @@ def advance_idea(sig: dict, candle: dict, nxt: dict | None, det: dict, prior: li
         sig["away_since"] = None
     if sig.get("touched") and _closed_out(side, candle, zone):
         nxt_label = _plus(label, 5)
-        if nxt_label >= ENTRY_DEADLINE:
+        if nxt_label >= deadline:
             _finish(sig, "expired", "Past entry window", close_at, None, 0.0)
             return
         sig["confirm_t"] = label
@@ -596,6 +624,7 @@ def _rows_at(book: dict, signals: list, stamp: str | None, cfg: dict, zcfg: dict
                 "distance_to_entry_pct": dist_pct,
                 "distance_adr": dist_adr,
                 "grade": grade,
+                "quality": _idea_quality(sig, zone_for_row if zone_for_row else pull, bars, det.get("avg_range"), ltp, bars[-1]["t"] if bars else stamp, stamp),
                 "updated_at": stamp,
             })
     return rows
@@ -645,13 +674,19 @@ def _avoid_reason(ltp, adr, pull) -> str:
     return "Waiting for the candle to close"
 
 
-def walk_session(book: dict, session: str, config: dict | None = None, through: str | None = None):
-    """Confirm-v1 walk. Ideas change only on 5-minute candles that have closed by `through`."""
+def walk_session(book: dict, session: str, config: dict | None = None, through: str | None = None,
+                 entry_deadline: str | None = None):
+    """Confirm-v1 walk. Ideas change only on 5-minute candles that have closed by `through`.
+
+    `entry_deadline` defaults to 11:30. Passing 12:00 builds the edge report's
+    shadow book and does not change the live cutoff.
+    """
     from .signals import SIGNAL_CONFIG, _expire, _new_signal, _plus, _zone_cfg
 
     cfg = dict(SIGNAL_CONFIG)
     if config:
         cfg.update(config)
+    deadline = entry_deadline or ENTRY_DEADLINE
     zcfg = _zone_cfg(cfg)
     cap = _hhmm(through) if through else None
     times = sorted({c["t"] for s in book.values() for c in (s.get("candles") or [])})
@@ -719,7 +754,7 @@ def walk_session(book: dict, session: str, config: dict | None = None, through: 
             nxt_closed = bool(nxt) and (cap is None or _plus(nxt["t"], 5) <= cap)
             if nxt and cap and nxt["t"] > cap:
                 nxt = None
-            advance_idea(sig, candle, nxt, det, prior, (book.get(sym) or {}).get("adr"), nxt_closed)
+            advance_idea(sig, candle, nxt, det, prior, (book.get(sym) or {}).get("adr"), nxt_closed, entry_deadline=deadline)
         if shown >= "15:15":
             for sig in signals:
                 if sig["status"] == "filled":
@@ -727,14 +762,14 @@ def walk_session(book: dict, session: str, config: dict | None = None, through: 
                     px = last[-1]["c"] if last else sig.get("entry")
                     _finish(sig, "expired", "Session closed", "15:15", px, _r_multiple(sig, px) if px is not None else 0.0)
                 elif sig["status"] in ("waiting_fill", "confirming"):
-                    _expire(sig, "15:15", "Past entry window" if shown >= ENTRY_DEADLINE else "Session closed")
+                    _expire(sig, "15:15", "Past entry window" if shown >= deadline else "Session closed")
                     sig["result"] = "expired"
                     sig["r"] = 0.0
                     sig["phase"] = "done"
         frame, closed_prefix = snapshot(t)
         ranked, _, _ = rank_rows(frame, {})
         bull, bear = split_sides(ranked, int(cfg["top_n"]))
-        if shown < NEW_ENTRY_FROM or shown >= ENTRY_DEADLINE:
+        if shown < NEW_ENTRY_FROM or shown >= deadline:
             continue
         for trade_side, group, engine_side in (("long", bull, "bullish"), ("short", bear, "bearish")):
             for rank, row in enumerate(group, 1):
@@ -761,10 +796,14 @@ def walk_session(book: dict, session: str, config: dict | None = None, through: 
                 if not plan or plan["rr"] < MIN_RR:
                     continue
                 grade = _grade(det, engine_side) or "B"
+                quality = public_quality(zone_quality(
+                    pull, bars, det.get("avg_range"), ltp, t, clock=shown,
+                ))
                 born = {
                     "side": engine_side, "grade": grade,
                     "zone_kind": pull.get("kind") or "zone", "zone_t": pull.get("t") or t,
                     "zone_top": pull["top"], "zone_bottom": pull["bottom"],
+                    "quality": quality,
                     "entry": plan["entry"], "stop": plan["stop"], "target": plan["target"],
                     "target_kind": plan.get("target_kind"), "rr": plan["rr"],
                     "approach": (APPROACH_ADR * float(adr)) if adr else 0.0,
@@ -781,10 +820,10 @@ def walk_session(book: dict, session: str, config: dict | None = None, through: 
                 signals.append(sig)
     # Anything still waiting after the entry window, or still open at the close.
     stamp = cap or (times[-1] if times else None)
-    if stamp and stamp >= ENTRY_DEADLINE:
+    if stamp and stamp >= deadline:
         for sig in signals:
             if sig["status"] in ("waiting_fill", "confirming") and not sig.get("fill_time"):
-                _expire(sig, ENTRY_DEADLINE, "Past entry window")
+                _expire(sig, deadline, "Past entry window")
                 sig["result"] = "expired"
                 sig["r"] = 0.0
                 sig["phase"] = "done"
