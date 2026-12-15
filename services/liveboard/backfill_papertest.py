@@ -3,6 +3,11 @@
 
 The scorecard is marked backfilled: true. Nothing here places an order.
 
+If a papertest or signals file for that date already exists, it is copied to
+data/papertest/snapshots/ or data/signals/snapshots/ before the papertest file
+is replaced. A GET /api/signals replay of a past date does not write either
+file; this script is the intentional rewrite.
+
 On the droplet, from /opt/liveboard, with the recorder's bars still present:
 
   LIVEBOARD_DATA=/opt/liveboard/data LIVEFEED_ROOT=/opt/livefeed \
@@ -56,7 +61,8 @@ def main(argv: list[str]) -> int:
         row = backfill(day)
         print(
             f"{row['session']} ideas={row['ideas']} fills={row['fills']} "
-            f"W={row['wins']} L={row['losses']} R={row['net_r']} -> {row['path']}"
+            f"W={row['wins']} L={row['losses']} R={row['net_r']} -> {row['path']} "
+            f"(existing papertest and signals files snapshotted first)"
         )
     return 0
 

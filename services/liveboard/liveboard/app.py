@@ -33,6 +33,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from .engine import IST, market_state, now_ist, r2, rank_rows, split_sides, with_rank
 from .sources import LiveSource, ReplaySource
 from .zones.prevday import load_prev_book
+from .edge import build_edge
 from .papertest import load_scorecard
 from .zones.actions import actions_feed
 from .zones.service import zone_board, zone_symbol
@@ -459,6 +460,12 @@ def actions(replay: str | None = Query(None), t: str | None = Query(None)):
 @app.get("/api/papertest")
 def papertest():
     return load_scorecard(DATA_ROOT)
+
+
+@app.get("/api/edge")
+def edge(session: str | None = Query(None)):
+    """Read-only path stats for paper-test fills. Does not write papertest files."""
+    return build_edge(DATA_ROOT, LIVEFEED_ROOT, session=session, sectors=SECTORS)
 
 
 @app.get("/api/stream")

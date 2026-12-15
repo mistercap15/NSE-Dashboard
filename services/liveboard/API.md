@@ -324,6 +324,10 @@ Before confirmation the idea also expires if the zone closes broken (`Zone broke
 
 `side` on a signal stays `bullish` or `bearish`. `fill_time` is the label of the entry candle, and is null until the open is taken. `reason` is null unless the status is `expired` or `missed`. `confirm_time` is the close of the candle that closed back out of the zone.
 
+Each signal carries a `quality` object for the idea's zone at the moment the idea was born. It does not change the 11:30 rule. `age` is `fresh` when the zone formed within the last three 5-minute bars and price had not traded into it before that bar, otherwise `old`. `bars_since` is that bar count. `touched_before` is whether an earlier bar already traded the band. `width_atr` is the band divided by the average 5-minute range, and `width_pct` is the band as a percent of price. `impulse` is the size of the move that created the zone, in average-range units. `vwap_side` is `above`, `below`, or `at` versus the session VWAP of the 5-minute volume bars. `time_bucket` is `open` (before 10:00), `morning` (until 11:30), `midday` (until 14:30), or `late`. The same object is stored on each idea in `data/papertest/<session>.json`. Order blocks, gaps, `nearest_zone`, `buy_zone` and `sell_zone` on `/api/zones` carry it for the requested bar, and each `/api/actions` row carries the idea's tags.
+
+A replay of a session before today does not write `data/signals/<session>.json` or `data/papertest/<session>.json`. The response is still computed so the board can be replayed, and `/api/papertest` keeps reading the files already on disk. Today's session is still rewritten as the tracker and the live poll advance. An intentional rebuild is `backfill_papertest.py`, which copies an existing papertest file and an existing signals file into `data/papertest/snapshots/` and `data/signals/snapshots/` before it replaces the papertest file.
+
 ### `GET /api/actions`
 
 One row for each of the top 10 bullish names (`side: "long"`) and the top 10 bearish names (`side: "short"`). Same `replay` and `t` as the other routes. Computed in the same once-per-minute walk as `/api/signals`.
@@ -423,6 +427,26 @@ Running paper-test scorecard for `confirm-v1`. Reads `data/papertest/<session>.j
 ```
 
 The numbers above are the shape of the payload. The replay section of a change note has the exact run.
+
+### `GET /api/edge`
+
+Read-only path report for paper-test fills. Optional `session=YYYY-MM-DD` limits it to one day. It does not write `data/papertest` or `data/signals`.
+
+For every fill it reads the stored idea, then the session's 1-minute bars (`data/replay/<date>/replay.json`, otherwise `bars_1m_<date>.jsonl`). From the fill minute through 15:29 it reports:
+
+| field | meaning |
+|---|---|
+| `chg_5_pct`, `chg_15_pct`, `chg_30_pct`, `chg_60_pct`, `chg_close_pct` | `(price − entry) / entry × 100` at that horizon. Positive means the price rose. The horizon price is the close of the 1-minute bar labelled entry time plus those minutes. The close uses the last bar at or before 15:29. |
+| `edge_*_pct` | the same change in the trade's favor (a short that fell is positive) |
+| `mfe_pct`, `mae_pct` | most favorable and most adverse excursion, percent of entry |
+| `mfe_r`, `mae_r` | those excursions divided by the entry-to-stop risk |
+| `first_hit` | `target`, `stop`, or `neither`. On a bar that prints both, the stop counts unless the bar closes through the target. |
+
+Fills are grouped by `grade`, time bucket, `sector`, `side`, and the quality tags (`age`, `vwap_side`, touched or not, width bin `thin` / `mid` / `wide`, impulse bin `small` / `mid` / `large`). A missing tag is `unknown`. Width bins are under 0.5 average range, 0.5 to 1.5, and wider. Impulse bins are under 2.5, 2.5 to 5, and 5 or more. Those bins are labels for the report, not trade filters.
+
+`sessions[].provenance` is `stored` for a papertest file, `from_bars` when the file is missing and the fills were read from stored bars in memory, and `recomputed` for `2026-12-07` and `2026-12-08`.
+
+`shadow` is a second book with the entry cutoff at 12:00. It lists fills whose entry time is from 11:30 up to but not including 12:00. Those fills are not part of `summary` or the other top-level groups. The live rule remains 11:30.
 
 ## Errors
 | code | body | when |

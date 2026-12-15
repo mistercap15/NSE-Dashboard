@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
+
+from .engine import now_ist
 
 RULE_VERSION = "confirm-v1"
 TARGET_TRADES = 100
@@ -45,10 +48,43 @@ def idea_record(sig: dict) -> dict:
         "filled": filled,
         "status": sig.get("status"),
         "reason": sig.get("reason"),
+        "quality": sig.get("quality"),
     }
 
 
+def snapshot_stored(data_root: Path | str, session: str) -> list[str]:
+    """Copy existing papertest and signals files before an intentional rewrite.
+
+    Snapshots sit in a subdirectory, so the scorecard does not read them back.
+    A missing file is skipped. Two snapshots in the same second get a suffix.
+    """
+    stamp = now_ist().strftime("%Y%m%dT%H%M%S")
+    saved = []
+    sources = (
+        ("papertest", paper_path(data_root, session)),
+        ("signals", Path(data_root) / "signals" / f"{session}.json"),
+    )
+    for kind, src in sources:
+        if not src.is_file():
+            continue
+        dest_dir = Path(data_root) / kind / "snapshots"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = dest_dir / f"{session}-{stamp}.json"
+        n = 1
+        while dest.exists():
+            dest = dest_dir / f"{session}-{stamp}-{n}.json"
+            n += 1
+        shutil.copy2(src, dest)
+        saved.append(str(dest))
+    return saved
+
+
 def save_paper(data_root: Path | str, session: str, signals: list, through: str | None, backfilled: bool | None = None) -> Path:
+    # An explicit backfill is the only rewrite of a day that is allowed to
+    # replace a file on purpose. Copy what is there first. A live save passes
+    # backfilled=None and does not snapshot on every minute.
+    if backfilled is True:
+        snapshot_stored(data_root, session)
     path = paper_path(data_root, session)
     if backfilled is None and path.exists():
         try:

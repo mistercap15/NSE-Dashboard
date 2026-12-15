@@ -24,7 +24,7 @@ import json
 import logging
 from pathlib import Path
 
-from ..engine import r2
+from ..engine import now_ist, r2
 from .service import base_zones
 
 SIGNAL_CONFIG = {
@@ -318,6 +318,7 @@ def _new_signal(session: str, sym: str, rank: int, t: str, plan: dict, cfg: dict
         "clock_started": plan.get("clock_started"),
         "expire_at": plan.get("expire_at"),
         "reason": None,
+        "quality": plan.get("quality"),
     }
 
 
@@ -382,6 +383,7 @@ def _pub(sig: dict) -> dict:
             "top": r2(sig["deep_zone"].get("top")),
             "bottom": r2(sig["deep_zone"].get("bottom")),
         },
+        "quality": sig.get("quality"),
     }
 
 
@@ -458,7 +460,9 @@ def book_from_source(src, t: str | None, book_prev: dict | None) -> tuple[dict, 
             "open": meta_open if meta_open is not None else candles[0]["o"],
             "adr": meta_adr,
             "prev": prev,
-            "candles": [{"t": c["t"], "o": c["o"], "h": c["h"], "l": c["l"], "c": c["c"]} for c in candles],
+            "candles": [{
+                "t": c["t"], "o": c["o"], "h": c["h"], "l": c["l"], "c": c["c"], "v": c.get("v") or 0,
+            } for c in candles],
         }
     return out, end
 
@@ -501,6 +505,19 @@ def _trim_pack(session: str, key: tuple) -> None:
             _PACK.pop(old, None)
 
 
+def session_is_closed_past(session: str | None, today: str | None = None) -> bool:
+    """A session before today is closed. A request must not rewrite its stored files.
+
+    Today's live session, and a replay of today, still save. The tracker writes
+    today the same way. An intentional backfill calls save_paper itself and is
+    not gated here.
+    """
+    if not session:
+        return False
+    today = today or now_ist().date().isoformat()
+    return session < today
+
+
 def _persist(slot: dict, data_root, session: str, through, stamp) -> None:
     """Write the signals and paper-test files. A failure is logged and retried on the next call."""
     if data_root is None or not session:
@@ -524,9 +541,10 @@ def load_pack(src, mode: str, session: str, t: str | None, book_prev: dict | Non
     """Walk the session once per (mode, session, minute). Later polls reuse it."""
     minute = session_minute(src, t)
     key = (mode, session, minute or "")
+    protect = session_is_closed_past(session)
     hit = _PACK.get(key)
     if hit is not None and "signals" in hit:
-        if hit.get("save_failed"):
+        if hit.get("save_failed") and not hit.get("protect"):
             _persist(hit, data_root, session, hit.get("through"), hit.get("through"))
         return hit
     book, end = book_from_source(src, t, book_prev)
@@ -549,10 +567,17 @@ def load_pack(src, mode: str, session: str, t: str | None, book_prev: dict | Non
         "summary": summary(signals),
         "signals": [_pub(s) for s in signals],
     }
-    slot = {"book": book, "raw": signals, "signals": payload, "actions": rows, "through": stamp}
+    slot = {
+        "book": book, "raw": signals, "signals": payload, "actions": rows,
+        "through": stamp, "protect": protect,
+    }
     _PACK[key] = slot
     _trim_pack(session, key)
-    _persist(slot, data_root, session, through or end, stamp)
+    # A replay (or a stale live view) of a closed past day is read-only.
+    # Rebuilding it from current inputs used to replace data/papertest and
+    # data/signals, which is how the 7 and 8 Dec 2026 trade records were lost.
+    if not protect:
+        _persist(slot, data_root, session, through or end, stamp)
     return slot
 
 

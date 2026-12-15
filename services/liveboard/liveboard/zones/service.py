@@ -16,6 +16,7 @@ from ..sources import _aggregate_5m, _norm_hhmm
 from .config import ZONE_CONFIG
 from .detect import analyze, evaluate_entry, nearest_zone
 from .prevday import load_prev_book, previous_trading_day
+from .quality import public_quality, zone_quality
 
 _CACHE = None
 
@@ -342,14 +343,21 @@ def _merge_gap(zones: list[dict], tol: float) -> list[dict]:
         kind = group[0]["kind"] if len(group) == 1 else "merged"
         bottom = min(x["bottom"] for x in group)
         top = max(x["top"] for x in group)
+        impulses = [x["impulse"] for x in group if x.get("impulse") is not None]
+        formed = [x.get("formed_t") or x["t"] for x in group if x.get("formed_t") or x.get("t")]
         bands.append({
             "kind": kind,
             "t": min(x["t"] for x in group),
+            "formed_t": max(formed) if formed else min(x["t"] for x in group),
+            "impulse": max(impulses) if impulses else None,
             "top": top,
             "bottom": bottom,
             "mid": (top + bottom) / 2.0,
             "members": [
-                {"kind": x["kind"], "t": x["t"], "top": x["top"], "bottom": x["bottom"]}
+                {
+                    "kind": x["kind"], "t": x["t"], "top": x["top"], "bottom": x["bottom"],
+                    "impulse": x.get("impulse"), "formed_t": x.get("formed_t") or x["t"],
+                }
                 for x in sorted(group, key=lambda x: (x["t"], x["bottom"]))
             ],
         })
@@ -377,12 +385,20 @@ def base_zones(det: dict, adr: float | None) -> tuple[dict | None, dict | None]:
     for z in det.get("order_blocks") or []:
         if z.get("invalidated") or z.get("mitigated"):
             continue
-        item = {"kind": "order_block", "side": z.get("side"), "t": z["t"], "top": z["top"], "bottom": z["bottom"]}
+        item = {
+            "kind": "order_block", "side": z.get("side"), "t": z["t"],
+            "top": z["top"], "bottom": z["bottom"],
+            "impulse": z.get("impulse"), "formed_t": z.get("formed_t") or z.get("break_t") or z["t"],
+        }
         (buys if z.get("side") == "bullish" else sells).append(item)
     for z in det.get("fvgs") or []:
         if z.get("filled"):
             continue
-        item = {"kind": "fvg", "side": z.get("side"), "t": z["t"], "top": z["top"], "bottom": z["bottom"]}
+        item = {
+            "kind": "fvg", "side": z.get("side"), "t": z["t"],
+            "top": z["top"], "bottom": z["bottom"],
+            "impulse": z.get("impulse"), "formed_t": z.get("formed_t") or z["t"],
+        }
         (buys if z.get("side") == "bullish" else sells).append(item)
     # A zone qualifies on its own side of the session midpoint first. Merging
     # after that cannot let a shallow gap above the line glue onto the base
@@ -427,9 +443,24 @@ def _pub_nearest(nz: dict | None, zone_ids: dict) -> dict | None:
     return out
 
 
+def _stamp_quality(pub: dict | None, raw: dict | None, det: dict, price: float | None) -> dict | None:
+    if pub is None or raw is None:
+        return pub
+    candles = det.get("candles") or []
+    asof = candles[-1]["t"] if candles else None
+    px = price if price is not None else (candles[-1]["c"] if candles else None)
+    clock = _candle_close(asof) if asof else None
+    pub["quality"] = public_quality(zone_quality(raw, candles, det.get("avg_range"), px, asof, clock=clock))
+    return pub
+
+
 def _public(det: dict, prev: dict, price: float | None, side: str | None, adr: float | None = None) -> dict:
     obs = [_pub_zone(z, "order_block", i) for i, z in enumerate(det["order_blocks"], 1)]
     fvgs = [_pub_zone(z, "fvg", i) for i, z in enumerate(det["fvgs"], 1)]
+    for pub, raw in zip(obs, det["order_blocks"]):
+        _stamp_quality(pub, raw, det, price)
+    for pub, raw in zip(fvgs, det["fvgs"]):
+        _stamp_quality(pub, raw, det, price)
     levels = [_pub_level(lv, i) for i, lv in enumerate(det["liquidity"], 1)]
     events = [_pub_event(e, i) for i, e in enumerate(det["structure"], 1)]
     zone_ids = {}
@@ -465,9 +496,9 @@ def _public(det: dict, prev: dict, price: float | None, side: str | None, adr: f
         "fvgs": fvgs,
         "liquidity": levels,
         "structure": events,
-        "nearest_zone": _pub_nearest(nz, zone_ids),
-        "buy_zone": _pub_band(buy),
-        "sell_zone": _pub_band(sell),
+        "nearest_zone": _stamp_quality(_pub_nearest(nz, zone_ids), nz, det, price),
+        "buy_zone": _stamp_quality(_pub_band(buy), buy, det, price),
+        "sell_zone": _stamp_quality(_pub_band(sell), sell, det, price),
         "entry": _pub_entry(plan, zone_ids),
         "entry_flag": bool(plan),
     }
