@@ -28,7 +28,9 @@
     "test:smc-scan": "python3 scripts/smc/test_smc_scan.py",
     "test:smc-api": "node scripts/test-smc-api.mjs",
     "test:patterns": "python3 scripts/patterns/test_scan_patterns.py",
-    "test:patterns-api": "node scripts/test-patterns-api.mjs"
+    "test:patterns-api": "node scripts/test-patterns-api.mjs",
+    "test:mcx-api": "node scripts/test-mcx-api.mjs",
+    "test:mcx-live": "mcx-live/.venv/bin/pytest -q mcx-live/tests"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",

@@ -1,0 +1,18 @@
+[Unit]
+Description=Wake MCX T2-B1 worker a few seconds after every 15m close (MCX weekday hours)
+
+[Timer]
+# 09:15 through 23:45 IST, 8 seconds after each 15-minute boundary.
+OnCalendar=Mon..Fri *-*-* 09:15:08 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 09:30:08 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 09:45:08 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 10..23:00:08 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 10..23:15:08 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 10..23:30:08 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 10..23:45:08 Asia/Kolkata
+Persistent=false
+AccuracySec=1s
+Unit=mcx-worker.service
+
+[Install]
+WantedBy=timers.target

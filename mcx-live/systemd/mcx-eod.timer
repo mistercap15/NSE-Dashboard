@@ -1,0 +1,14 @@
+[Unit]
+Description=MCX T2-B1 EOD square-off (summer 23:35, winter 00:05, morning-only 17:25)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 17:25:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 23:35:00 Asia/Kolkata
+# Winter session last bar completes at 00:00; run just after midnight Tue-Sat.
+OnCalendar=Tue..Sat *-*-* 00:05:00 Asia/Kolkata
+Persistent=true
+AccuracySec=1s
+Unit=mcx-eod.service
+
+[Install]
+WantedBy=timers.target

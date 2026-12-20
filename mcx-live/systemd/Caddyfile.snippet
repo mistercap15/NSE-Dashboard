@@ -1,0 +1,14 @@
+# Append to /etc/caddy/Caddyfile on the droplet, then: sudo systemctl reload caddy
+# Replace the hostname with the droplet sslip.io name or a real DNS name.
+# Example: 168-144-220-111.sslip.io already serves liveboard on :8088.
+# Give MCX its own host so cookies/paths stay separate.
+
+mcx.168-144-220-111.sslip.io {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8091
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}

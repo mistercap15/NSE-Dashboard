@@ -1,0 +1,24 @@
+[Unit]
+Description=MCX T2-B1 FastAPI control plane
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dalal
+Group=dalal
+WorkingDirectory=/opt/mcx-live
+Environment=TZ=Asia/Kolkata
+Environment=PYTHONUNBUFFERED=1
+Environment=MCX_DATA_DIR=/var/lib/mcx-live
+EnvironmentFile=/etc/mcx-live/env
+ExecStart=/opt/mcx-live/.venv/bin/uvicorn api:app --host 127.0.0.1 --port 8091 --workers 1 --no-access-log
+Restart=always
+RestartSec=3
+MemoryMax=400M
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=full
+ReadWritePaths=/opt/mcx-live /var/lib/mcx-live
+
+[Install]
+WantedBy=multi-user.target
