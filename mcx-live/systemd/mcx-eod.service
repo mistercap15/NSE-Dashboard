@@ -1,0 +1,19 @@
+[Unit]
+Description=MCX T2-B1 end-of-session square-off / recap
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=dalal
+Group=dalal
+WorkingDirectory=/opt/mcx-live
+Environment=TZ=Asia/Kolkata
+Environment=PYTHONUNBUFFERED=1
+Environment=MCX_DATA_DIR=/var/lib/mcx-live
+EnvironmentFile=/etc/mcx-live/env
+ExecStart=/opt/mcx-live/.venv/bin/python /opt/mcx-live/worker.py --mode eod
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=full
+ReadWritePaths=/opt/mcx-live /var/lib/mcx-live
