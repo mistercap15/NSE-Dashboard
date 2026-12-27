@@ -15,7 +15,7 @@ export async function redis(...cmd) {
 const parse=v=>v?JSON.parse(v):null;
 async function read(id){const r=parse(await redis("GET",key(id)));if(!r)return null;return {...r,delivery:parse(await redis("GET",delivery(id)))??{status:"unknown"}}}
 export async function getReport(id){if(!validId(id))throw Error("Invalid report id");return read(id)}
-export async function getReports(limit=30){const ids=await redis("ZREVRANGE",index,0,Math.min(90,Math.max(1,limit))-1);return (await Promise.all(ids.map(read))).filter(Boolean)}
+export async function getReports(limit=30){const ids=await redis("ZREVRANGE",index,0,Math.min(90,Math.max(1,Math.trunc(limit)||30))-1);if(!ids.length)return [];const [reports,states]=await Promise.all([redis("MGET",...ids.map(key)),redis("MGET",...ids.map(delivery))]);return reports.map((value,i)=>{const report=parse(value);return report?{...report,delivery:parse(states[i])??{status:"unknown"}}:null}).filter(Boolean)}
 export async function registerDevice(token){if(!validToken(token))throw Error("Invalid Expo token");await redis("SET",device,token);return{ok:true}}
 export async function unregisterDevice(token){if(!validToken(token))throw Error("Invalid Expo token");await redis("EVAL","if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0",1,device,token);return{ok:true}}
 export async function health(){await redis("PING");return{ok:true,deviceRegistered:Boolean(await redis("GET",device))}}

@@ -62,7 +62,9 @@ export async function middleware(request) {
     for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^(supplied.charCodeAt(i)||0);
     if(diff===0)return NextResponse.next();
   }
-  // Publisher handles its own narrow, independent scoped credential. No other API bypass.\n  if (pathname === "/api/market-briefs/publish" || (pathname === "/market-briefs/publisher" && request.method === "GET")) return NextResponse.next();\n  if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
+  // Publisher handles its own narrow, independent scoped credential. No other API bypass.
+  if (pathname === "/api/market-briefs/publish" || (pathname === "/market-briefs/publisher" && request.method === "GET")) return NextResponse.next();
+  if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
 
   const session = await verifySession(sessionToken(request));
   const isApi = pathname.startsWith("/api/");
