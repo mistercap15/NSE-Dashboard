@@ -1,0 +1,17 @@
+export const kinds = ["pre-market","focus-sector","mcx-morning","post-market","mcx-evening","smart-money","weekly","monthly-expiry"];
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+export const validId = id => typeof id === "string" && datePattern.test(id.split(":")[0]) && kinds.includes(id.split(":")[1]) && id.split(":").length === 2;
+export function normalize(input) {
+  if (!input || !validId(input.id) || input.id.split(":")[1] !== input.kind) throw Error("Invalid report id or kind");
+  const {id,kind,title,body,asOf,scheduledFor}=input;
+  if (typeof title!=="string" || !title.trim() || title.length>100 || typeof body!=="string" || !body.trim() || body.length>12000 || !body.trim().endsWith("_Analysis, not advice._")) throw Error("Invalid title, report body or disclaimer");
+  for (const v of [asOf,scheduledFor]) if(typeof v!=="string"||!Number.isFinite(Date.parse(v))||!/Z$/.test(v)) throw Error("Timestamps must be UTC ISO strings");
+  const date=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(scheduledFor));
+  if(date!==id.split(":")[0])throw Error("Scheduled IST date differs from report id");
+  if (!Array.isArray(input.sources) || !input.sources.length || input.sources.length>24) throw Error("Provide 1–24 sources");
+  const sources = input.sources.map(s=>{if(!s||typeof s.label!=="string"||s.label.length>100||typeof s.url!=="string"||s.url.length>500||new URL(s.url).protocol!=="https:")throw Error("Invalid source");return {label:s.label,url:s.url}});
+  const context=input.context??{};
+  if(!context||typeof context!=="object"||Array.isArray(context)||JSON.stringify(context).length>12000)throw Error("Invalid report context");
+  return {id,kind,title:title.trim(),body:body.trim(),asOf,scheduledFor,sources,context};
+}
+export const validToken=token=>typeof token==="string" && /^(ExpoPushToken|ExponentPushToken)\[[A-Za-z0-9_-]{8,200}\]$/.test(token);
