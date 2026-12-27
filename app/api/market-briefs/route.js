@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getReports, getReport } from "@/app/lib/marketBriefStore";
 export const dynamic="force-dynamic";
+export const maxDuration=40;
 export async function GET(request) {
  try{
   const {searchParams:p}=new URL(request.url);

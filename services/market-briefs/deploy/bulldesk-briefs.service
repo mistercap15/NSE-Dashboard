@@ -1,0 +1,30 @@
+[Unit]
+Description=BullDesk Market Briefs archive and targeted push
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bulldesk-briefs
+Group=bulldesk-briefs
+WorkingDirectory=/opt/bulldesk-briefs
+EnvironmentFile=/etc/bulldesk-briefs/env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=MARKET_BRIEFS_DB=/var/lib/bulldesk-briefs/reports.sqlite3
+Environment=MARKET_BRIEFS_PORT=8095
+ExecStart=/usr/bin/python3 /opt/bulldesk-briefs/service.py
+StateDirectory=bulldesk-briefs
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+MemoryMax=128M
+TasksMax=32
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/bulldesk-briefs
+
+[Install]
+WantedBy=multi-user.target

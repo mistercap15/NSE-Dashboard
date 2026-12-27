@@ -1,7 +1,69 @@
-# Market Briefs rollout (review branch)
-A standalone read/publish surface on NSE-Dashboard, never a trading control. No MCX routes or push registry are touched. New report storage and one explicitly enrolled phone use separate keys.
-1. Provision a private Upstash Redis database; set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in the dashboard project server environment (not public client env). Create MARKET_BRIEF_PUBLISHER_SECRET, a random >=32-character secret. Optionally set EXPO_PUSH_ACCESS_TOKEN if Expo enhanced push security is enabled. Do not commit or message these values.
-2. Review and deploy dashboard first. Visit /login normally, then /market-briefs/publisher in the automation browser. Enter the separate secret via secure user handoff and authorize. This creates a scoped HttpOnly 30-day publisher cookie, revocable by changing the secret. PIN remains required on normal dashboard and app routes; publisher cookie cannot authorize them. Health check before each scheduling run. Do not publish if unauthorized or storage is unavailable. After secret rotation/expiry, user reauthorizes.
-3. Update BullDesk preview app (existing runtime 1.1.0 if already installed), unlock PIN, top bar newspaper icon > Enable alerts here. Only the most recently explicitly enrolled device receives briefs; Disable removes only that token. No existing MCX registrations are changed. A new native build is unnecessary for these JS-only changes.
-4. Verify no production writes before deployment approval. Use target phone only for a real report after enrollment; the health check doesn't send a push. Expo acceptance is not proof of OS delivery. Tap the report after PIN lock and verify correct title and source. If notification status is unknown/pending, look up deterministic report ID; repeated POST does not send another notification. No automatic resend.
-5. GET /api/market-briefs?limit=30 or ?id=... is PIN-gated. POST /api/market-briefs/publish accepts scoped browser cookie (same origin only) or x-market-brief-publisher; GET same endpoint ?health=1, ?id=... or list. Browser console provides these operations. A report id is YYYY-MM-DD:kind (IST), kind one of pre-market, focus-sector, mcx-morning, post-market, mcx-evening, smart-money, weekly, monthly-expiry. JSON fields: id, kind, title, body, UTC ISO asOf, UTC ISO scheduledFor, sources [{label,url}], context (optional, pre-market: {focusSector: string or null, avoidSector: string or null, focusStocks: string[]}; MCX morning: {starredCalls: [{commodity,setup}]}, maximum two; all other reports omit the context or use {}). The body must end with _Analysis, not advice._. Store only validated public market evidence, not credentials or personal trading orders. The narrowly scoped context permits the 9:45 focus check and evening MCX follow-up. The 7 PM Smart Money brief is flow analysis only; no trade journal, scoring, positions or personal trade records are collected. No automated order execution. If duplicate ID, server returns existing status without overwriting. Reports are immutable; handle mistakes by explicit future correction, not rescheduling.
+# Market Briefs rollout (review branch; existing DigitalOcean Droplet)
+A standalone read/publish surface on NSE-Dashboard. Nothing in the MCX API, live trading workers, registries, credentials or state changes. No paid database or new server is needed. The existing DigitalOcean Droplet already uses Caddy TLS virtual hosts (LiveBoard 8088 and MCX 8091). The new Python standard-library service uses dedicated loopback port 8095, a separate system account, a private SQLite WAL database under /var/lib/bulldesk-briefs, and an independent TLS sibling hostname. Check the port is vacant; do not expose it publicly.
+ 
+## 1. Review and test without production credentials
+From the feature branch checkout (not master):
+```sh
+node scripts/test-market-briefs.mjs
+node scripts/test-market-brief-store.mjs
+node scripts/test-market-brief-middleware.mjs
+node scripts/test-market-brief-auth.mjs
+cd services/market-briefs
+python3 -m unittest -v test_service
+```
+The Python tests use a temporary SQLite DB, loopback HTTP, and mocked Expo sender. The gateway tests mock HTTPS. No external notifications, trading controls or live market data are used.
+
+## 2. Stage the isolated service from your Mac
+Use your existing SSH private key locally; do not paste or transfer it. Substitute the existing droplet SSH host:
+```sh
+TARGET='root@YOUR_EXISTING_DROPLET_HOST'
+KEY="$HOME/.ssh/nserank_droplet"
+ssh -i "$KEY" "$TARGET" 'mkdir -p -m 700 "$HOME/bulldesk-briefs-stage"'
+rsync -av -e "ssh -i $KEY" --exclude '__pycache__' --exclude '*.pyc' --exclude '*.sqlite3*' --exclude '.env' services/market-briefs/ "$TARGET:bulldesk-briefs-stage/"
+ssh -i "$KEY" "$TARGET"
+cd "$HOME/bulldesk-briefs-stage"
+sudo bash deploy/install.sh
+```
+The first run prepares the dedicated system account and empty /etc/bulldesk-briefs/env (root:root 0600), then exits. It checks the port and existing data/unit, refuses overwrites, and never starts a service or changes Caddy. Generate a dedicated service credential on your Mac, for example `openssl rand -hex 32 | pbcopy`; use the clipboard to set it in the root-only env editor (no command arguments or terminal output). On the droplet:
+```sh
+sudoedit /etc/bulldesk-briefs/env
+```
+Set MARKET_BRIEFS_SERVICE_SECRET to the 64-character hex secret. If the existing Expo project requires enhanced push security set EXPO_PUSH_ACCESS_TOKEN here too, not in code or Vercel. Leave existing MCX and other env files untouched. The key is shared only by this service and the Vercel gateway; it is not the browser publisher credential.
+```sh
+sudo bash deploy/install.sh
+sudo systemctl enable --now bulldesk-briefs.service
+sudo systemctl is-active bulldesk-briefs.service
+sudo python3 deploy/check_health.py
+```
+The installer is safe to rerun for the exact same installed source and unit; a changed existing installation is a separate reviewed upgrade. The health command reads the protected key locally without printing it. No registered device or push is needed for health. If any preflight fails, stop and inspect; never stop an existing unrelated process to free 8095.
+
+## 3. Stage new TLS virtual host, validate, then explicitly approve shared-proxy reload
+Choose a sibling of the existing sslip.io/DNS hostname (e.g. briefs.YOUR_EXISTING_DROPLET_HOST); confirm its DNS A record resolves to the same droplet. No DNS purchase is needed for a working sslip.io sibling. If the sibling does not resolve, stop; separately review an isolated path on an existing host. Never expose plain HTTP service to the internet. The new Caddy host snippet leaves existing host blocks untouched.
+```sh
+sudo bash deploy/caddy-candidate.sh 'briefs.YOUR_EXISTING_DROPLET_HOST'
+```
+This writes a timestamped candidate under /etc/caddy, checks name resolution and duplicate hostname, and runs caddy validate without altering the live file. Review the exact candidate diff (`sudo diff -u /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bulldesk-candidate-TIMESTAMP`) and ensure the only addition is the dedicated host. If and only if approved, preserve original config and ownership by copying a private rollback backup and writing candidate bytes into the existing file; then validate again and gracefully reload Caddy (not restart any trading service):
+```sh
+CANDIDATE=/etc/caddy/Caddyfile.bulldesk-candidate-TIMESTAMP
+BACKUP="/etc/caddy/Caddyfile.pre-briefs-$(date +%Y%m%d%H%M%S)"
+sudo cp -p /etc/caddy/Caddyfile "$BACKUP"
+sudo sh -c 'cat "$1" > /etc/caddy/Caddyfile' sh "$CANDIDATE"
+sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+sudo systemctl reload caddy
+```
+If validation/reload fails, immediately restore the saved bytes and validate/reload the old configuration. Verify the new HTTPS host has a valid certificate and rejects an unauthenticated health request with HTTP 401, and existing service health remains unchanged (use only their read-only health checks). Do not print or send credentials in curl arguments, logs, command history or chat.
+Rollback the shared proxy with `sudo sh -c 'cat "$1" > /etc/caddy/Caddyfile' sh "$BACKUP"`, validate, then gracefully reload. Stop/disable only bulldesk-briefs.service if needed; leave the protected SQLite state intact (back up using SQLite online backup API or after stopping only the Briefs service, not by copying a live WAL database).
+
+## 4. Existing Vercel dashboard
+Set these server-only environment variables in the linked existing project via Vercel dashboard or interactive `vercel env add` prompts (paste, never commit):
+- MARKET_BRIEFS_SERVICE_URL=https://briefs.YOUR_EXISTING_DROPLET_HOST
+- MARKET_BRIEFS_SERVICE_SECRET=the same dedicated service key from step 2
+- MARKET_BRIEF_PUBLISHER_SECRET=a DIFFERENT random >=32-character secret for the publisher browser
+The gateway sends only the dedicated service bearer over validated HTTPS, rejects redirects, uses no trading credentials, and keeps the DB private. Review and deploy the backend PR after the service is healthy. Visit /login normally, then /market-briefs/publisher in the automation browser. Enter publisher secret via secure user handoff, not in report JSON. This creates a scoped HttpOnly/SameSite Strict 30-day publisher cookie, revocable by changing the publisher secret; it cannot authorize regular app/trading routes. Health check before each scheduling run. If unauthorized or storage unavailable, do not publish; after cookie expiry or secret rotation reauthorize. No scheduled task prompt contains plaintext credentials.
+
+## 5. Mobile preview and safe end-to-end test
+Update BullDesk preview (current runtime 1.1.0 already has native notification support), unlock PIN, top bar newspaper icon > Enable alerts here. Only the most recently explicitly enrolled device receives Market Briefs; Disable removes only that token. Existing MCX registration remains untouched. No new native APK is required for this JS-only feature.
+Check publisher health reports deviceRegistered true. Publish only a genuine report after explicit rollout approval; no broad/test broadcast. Expo acceptance is not proof of OS delivery. Tap the notification after PIN lock and verify correct report/source. If notification status is unknown/pending, look up deterministic report ID; repeated POST does not send another notification. No automatic resend. The archive persists even when the device is not registered.
+ 
+## API contract (unchanged)
+GET /api/market-briefs?limit=30 or ?id=... is PIN-gated. POST /api/market-briefs/publish accepts scoped browser cookie (same origin only) or x-market-brief-publisher; GET same endpoint ?health=1, ?id=... or list. Browser console provides these operations. A report id is YYYY-MM-DD:kind (IST); kind one of pre-market, focus-sector, mcx-morning, post-market, mcx-evening, smart-money, weekly, monthly-expiry. JSON fields: id, kind, title, body, UTC ISO asOf, UTC ISO scheduledFor, sources [{label,url}], context (optional, pre-market: {focusSector: string or null, avoidSector: string or null, focusStocks: string[]}; MCX morning: {starredCalls: [{commodity,setup}]}, maximum two; all other reports omit context or use {}). Body must end with _Analysis, not advice._. Store only verified public market evidence, not credentials or personal trades. The narrowly scoped context permits 9:45 focus check and evening MCX follow-up. Smart Money is flow analysis only, no trade records, P&L scoring, or positions. Duplicate report IDs return prior status, not a replacement. Dedicated SQLite claim commits before push; an interrupted/ambiguous send remains pending or unknown and will not be automatically retried.

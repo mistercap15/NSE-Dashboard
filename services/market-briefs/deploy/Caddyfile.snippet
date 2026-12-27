@@ -1,0 +1,14 @@
+# Add a NEW dedicated TLS virtual host to the existing Caddyfile, replacing the
+# placeholder after checking DNS resolves to the existing droplet. Do not
+# replace the Caddyfile or modify existing hosts.
+briefs.YOUR_EXISTING_DROPLET_HOST {
+    request_body {
+        max_size 64KB
+    }
+    reverse_proxy 127.0.0.1:8095
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+        -Server
+    }
+}

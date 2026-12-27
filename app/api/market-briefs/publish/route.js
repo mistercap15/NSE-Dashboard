@@ -3,6 +3,7 @@ import { verifyPublisher } from "@/app/lib/marketBriefPublisher";
 import { getReports,getReport,health,publish } from "@/app/lib/marketBriefStore";
 import { normalize } from "@/app/lib/marketBriefModel.mjs";
 export const dynamic="force-dynamic";
+export const maxDuration=40;
 const json=(body,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 export async function GET(request){
  if(!verifyPublisher(request))return json({error:"Publisher authentication required"},401);
