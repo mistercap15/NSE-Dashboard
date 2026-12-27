@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const model=new URL("../app/lib/marketBriefModel.mjs",import.meta.url).href;
+const source=readFileSync(new URL("../app/lib/marketBriefStore.js",import.meta.url),"utf8").replace('"./marketBriefModel.mjs"',JSON.stringify(model));
+const store=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+const payload={id:"2026-12-28:pre-market",kind:"pre-market",title:"Brief",body:"No clean setup.\n_Analysis, not advice._",asOf:"2026-12-28T03:00:00Z",scheduledFor:"2026-12-28T03:00:00Z",sources:[{label:"NSE",url:"https://nseindia.com"}],context:{focusSector:null,focusStocks:[]}};
+delete process.env.MARKET_BRIEFS_SERVICE_URL;
+delete process.env.MARKET_BRIEFS_SERVICE_SECRET;
+await assert.rejects(store.health(),/not configured/);
+process.env.MARKET_BRIEFS_SERVICE_SECRET="mock-secret-"+ "x".repeat(64);
+process.env.MARKET_BRIEFS_SERVICE_URL="http://briefs.test";
+await assert.rejects(store.health(),/Invalid/);
+process.env.MARKET_BRIEFS_SERVICE_URL="https://briefs.test";
+const calls=[];
+global.fetch=async(url,init)=>{
+ calls.push([url,init]);
+ const body=init.body?JSON.parse(init.body):null;
+ const result=url.endsWith("/health")?{ok:true,deviceRegistered:true}:url.includes("/report?")?{report:payload}:url.includes("/reports?")?{reports:[payload]}:url.endsWith("/publish")?{ok:true,id:body.id,duplicate:false,delivery:{status:"accepted-by-expo"}}:{ok:true};
+ return{ok:true,json:async()=>result}
+};
+assert((await store.health()).deviceRegistered);
+assert.equal((await store.getReport(payload.id)).id,payload.id);
+assert.equal((await store.getReports(900)).length,1);
+await store.registerDevice("ExpoPushToken[abcdefghijk]");
+await store.unregisterDevice("ExpoPushToken[abcdefghijk]");
+assert((await store.publish(payload)).ok);
+assert(calls.every(([,init])=>init.headers.Authorization==="Bearer "+process.env.MARKET_BRIEFS_SERVICE_SECRET&&init.redirect==="error"&&init.cache==="no-store"));
+assert(calls.some(([url])=>url.endsWith("/reports?limit=90")));
+assert.equal(JSON.parse(calls.at(-1)[1].body).context.focusSector,null);
+const count=calls.length;
+await assert.rejects(store.publish({...payload,context:{journal:[]}}));
+assert.equal(calls.length,count);
+console.log("Dedicated HTTPS gateway routing, validation and no-redirect auth checks passed");

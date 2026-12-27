@@ -8,7 +8,8 @@ export default function AuthWatcher() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (pathname === "/login") return;
+    // Scoped briefing publisher has its own short-lived authorization.
+    if (pathname === "/login" || pathname === "/market-briefs/publisher") return;
     let stopped = false;
 
     const check = async () => {
