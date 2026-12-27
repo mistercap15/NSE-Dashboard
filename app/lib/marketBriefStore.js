@@ -18,3 +18,7 @@ export async function unregisterDevice(token){if(!validToken(token))throw Error(
 export async function getBriefDeviceStatus(token){if(!validToken(token))throw Error("Invalid Expo token");return call("/device","POST",{token,action:"status"})}
 export async function health(){return call("/health")}
 export async function publish(input){return call("/publish","POST",normalize(input))}
+
+export async function startPublisherPair(pairId,proofHash,epoch){return call("/pair/start","POST",{pairId,proofHash,epoch})}
+export async function approvePublisherPair(pairId,epoch){return call("/pair/approve","POST",{pairId,epoch})}
+export async function claimPublisherPair(pairId,proofHash,epoch){return call("/pair/claim","POST",{pairId,proofHash,epoch})}

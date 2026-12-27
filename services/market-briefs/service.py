@@ -2,11 +2,14 @@
 Run only behind TLS reverse proxy; no trading service, credentials or state.
 """
 import datetime as dt
+import hashlib
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hmac
 import json
 import os
 import re
 import sqlite3
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -17,6 +20,17 @@ from pathlib import Path
 KINDS = {"pre-market", "focus-sector", "mcx-morning", "post-market", "mcx-evening", "smart-money", "weekly", "monthly-expiry"}
 COMMODITIES = {"Gold Mini", "Silver Mini", "Crude Mini", "Natgas Mini"}
 MAX_BODY = 64_000
+MAX_DEVICES = 32
+PAIR_TTL = 600
+PAIR_LIMIT = 8
+
+
+def valid_pair_id(value):
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{43}", value) is not None
+
+
+def valid_digest(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
@@ -115,8 +129,8 @@ def expo_send(token, report):
 
 
 class Archive:
-    def __init__(self, database, send=expo_send):
-        self.database, self.send = str(database), send
+    def __init__(self, database, send=expo_send, clock=time.time):
+        self.database, self.send, self.clock = str(database), send, clock
         with closing(self.connect()) as conn, conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.executescript("""
@@ -128,7 +142,24 @@ class Archive:
                 CREATE TABLE IF NOT EXISTS enrolled_device (
                     slot INTEGER PRIMARY KEY CHECK(slot=1), token TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS brief_devices (
+                    token TEXT PRIMARY KEY, updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS brief_delivery (
+                    report_id TEXT NOT NULL, device_hash TEXT NOT NULL, delivery TEXT NOT NULL,
+                    PRIMARY KEY(report_id,device_hash)
+                );
+                CREATE TABLE IF NOT EXISTS brief_meta (key TEXT PRIMARY KEY,value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS publisher_pairs (
+                    id TEXT PRIMARY KEY, proof_hash TEXT NOT NULL, epoch TEXT NOT NULL,
+                    expires_at INTEGER NOT NULL, approved INTEGER NOT NULL DEFAULT 0 CHECK(approved IN (0,1))
+                );
+                CREATE INDEX IF NOT EXISTS publisher_pairs_expiry ON publisher_pairs(expires_at);
             """)
+            conn.execute("BEGIN IMMEDIATE")
+            if not conn.execute("SELECT 1 FROM brief_meta WHERE key='multi_device_v1'").fetchone():
+                conn.execute("INSERT OR IGNORE INTO brief_devices(token,updated_at) SELECT token,? FROM enrolled_device", (utc_now(),))
+                conn.execute("INSERT INTO brief_meta(key,value) VALUES('multi_device_v1','1')")
 
     def connect(self):
         conn = sqlite3.connect(self.database, timeout=8)
@@ -157,22 +188,126 @@ class Archive:
 
     def health(self):
         with closing(self.connect()) as conn:
-            registered = conn.execute("SELECT 1 FROM enrolled_device WHERE slot=1").fetchone() is not None
-        return {"ok": True, "deviceRegistered": registered}
+            count = conn.execute("SELECT COUNT(*) FROM brief_devices").fetchone()[0]
+        return {"ok": True, "deviceRegistered": count > 0, "deviceCount": count}
 
     def device(self, token, action):
         if not valid_token(token) or action not in ("enable", "disable", "status"):
             raise ValueError("invalid device request")
         if action == "status":
             with closing(self.connect()) as conn:
-                row = conn.execute("SELECT 1 FROM enrolled_device WHERE slot=1 AND token=?", (token,)).fetchone()
+                row = conn.execute("SELECT 1 FROM brief_devices WHERE token=?", (token,)).fetchone()
                 return {"ok": True, "enrolled": row is not None}
         with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
             if action == "enable":
-                conn.execute("INSERT INTO enrolled_device(slot,token) VALUES(1,?) ON CONFLICT(slot) DO UPDATE SET token=excluded.token", (token,))
+                existing = conn.execute("SELECT 1 FROM brief_devices WHERE token=?", (token,)).fetchone()
+                if not existing and conn.execute("SELECT COUNT(*) FROM brief_devices").fetchone()[0] >= MAX_DEVICES:
+                    raise ValueError("device limit")
+                conn.execute("INSERT INTO brief_devices(token,updated_at) VALUES(?,?) ON CONFLICT(token) DO UPDATE SET updated_at=excluded.updated_at", (token, utc_now()))
             else:
-                conn.execute("DELETE FROM enrolled_device WHERE slot=1 AND token=?", (token,))
+                conn.execute("DELETE FROM brief_devices WHERE token=?", (token,))
+                # Do not resurrect an opted-out legacy phone if old code is
+                # temporarily restored. The migration marker prevents reimport.
+                conn.execute("DELETE FROM enrolled_device WHERE token=?", (token,))
         return {"ok": True}
+
+    @staticmethod
+    def device_hash(token):
+        return hashlib.sha256(token.encode()).hexdigest()
+
+    @staticmethod
+    def summarize(conn, report_id, at):
+        rows = conn.execute("SELECT delivery FROM brief_delivery WHERE report_id=?", (report_id,)).fetchall()
+        if not rows:
+            return {"status": "no-device", "at": at, "targeted": 0, "accepted": 0,
+                    "rejected": 0, "unknown": 0, "pending": 0, "skipped": 0}
+        counts = {"accepted-by-expo": 0, "rejected": 0, "unknown": 0, "pending": 0, "skipped": 0}
+        latest = at
+        for row in rows:
+            result = json.loads(row["delivery"])
+            state = result.get("status")
+            counts[state if state in counts else "unknown"] += 1
+            latest = max(latest, result.get("at", at))
+        accepted, targeted = counts["accepted-by-expo"], len(rows)
+        if counts["pending"]:
+            state = "pending"
+        elif accepted == targeted:
+            state = "accepted-by-expo"
+        elif accepted:
+            state = "partial"
+        elif counts["unknown"]:
+            state = "unknown"
+        elif counts["rejected"]:
+            state = "rejected"
+        else:
+            state = "no-device"
+        return {"status": state, "at": latest, "targeted": targeted, "accepted": accepted,
+                "rejected": counts["rejected"], "unknown": counts["unknown"],
+                "pending": counts["pending"], "skipped": counts["skipped"]}
+
+    def deliver(self, token, report):
+        try:
+            with closing(self.connect()) as conn:
+                if conn.execute("SELECT 1 FROM brief_devices WHERE token=?", (token,)).fetchone() is None:
+                    return {"status": "skipped", "at": utc_now()}
+            result = self.send(token, report)
+            if result.get("deviceGone"):
+                self.device(token, "disable")
+            # Only a delivery status is retained; no Expo token or ticket is exposed.
+            state = result.get("status")
+            if state not in ("accepted-by-expo", "rejected"):
+                state = "unknown"
+            return {"status": state, "at": utc_now()}
+        except urllib.error.HTTPError:
+            return {"status": "rejected", "at": utc_now()}
+        except Exception:
+            return {"status": "unknown", "at": utc_now()}
+
+    def pair_start(self, pair_id, proof_hash, epoch):
+        if not valid_pair_id(pair_id) or not valid_digest(proof_hash) or not valid_digest(epoch):
+            raise ValueError("invalid pair")
+        now = int(self.clock())
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("DELETE FROM publisher_pairs WHERE expires_at<=? OR epoch!=?", (now, epoch))
+            if conn.execute("SELECT COUNT(*) FROM publisher_pairs").fetchone()[0] >= PAIR_LIMIT:
+                return {"ok": False, "reason": "limit"}
+            try:
+                conn.execute("INSERT INTO publisher_pairs(id,proof_hash,epoch,expires_at) VALUES(?,?,?,?)",
+                             (pair_id, proof_hash, epoch, now + PAIR_TTL))
+            except sqlite3.IntegrityError:
+                return {"ok": False, "reason": "collision"}
+        return {"ok": True, "expiresIn": PAIR_TTL}
+
+    def pair_approve(self, pair_id, epoch):
+        if not valid_pair_id(pair_id) or not valid_digest(epoch):
+            raise ValueError("invalid pair")
+        now = int(self.clock())
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT approved FROM publisher_pairs WHERE id=? AND epoch=? AND expires_at>?",
+                               (pair_id, epoch, now)).fetchone()
+            if row is None:
+                return {"ok": False, "approved": False}
+            if not row["approved"]:
+                conn.execute("UPDATE publisher_pairs SET approved=1 WHERE id=?", (pair_id,))
+        return {"ok": True, "approved": True}
+
+    def pair_claim(self, pair_id, proof_hash, epoch):
+        if not valid_pair_id(pair_id) or not valid_digest(proof_hash) or not valid_digest(epoch):
+            raise ValueError("invalid pair")
+        now = int(self.clock())
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT proof_hash,approved FROM publisher_pairs WHERE id=? AND epoch=? AND expires_at>?",
+                               (pair_id, epoch, now)).fetchone()
+            if row is None or not hmac.compare_digest(row["proof_hash"], proof_hash):
+                return {"status": "invalid"}
+            if not row["approved"]:
+                return {"status": "pending"}
+            conn.execute("DELETE FROM publisher_pairs WHERE id=?", (pair_id,))
+        return {"status": "claimed"}
 
     def publish(self, payload):
         report = validate_report(payload)
@@ -187,24 +322,26 @@ class Archive:
                 return {"ok": True, "id": report["id"], "duplicate": True, "delivery": json.loads(row["delivery"])}
             conn.execute("INSERT INTO reports(id,scheduled_ms,report,delivery) VALUES(?,?,?,?)",
                          (report["id"], scheduled_ms, json.dumps(report), json.dumps(pending)))
-            device = conn.execute("SELECT token FROM enrolled_device WHERE slot=1").fetchone()
-        # Durable claim before any possible network send. Ambiguous outcomes are
-        # visible as pending/unknown; duplicate POST never retries or broadcasts.
-        status = {"status": "no-device", "at": now}
-        if device:
-            token = device["token"]
-            try:
-                result = self.send(token, report)
-                removed = bool(result.pop("deviceGone", False))
-                status = {**result, "at": utc_now()}
-                if removed:
-                    self.device(token, "disable")
-            except urllib.error.HTTPError:
-                status = {"status": "rejected", "at": utc_now()}
-            except Exception:
-                status = {"status": "unknown", "at": utc_now()}
-        with closing(self.connect()) as conn, conn:
+            tokens = [row["token"] for row in conn.execute("SELECT token FROM brief_devices ORDER BY token")]
+            conn.executemany("INSERT INTO brief_delivery(report_id,device_hash,delivery) VALUES(?,?,?)",
+                             [(report["id"], self.device_hash(token), json.dumps(pending)) for token in tokens])
+            status = self.summarize(conn, report["id"], now)
             conn.execute("UPDATE reports SET delivery=? WHERE id=?", (json.dumps(status), report["id"]))
+        # The durable per-report/per-device claim is committed before network
+        # activity. A duplicate POST never retries any pending or unknown send.
+        # Each target's failure is isolated and no credential is returned.
+        if tokens:
+            with ThreadPoolExecutor(max_workers=min(8, len(tokens))) as pool:
+                futures = {pool.submit(self.deliver, token, report): self.device_hash(token) for token in tokens}
+                for future in as_completed(futures):
+                    device_hash = futures[future]
+                    result = future.result()
+                    with closing(self.connect()) as conn, conn:
+                        conn.execute("BEGIN IMMEDIATE")
+                        conn.execute("UPDATE brief_delivery SET delivery=? WHERE report_id=? AND device_hash=?",
+                                     (json.dumps(result), report["id"], device_hash))
+                        status = self.summarize(conn, report["id"], now)
+                        conn.execute("UPDATE reports SET delivery=? WHERE id=?", (json.dumps(status), report["id"]))
         return {"ok": True, "id": report["id"], "duplicate": False, "delivery": status}
 
 
@@ -248,7 +385,7 @@ def make_handler(archive, secret):
                     else:
                         self.respond(404, {"error": "not found"}); return
                 elif self.command == "POST":
-                    if url.path not in ("/publish", "/device"):
+                    if url.path not in ("/publish", "/device", "/pair/start", "/pair/approve", "/pair/claim"):
                         self.respond(404, {"error": "not found"}); return
                     length = int(self.headers.get("Content-Length", "0"))
                     if not 0 < length <= MAX_BODY:
@@ -256,7 +393,16 @@ def make_handler(archive, secret):
                     payload = json.loads(self.rfile.read(length))
                     if not isinstance(payload, dict):
                         raise ValueError("invalid request")
-                    result = archive.publish(payload) if url.path == "/publish" else archive.device(payload.get("token"), payload.get("action"))
+                    if url.path == "/publish":
+                        result = archive.publish(payload)
+                    elif url.path == "/device":
+                        result = archive.device(payload.get("token"), payload.get("action"))
+                    elif url.path == "/pair/start":
+                        result = archive.pair_start(payload.get("pairId"), payload.get("proofHash"), payload.get("epoch"))
+                    elif url.path == "/pair/approve":
+                        result = archive.pair_approve(payload.get("pairId"), payload.get("epoch"))
+                    else:
+                        result = archive.pair_claim(payload.get("pairId"), payload.get("proofHash"), payload.get("epoch"))
                 else:
                     self.respond(405, {"error": "method not allowed"}); return
                 self.respond(200, result)

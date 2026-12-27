@@ -10,6 +10,9 @@ assert.equal((await middleware(req("/api/auth/login","POST"))).status,200);
 assert.equal((await middleware(req("/api/upstox/callback"))).status,200);
 assert.equal((await middleware(req("/api/market-briefs/publish","POST"))).status,200); // route itself must verify publisher cookie/header
 assert.equal((await middleware(req("/market-briefs/publisher"))).status,200);
+assert.equal((await middleware(req("/api/market-briefs/pair/approve","POST"))).status,200); // header-only handler separately verifies
+assert.equal((await middleware(req("/api/market-briefs/pair/approve","GET"))).status,401);
+for(const path of ["/api/market-briefs/pair/start","/api/market-briefs/pair/claim"])assert.equal((await middleware(req(path,"POST"))).status,401);
 for(const path of ["/api/market-briefs","/api/market-briefs/device","/api/market-briefs/publisher-session","/api/mcx/mode"]){
  assert.equal((await middleware(req(path))).status,401);
  assert.equal((await middleware(req(path,"GET","valid"))).status,200);
