@@ -15,5 +15,6 @@ export async function getReport(id){if(!validId(id))throw Error("Invalid report 
 export async function getReports(limit=30){return (await call("/reports?limit="+Math.min(90,Math.max(1,Math.trunc(limit)||30)))).reports}
 export async function registerDevice(token){if(!validToken(token))throw Error("Invalid Expo token");return call("/device","POST",{token,action:"enable"})}
 export async function unregisterDevice(token){if(!validToken(token))throw Error("Invalid Expo token");return call("/device","POST",{token,action:"disable"})}
+export async function getBriefDeviceStatus(token){if(!validToken(token))throw Error("Invalid Expo token");return call("/device","POST",{token,action:"status"})}
 export async function health(){return call("/health")}
 export async function publish(input){return call("/publish","POST",normalize(input))}

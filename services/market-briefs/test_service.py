@@ -54,6 +54,18 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(self.sent,[(OTHER,"2026-12-28:focus-sector")])
         self.archive.device(OTHER,"disable")
         self.assertFalse(self.archive.health()["deviceRegistered"])
+    def test_status_checks_exact_token_without_changing_enrollment(self):
+        self.assertEqual(self.archive.device(TOKEN,"status"),{"ok":True,"enrolled":False})
+        self.archive.device(TOKEN,"enable")
+        self.assertEqual(self.archive.device(TOKEN,"status"),{"ok":True,"enrolled":True})
+        self.assertEqual(self.archive.device(OTHER,"status"),{"ok":True,"enrolled":False})
+        self.assertTrue(self.archive.health()["deviceRegistered"])
+        self.archive.device(OTHER,"disable")
+        self.assertTrue(self.archive.device(TOKEN,"status")["enrolled"])
+        self.archive.device(TOKEN,"disable")
+        self.assertFalse(self.archive.device(TOKEN,"status")["enrolled"])
+        with self.assertRaises(ValueError):
+            self.archive.device("not-a-token","status")
     def test_ambiguous_send_never_retried(self):
         def fail(token, body):
             self.sent.append(token)
@@ -100,6 +112,8 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(error.exception.code,401)
         self.assertTrue(req("/health",secret=SECRET)["ok"])
         self.assertTrue(req("/device",{"token":TOKEN,"action":"enable"},SECRET)["ok"])
+        self.assertEqual(req("/device",{"token":TOKEN,"action":"status"},SECRET),{"ok":True,"enrolled":True})
+        self.assertEqual(req("/device",{"token":OTHER,"action":"status"},SECRET),{"ok":True,"enrolled":False})
         self.assertTrue(req("/publish",report(),SECRET)["ok"])
         self.assertEqual(req("/report?id=2026-12-28%3Apre-market",secret=SECRET)["report"]["id"],"2026-12-28:pre-market")
         self.assertEqual(len(req("/reports?limit=90",secret=SECRET)["reports"]),1)
