@@ -63,7 +63,7 @@ export async function middleware(request) {
     if(diff===0)return NextResponse.next();
   }
   // Publisher handles its own narrow, independent scoped credential. No other API bypass.
-  if (pathname === "/api/market-briefs/publish" || (pathname === "/market-briefs/pair/approve" && request.method === "POST") || (pathname === "/market-briefs/publisher" && request.method === "GET")) return NextResponse.next();
+  if (pathname === "/api/market-briefs/publish" || (pathname === "/api/market-briefs/pair/approve" && request.method === "POST") || (pathname === "/market-briefs/publisher" && request.method === "GET")) return NextResponse.next();
   if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
 
   const session = await verifySession(sessionToken(request));
