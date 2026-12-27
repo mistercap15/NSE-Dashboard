@@ -15,13 +15,15 @@ const calls=[];
 global.fetch=async(url,init)=>{
  calls.push([url,init]);
  const body=init.body?JSON.parse(init.body):null;
- const result=url.endsWith("/health")?{ok:true,deviceRegistered:true}:url.includes("/report?")?{report:payload}:url.includes("/reports?")?{reports:[payload]}:url.endsWith("/publish")?{ok:true,id:body.id,duplicate:false,delivery:{status:"accepted-by-expo"}}:{ok:true};
+ const result=url.endsWith("/health")?{ok:true,deviceRegistered:true}:url.includes("/report?")?{report:payload}:url.includes("/reports?")?{reports:[payload]}:url.endsWith("/publish")?{ok:true,id:body.id,duplicate:false,delivery:{status:"accepted-by-expo"}}:url.endsWith("/device")&&body.action==="status"?{ok:true,enrolled:body.token==="ExpoPushToken[abcdefghijk]"}:{ok:true};
  return{ok:true,json:async()=>result}
 };
 assert((await store.health()).deviceRegistered);
 assert.equal((await store.getReport(payload.id)).id,payload.id);
 assert.equal((await store.getReports(900)).length,1);
 await store.registerDevice("ExpoPushToken[abcdefghijk]");
+assert.equal((await store.getBriefDeviceStatus("ExpoPushToken[abcdefghijk]")).enrolled,true);
+assert.equal((await store.getBriefDeviceStatus("ExpoPushToken[otherabcdef]")).enrolled,false);
 await store.unregisterDevice("ExpoPushToken[abcdefghijk]");
 assert((await store.publish(payload)).ok);
 assert(calls.every(([,init])=>init.headers.Authorization==="Bearer "+process.env.MARKET_BRIEFS_SERVICE_SECRET&&init.redirect==="error"&&init.cache==="no-store"));

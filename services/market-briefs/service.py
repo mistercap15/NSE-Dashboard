@@ -161,8 +161,12 @@ class Archive:
         return {"ok": True, "deviceRegistered": registered}
 
     def device(self, token, action):
-        if not valid_token(token) or action not in ("enable", "disable"):
+        if not valid_token(token) or action not in ("enable", "disable", "status"):
             raise ValueError("invalid device request")
+        if action == "status":
+            with closing(self.connect()) as conn:
+                row = conn.execute("SELECT 1 FROM enrolled_device WHERE slot=1 AND token=?", (token,)).fetchone()
+                return {"ok": True, "enrolled": row is not None}
         with closing(self.connect()) as conn, conn:
             if action == "enable":
                 conn.execute("INSERT INTO enrolled_device(slot,token) VALUES(1,?) ON CONFLICT(slot) DO UPDATE SET token=excluded.token", (token,))

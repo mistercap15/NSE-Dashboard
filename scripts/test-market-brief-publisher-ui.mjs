@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const page=readFileSync(new URL("../app/market-briefs/publisher/page.jsx",import.meta.url),"utf8");
+assert.match(page,/useState\(false\)/);
+assert.match(page,/useEffect\(\(\) => \{ void check\(\); \}, \[check\]\)/);
+assert.match(page,/fetch\(PUBLISH \+ "\?health=1"/);
+assert.match(page,/response\.ok && data\?\.ok === true/);
+assert.match(page,/\{!authorized \? \([\s\S]*type="password"[\s\S]*\) : \([\s\S]*id="report-json"/);
+assert.ok(page.indexOf('setSecret("");')<page.indexOf('fetch("/api/market-briefs/publisher-session"'));
+assert.match(page,/if \(!authorized\) return;/);
+assert.match(page,/response\.status === 401[\s\S]*setAuthorized\(false\)[\s\S]*setPayload\(""/);
+console.log("Publisher editor guarded by authenticated health; credential field isolated");
