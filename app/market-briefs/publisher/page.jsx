@@ -7,6 +7,7 @@ export default function Publisher() {
  const [pairId,setPairId] = useState("");
  const [payload,setPayload] = useState("");
  const [id,setId] = useState("");
+ const [mcxDate,setMcxDate] = useState("");
  const [result,setResult] = useState("");
  const [busy,setBusy] = useState(true);
  const [authorized,setAuthorized] = useState(false);
@@ -112,6 +113,9 @@ export default function Publisher() {
     <>
      <p>Publisher authorized. Keep credentials out of report JSON. This private publisher session renews during normal use.</p>
      <button disabled={busy} onClick={() => run(PUBLISH)}>Read previous briefs</button>
+     <label htmlFor="mcx-trade-date">MCX trade date (IST session)</label>
+     <input id="mcx-trade-date" type="date" value={mcxDate} onChange={e => setMcxDate(e.target.value)} />
+     <button disabled={busy || !mcxDate} onClick={() => run(PUBLISH + "?mcxTradeDate=" + encodeURIComponent(mcxDate))}>Read MCX trade results</button>
      <label htmlFor="report-id">Report ID</label>
      <input id="report-id" value={id} onChange={e => setId(e.target.value)} placeholder="YYYY-MM-DD:pre-market" />
      <button disabled={busy || !id} onClick={() => run(PUBLISH + "?id=" + encodeURIComponent(id))}>Look up report</button>
